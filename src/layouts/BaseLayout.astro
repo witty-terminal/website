@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { title, description, canonicalPath = Astro.url.pathname } = Astro.props;
-const fullTitle = title === SITE.name ? `${SITE.name} | GPU-accelerated terminal written in V` : `${title} | ${SITE.name}`;
+const fullTitle = title === SITE.name ? 'Witty | A terminal written in V' : `${title} | ${SITE.name}`;
 const normalizedPath = canonicalPath.endsWith('/') ? canonicalPath : `${canonicalPath}/`;
 const canonicalUrl = new URL(normalizedPath, SITE.url).toString();
 const currentPath = Astro.url.pathname;
@@ -34,7 +34,7 @@ const currentPath = Astro.url.pathname;
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
 			rel="stylesheet"
 		/>
 	</head>
@@ -43,9 +43,8 @@ const currentPath = Astro.url.pathname;
 		<header class="site-header">
 			<div class="container header-inner">
 				<a class="brand-link" href="/">
-					<span class="brand-mark" aria-hidden="true">&gt;_</span>
+					<span class="brand-badge" aria-hidden="true">&gt;_</span>
 					<span>Witty</span>
-					<span class="brand-tag">V + FastC</span>
 				</a>
 				<button
 					type="button"
@@ -70,9 +69,8 @@ const currentPath = Astro.url.pathname;
 							);
 						})
 					}
-					<a class="nav-ext" href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">
-						GitHub
-					</a>
+					<a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">Releases</a>
+					<a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
 				</nav>
 			</div>
 		</header>
@@ -83,21 +81,22 @@ const currentPath = Astro.url.pathname;
 
 		<footer class="site-footer">
 			<div class="container footer-grid">
-				<div>
-					<strong style="color: var(--text-primary);">Witty Terminal</strong>
-					<span> | MIT License | Based on </span>
-					<a href={SITE.ghosttyUrl} target="_blank" rel="noopener noreferrer">Ghostty</a>
-					<span> by Mitchell Hashimoto and contributors</span>
-				</div>
-				<div class="footer-links">
-					<a href="/install/">Install</a>
-					<a href="/benchmarks/">Benchmarks</a>
-					<a href="/docs/">Docs</a>
+				<nav class="footer-links" aria-label="Footer links">
+					<a href="/install/#source">Build from source</a>
+					<a href="/docs/contributing/#vinix-cross">Build for Vinix</a>
+					<a
+						href="https://github.com/witty-terminal/witty/releases/latest/download/witty-vt-windows-x86_64.zip"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						Windows VT library
+					</a>
 					<a href="/docs/security/">Security</a>
 					<a href="/ecosystem/">Ecosystem</a>
-					<a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">Releases</a>
-					<a href={SITE.orgUrl} target="_blank" rel="noopener noreferrer">GitHub Org</a>
-				</div>
+				</nav>
+				<span>
+					Based on <a href={SITE.ghosttyUrl} target="_blank" rel="noopener noreferrer">Ghostty</a> by Mitchell Hashimoto and contributors
+				</span>
 			</div>
 		</footer>
 
@@ -146,13 +145,16 @@ const currentPath = Astro.url.pathname;
 					if (copyBtn instanceof HTMLButtonElement) {
 						const text = copyBtn.getAttribute('data-copy-text') || '';
 						const prev = copyBtn.textContent;
+						const label = copyBtn.getAttribute('data-copy-label') || 'command';
 						try {
 							await navigator.clipboard.writeText(text);
-							copyBtn.textContent = 'Copied';
-							showToast('Copied command to clipboard');
-							setTimeout(() => {
-								copyBtn.textContent = prev || 'Copy';
-							}, 1600);
+							if (copyBtn.classList.contains('copy-btn')) {
+								copyBtn.textContent = 'Copied';
+								setTimeout(() => {
+									copyBtn.textContent = prev || 'Copy';
+								}, 1600);
+							}
+							showToast(`Copied ${label} to clipboard`);
 						} catch {
 							showToast('Select text to copy');
 						}

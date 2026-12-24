@@ -18,6 +18,15 @@ interface Props {
 }
 
 const { id, title, subtitle, badge, maxValue, items, decimals = 2 } = Astro.props;
+
+function barToneClass(name: string, highlight?: boolean): string {
+	if (highlight || name.toLowerCase() === 'witty') return 'bar-witty';
+	const key = name.toLowerCase();
+	if (key === 'ghostty') return 'bar-ghostty';
+	if (key === 'kitty') return 'bar-kitty';
+	if (key === 'alacritty') return 'bar-alacritty';
+	return 'bar-ghostty';
+}
 ---
 
 <div class="chart-card" id={id}>
@@ -33,19 +42,17 @@ const { id, title, subtitle, badge, maxValue, items, decimals = 2 } = Astro.prop
 		{
 			items.map((item) => {
 				const pct = Math.max(2, Math.min(100, (item.value / maxValue) * 100));
+				const tone = barToneClass(item.name, item.highlight);
 				return (
-					<div class="chart-row" role="listitem">
-						<div class="chart-row-top">
+					<div class="chart-row-block" role="listitem">
+						<div class="chart-row">
 							<span class={`chart-name ${item.highlight ? 'is-witty' : ''}`}>{item.name}</span>
-							<span class="chart-val">
+							<div class="chart-track" aria-hidden="true">
+								<div class={`chart-bar ${tone}`} style={`width: ${pct.toFixed(1)}%`} />
+							</div>
+							<strong class="chart-val">
 								{item.value.toFixed(decimals)} {item.unit}
-							</span>
-						</div>
-						<div class="chart-track" aria-hidden="true">
-							<div
-								class={`chart-bar ${item.highlight ? 'is-witty' : ''}`}
-								style={`width: ${pct.toFixed(1)}%`}
-							/>
+							</strong>
 						</div>
 						{item.note && <div class="chart-note">{item.note}</div>}
 					</div>

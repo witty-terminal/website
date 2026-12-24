@@ -28,6 +28,19 @@ const linuxWarmStartup = terminalOrder
 		};
 	});
 
+const linuxMemoryIdle = terminalOrder.map((key) => {
+	const t = linux.terminals[key];
+	const idleRss = t.memory.idle.total_rss_mib;
+	const idlePss = t.memory.idle.total_pss_mib;
+	return {
+		name: terminalLabels[key],
+		value: idleRss,
+		unit: 'MiB',
+		highlight: key === 'witty',
+		note: `${idlePss.toFixed(1)} MiB PSS via smaps_rollup`,
+	};
+});
+
 const linuxMemoryPost100k = terminalOrder.map((key) => {
 	const t = linux.terminals[key];
 	const idleRss = t.memory.idle.total_rss_mib;
@@ -205,8 +218,17 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 				/>
 				<BarChart
 					id="runtime-memory"
+					title="Idle RAM footprint (lower is leaner)"
+					subtitle="Process-tree RSS at idle via /proc/<pid>/smaps_rollup"
+					badge="47 MiB leaner than Ghostty"
+					maxValue={270}
+					decimals={1}
+					items={linuxMemoryIdle}
+				/>
+				<BarChart
+					id="runtime-memory-post100k"
 					title="Post-100k scrollback RSS (lower is leaner)"
-					subtitle="Process-tree RSS via /proc/<pid>/smaps_rollup after retaining 100,000 lines"
+					subtitle="Process-tree RSS after retaining 100,000 lines of scrollback"
 					badge="Lowest post-100k RSS"
 					maxValue={580}
 					decimals={1}

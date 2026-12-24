@@ -46,8 +46,8 @@ export const SITE = {
 };
 
 export const TOP_NAV: NavItem[] = [
-	{ label: 'Install', href: '/install/' },
 	{ label: 'Benchmarks', href: '/benchmarks/' },
+	{ label: 'Install', href: '/install/' },
 	{ label: 'Docs', href: '/docs/' },
 	{ label: 'Ecosystem', href: '/ecosystem/' },
 ];
