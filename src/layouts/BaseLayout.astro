@@ -158,11 +158,14 @@ const currentPath = Astro.url.pathname;
 					<a href="/ecosystem/">Ecosystem</a>
 				</nav>
 				<span class="footer-credit">
-					<span>Based on</span>
+					<span>MIT License · Built in</span>
+					<a href={SITE.vlangUrl} target="_blank" rel="noopener noreferrer">
+						<TerminalBrand name="vlang" size="sm" />
+					</a>
+					<span>· Includes early MIT-licensed origins from</span>
 					<a href={SITE.ghosttyUrl} target="_blank" rel="noopener noreferrer">
 						<TerminalBrand name="ghostty" size="sm" />
 					</a>
-					<span>by Mitchell Hashimoto and contributors</span>
 				</span>
 			</div>
 		</footer>

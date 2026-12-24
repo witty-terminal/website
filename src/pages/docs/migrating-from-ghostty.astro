@@ -5,25 +5,26 @@ import CodeBlock from '../../components/CodeBlock.astro';
 import TerminalBrand from '../../components/TerminalBrand.astro';
 
 const toc = [
-	{ id: 'config-reuse', label: 'Reuse your Ghostty config' },
+	{ id: 'config-reuse', label: 'Bring your existing config' },
 	{ id: 'what-stays-compatible', label: 'What works out of the box' },
-	{ id: 'what-witty-adds', label: 'What Witty changes and adds' },
+	{ id: 'what-witty-adds', label: 'What Witty builds independently' },
 	{ id: 'horneroos-migration', label: 'Switching on HorneroOS' },
 ];
 ---
 
 <DocsLayout
-	title="Migrating from Ghostty"
-	description="Move your Ghostty config, themes, keybindings, and shell integration to Witty Terminal in under two minutes."
+	title="Switching from Ghostty"
+	description="Bring your existing Ghostty config, themes, keybindings, and shell integration to Witty Terminal and explore Witty's independent V architecture."
 	toc={toc}
 >
-	<SectionHeading id="config-reuse">Reuse your Ghostty config</SectionHeading>
+	<SectionHeading id="config-reuse">Bring your existing config</SectionHeading>
 	<p>
-		<TerminalBrand name="witty" size="sm" highlight={true} class="terminal-brand-inline" /> parses
-		<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" />'s <code>key = value</code>
-		config schema, theme format, keybinding actions, and CLI subcommand syntax. Copy your existing
-		Ghostty config into Witty's XDG directory and run <code>+validate-config</code> to confirm
-		compatibility:
+		<TerminalBrand name="witty" size="sm" highlight={true} class="terminal-brand-inline" /> is an
+		independent terminal emulator built in <TerminalBrand name="vlang" size="sm" class="terminal-brand-inline" />
+		with its own runtime, UI inspector, FastC build pipeline, and cross-platform roadmap, while keeping
+		<code>key = value</code> config and theme compatibility so
+		<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" /> users can switch in under
+		two minutes:
 	</p>
 	<CodeBlock
 		label="Copy and validate Ghostty configuration"
@@ -45,7 +46,7 @@ witty +validate-config`}
 		<li><strong>Shell integration:</strong> Bash, Zsh, Fish, Elvish, and Nushell scripts.</li>
 	</ul>
 
-	<SectionHeading id="what-witty-adds">What Witty changes and adds</SectionHeading>
+	<SectionHeading id="what-witty-adds">What Witty builds independently</SectionHeading>
 	<div class="table-wrap">
 		<table>
 			<thead>

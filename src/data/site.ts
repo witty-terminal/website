@@ -67,9 +67,9 @@ export const DOC_PAGES: DocNavItem[] = [
 		group: 'Guides',
 	},
 	{
-		title: 'Migrating from Ghostty',
+		title: 'Switching from Ghostty',
 		href: '/docs/migrating-from-ghostty/',
-		description: 'Config reuse, drop-in compatibility, what Witty adds, and HorneroOS defaults',
+		description: 'Bring over existing configs smoothly and see what Witty builds independently in V',
 		group: 'Guides',
 	},
 	{

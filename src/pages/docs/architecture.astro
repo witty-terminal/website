@@ -20,20 +20,22 @@ const toc = [
 >
 	<SectionHeading id="v-and-fastc">V language and FastC backend</SectionHeading>
 	<p>
-		<TerminalBrand name="witty" size="sm" highlight={true} class="terminal-brand-inline" /> translates
-		<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" />'s subsystems into
-		<a href="https://vlang.io/" target="_blank" rel="noopener noreferrer"><TerminalBrand name="vlang" size="sm" class="terminal-brand-inline" /></a>,
-		built through a dedicated V build driver (<code>tools/build</code>) invoked by <code>Makefile</code>.
-		The build driver tracks source and native library dependencies incrementally so generators, shaders,
-		and native C/C++ libraries rebuild only when their inputs change.
+		<TerminalBrand name="witty" size="sm" highlight={true} class="terminal-brand-inline" /> is an independent
+		native GPU terminal emulator written in
+		<a href="https://vlang.io/" target="_blank" rel="noopener noreferrer"><TerminalBrand name="vlang" size="sm" class="terminal-brand-inline" /></a>
+		(with early MIT-licensed VT and protocol origins), built through a dedicated V build driver
+		(<code>tools/build</code>) invoked by <code>Makefile</code>. The build driver tracks source and
+		native library dependencies incrementally so generators, shaders, and native C/C++ libraries
+		rebuild only when their inputs change.
 	</p>
 	<p>
 		For native macOS debug builds and Linux debug/release builds, the driver selects V's
 		<strong>FastC</strong> backend. FastC splits generated C per source file and caches twelve
 		translation units on disk. In development mode it compiles with TinyCC (Clang on arm64 Linux); in
 		release mode it compiles with Clang. Editing inside a function recompiles only that file's C and
-		its unit, producing <strong>2.32 s</strong> incremental rebuilds (vs 26.65 s on Ghostty's Zig debug
-		loop). Pass <code>WITTY_BACKEND=c</code> at any time to fall back to V's standard C backend.
+		its unit, producing <strong>2.32 s</strong> incremental rebuilds (vs 26.65 s on
+		<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" />'s Zig debug loop).
+		Pass <code>WITTY_BACKEND=c</code> at any time to fall back to V's standard C backend.
 	</p>
 
 	<SectionHeading id="vt-and-pty">Batched PTY reader and SIMD VT core</SectionHeading>
