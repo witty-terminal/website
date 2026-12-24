@@ -73,6 +73,19 @@ const linuxDenseAscii = terminalOrder.map((key) => {
 	};
 });
 
+const linuxSgrFlood = terminalOrder.map((key) => {
+	const t = linux.terminals[key];
+	const w = t.vt_throughput.sgr_color_flood;
+	return {
+		name: terminalLabels[key],
+		brand: key,
+		value: w.median_mib_per_sec,
+		unit: 'MiB/s',
+		highlight: key === 'witty',
+		note: `Median ${w.median_ms.toFixed(1)} ms across 10 MiB 24-bit RGB and 256-color SGR`,
+	};
+});
+
 const linuxBundleSize = terminalOrder.map((key) => {
 	const t = linux.terminals[key];
 	return {
@@ -261,11 +274,20 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 				<BarChart
 					id="runtime-pty"
 					title="Live-PTY dense_ascii throughput (higher is faster)"
-					subtitle="20 MiB printable ASCII streamed through live PTY with DSR readiness fence"
+					subtitle="20 MiB printable ASCII streamed through live PTY with DSR readiness fence (Xvfb + llvmpipe)"
 					badge="5.0x jump in 0.0.9"
 					maxValue={120}
-					decimals={2}
+					decimals={1}
 					items={linuxDenseAscii}
+				/>
+				<BarChart
+					id="runtime-pty-sgr"
+					title="Live-PTY sgr_color_flood throughput (higher is faster)"
+					subtitle="10 MiB 24-bit RGB and 256-color SGR escape stream through live PTY (Xvfb + llvmpipe)"
+					badge="Xvfb + llvmpipe"
+					maxValue={96}
+					decimals={1}
+					items={linuxSgrFlood}
 				/>
 				<BarChart
 					id="runtime-size"

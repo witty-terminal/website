@@ -1,8 +1,27 @@
 ---
 import TerminalBrand from './TerminalBrand.astro';
+import runtimeData from '../data/benchmarks-runtime.json';
+
+const linux = runtimeData.platforms.linux;
+const macos = runtimeData.platforms.macos;
+
+const fmt1 = (n: number) => n.toFixed(1);
+
+const lWitty = linux.terminals.witty;
+const lGhostty = linux.terminals.ghostty;
+const lKitty = linux.terminals.kitty;
+const lAlacritty = linux.terminals.alacritty;
+
+const mWitty = macos.terminals.witty;
+const mGhostty = macos.terminals.ghostty;
+const mKitty = macos.terminals.kitty;
+
+const linuxEngineMib = linux.witty_internal_bench.benchmarks['terminal-stream:dense_ascii'].median_mib_per_sec;
+const macEngineMib = macos.witty_internal_bench.benchmarks['terminal-stream:dense_ascii'].median_mib_per_sec;
 
 interface ShowdownRow {
 	dimension: string;
+	sublabel?: string;
 	witty: string;
 	wittyBadge?: string;
 	ghostty: string;
@@ -28,27 +47,53 @@ const ROWS: ShowdownRow[] = [
 		alacritty: 'Incremental Rust rebuild',
 	},
 	{
+		dimension: 'Live PTY throughput (dense_ascii, 20 MiB)',
+		sublabel: 'headless Xvfb + Mesa llvmpipe software OpenGL',
+		witty: `${fmt1(lWitty.vt_throughput.dense_ascii.median_mib_per_sec)} MiB/s`,
+		wittyBadge: '5.0x vs baseline',
+		ghostty: `${fmt1(lGhostty.vt_throughput.dense_ascii.median_mib_per_sec)} MiB/s`,
+		kitty: `${fmt1(lKitty.vt_throughput.dense_ascii.median_mib_per_sec)} MiB/s`,
+		alacritty: `${fmt1(lAlacritty.vt_throughput.dense_ascii.median_mib_per_sec)} MiB/s`,
+	},
+	{
+		dimension: 'Live PTY throughput (sgr_color_flood, 10 MiB)',
+		sublabel: '24-bit RGB & 256-color SGR, Xvfb + llvmpipe',
+		witty: `${fmt1(lWitty.vt_throughput.sgr_color_flood.median_mib_per_sec)} MiB/s`,
+		ghostty: `${fmt1(lGhostty.vt_throughput.sgr_color_flood.median_mib_per_sec)} MiB/s`,
+		kitty: `${fmt1(lKitty.vt_throughput.sgr_color_flood.median_mib_per_sec)} MiB/s`,
+		alacritty: `${fmt1(lAlacritty.vt_throughput.sgr_color_flood.median_mib_per_sec)} MiB/s`,
+	},
+	{
+		dimension: 'VT engine throughput (witty-bench, dense_ascii)',
+		sublabel: 'raw VT stream engine (Linux / macOS)',
+		witty: `${fmt1(linuxEngineMib)} MiB/s Linux / ${fmt1(macEngineMib)} MiB/s macOS`,
+		wittyBadge: 'SIMD VT core',
+		ghostty: 'n/a (internal Witty harness)',
+		kitty: 'n/a (internal Witty harness)',
+		alacritty: 'n/a (internal Witty harness)',
+	},
+	{
 		dimension: 'Warm startup (Linux p50)',
-		witty: '88.1 ms',
+		witty: `${fmt1(lWitty.startup_warm.median_ms)} ms`,
 		wittyBadge: '3.3x vs Ghostty',
-		ghostty: '293.5 ms',
-		kitty: '596.2 ms',
-		alacritty: '54.6 ms (minimal scope)',
+		ghostty: `${fmt1(lGhostty.startup_warm.median_ms)} ms`,
+		kitty: `${fmt1(lKitty.startup_warm.median_ms)} ms`,
+		alacritty: `${fmt1(lAlacritty.startup_warm.median_ms)} ms (minimal scope)`,
 	},
 	{
 		dimension: 'Post-100k scrollback RAM',
-		witty: '240.5 MiB RSS',
+		witty: `${fmt1(lWitty.memory.post_100k_scrollback.total_rss_mib)} MiB RSS`,
 		wittyBadge: 'Lowest of all 4',
-		ghostty: '272.5 MiB RSS',
-		kitty: '566.1 MiB RSS',
-		alacritty: '423.5 MiB RSS',
+		ghostty: `${fmt1(lGhostty.memory.post_100k_scrollback.total_rss_mib)} MiB RSS`,
+		kitty: `${fmt1(lKitty.memory.post_100k_scrollback.total_rss_mib)} MiB RSS`,
+		alacritty: `${fmt1(lAlacritty.memory.post_100k_scrollback.total_rss_mib)} MiB RSS`,
 	},
 	{
 		dimension: 'macOS .app bundle size',
-		witty: '33.9 MiB',
+		witty: `${fmt1(mWitty.size.bundle_or_prefix_mib)} MiB`,
 		wittyBadge: '7.2x smaller vs Kitty',
-		ghostty: '64.2 MiB',
-		kitty: '245.3 MiB',
+		ghostty: `${fmt1(mGhostty.size.bundle_or_prefix_mib)} MiB`,
+		kitty: `${fmt1(mKitty.size.bundle_or_prefix_mib)} MiB`,
 		alacritty: 'Minimal / no Homebrew cask',
 	},
 	{
@@ -113,7 +158,10 @@ const ROWS: ShowdownRow[] = [
 			{
 				ROWS.map((row) => (
 					<tr>
-						<th scope="row" class="showdown-dim">{row.dimension}</th>
+						<th scope="row" class="showdown-dim">
+							<div>{row.dimension}</div>
+							{row.sublabel && <div class="showdown-sublabel">{row.sublabel}</div>}
+						</th>
 						<td class="col-witty">
 							<strong>{row.witty}</strong>
 							{row.wittyBadge && <span class="showdown-pill">{row.wittyBadge}</span>}
@@ -128,5 +176,5 @@ const ROWS: ShowdownRow[] = [
 	</table>
 </div>
 <p class="showdown-footnote">
-	Runtime measurements come from CI run <code>51494123650</code> on <code>ubuntu-26.04</code> (Xvfb + Mesa <code>llvmpipe</code> software OpenGL) and <code>macos-15</code> (<code>arm64</code>). Alacritty omits splits, tabs, ligatures, and an inspector in favor of a smaller minimal binary.
+	Runtime measurements sync directly from <code>witty-terminal/benchmarks</code> CI run <code>51494123650</code> on <code>ubuntu-26.04</code> (headless Xvfb + Mesa <code>llvmpipe</code> software OpenGL) and <code>macos-15</code> (<code>arm64</code>). Live-PTY GPU rasterization figures on Linux are software-emulated and never averaged with macOS. Alacritty omits splits, tabs, ligatures, and an inspector in favor of a minimal binary.
 </p>
