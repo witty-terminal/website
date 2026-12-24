@@ -1,0 +1,56 @@
+---
+interface BarItem {
+	name: string;
+	value: number;
+	unit: string;
+	highlight?: boolean;
+	note?: string;
+}
+
+interface Props {
+	id: string;
+	title: string;
+	subtitle?: string;
+	badge?: string;
+	maxValue: number;
+	items: BarItem[];
+	decimals?: number;
+}
+
+const { id, title, subtitle, badge, maxValue, items, decimals = 2 } = Astro.props;
+---
+
+<div class="chart-card" id={id}>
+	<div class="chart-head">
+		<h3 id={`${id}-heading`} class="section-heading">
+			<span>{title}</span>
+			<a class="anchor-link" href={`#${id}`} data-anchor-copy aria-label={`Copy link to ${title}`}>#</a>
+		</h3>
+		{badge && <span class="chart-badge">{badge}</span>}
+	</div>
+	{subtitle && <p class="chart-sub">{subtitle}</p>}
+	<div class="chart-rows" role="list">
+		{
+			items.map((item) => {
+				const pct = Math.max(2, Math.min(100, (item.value / maxValue) * 100));
+				return (
+					<div class="chart-row" role="listitem">
+						<div class="chart-row-top">
+							<span class={`chart-name ${item.highlight ? 'is-witty' : ''}`}>{item.name}</span>
+							<span class="chart-val">
+								{item.value.toFixed(decimals)} {item.unit}
+							</span>
+						</div>
+						<div class="chart-track" aria-hidden="true">
+							<div
+								class={`chart-bar ${item.highlight ? 'is-witty' : ''}`}
+								style={`width: ${pct.toFixed(1)}%`}
+							/>
+						</div>
+						{item.note && <div class="chart-note">{item.note}</div>}
+					</div>
+				);
+			})
+		}
+	</div>
+</div>

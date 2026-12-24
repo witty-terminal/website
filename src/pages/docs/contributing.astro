@@ -1,0 +1,119 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { SITE } from '../../data/site';
+
+const toc = [
+	{ id: 'toolchain-setup', label: 'Toolchain setup and make patch-v' },
+	{ id: 'fastc-loop', label: 'The 2.32 s incremental rebuild loop' },
+	{ id: 'running-tests', label: 'Running checks and tests' },
+	{ id: 'vinix-cross', label: 'Building for Vinix' },
+	{ id: 'running-benchmarks', label: 'Running reproducible benchmarks' },
+];
+---
+
+<DocsLayout
+	title="Contributing"
+	description="Set up the pinned V toolchain, use the 2.32-second FastC incremental rebuild loop, run unit and parity tests, and execute the multi-OS benchmark suite."
+	toc={toc}
+>
+	<SectionHeading id="toolchain-setup">Toolchain setup and make patch-v</SectionHeading>
+	<p>
+		Witty builds against a pinned upstream V commit (defined in
+		<code>.github/scripts/install-v.sh</code>) patched with Witty's small compiler fixes. Running
+		<code>make patch-v</code> applies those patches and rebuilds your local V checkout so you avoid
+		generated C errors like <code>unknown type name '_fn_ptr_...'</code>.
+	</p>
+	<CodeBlock
+		label="Clone, patch V, and build"
+		code={`git clone https://github.com/witty-terminal/witty.git
+cd witty
+make patch-v && make
+./v-out/bin/witty --version`}
+	/>
+	<p>
+		Set <code>V=/path/to/v/v</code> on both commands if your V source checkout lives outside
+		<code>PATH</code>. Re-run <code>make patch-v</code> after resetting or updating your V checkout.
+	</p>
+
+	<SectionHeading id="fastc-loop">The 2.32 s incremental rebuild loop</SectionHeading>
+	<p>
+		For rapid day-to-day hacking, build a FastC-enabled V compiler from the <code>fastc_ref</code>
+		commit pinned in <code>.github/scripts/install-v.sh</code> (with the pinned V's <code>gg</code>,
+		<code>sokol</code>, and <code>fontstash</code>), then pass it via <code>FASTC</code>:
+	</p>
+	<CodeBlock
+		label="FastC development commands"
+		code={`# Full incremental build using FastC
+make FASTC=/path/to/vfast
+
+# Standalone debug executable with compiler timing breakdown
+make fastc FASTC=/path/to/vfast
+
+# Force rebuild of bundled native libraries after shader or C changes
+WITTY_REFRESH_NATIVE=1 make fastc FASTC=/path/to/vfast
+
+# Reuse existing matching Metal library when Xcode metallib compiler is absent
+WITTY_USE_PREBUILT_METALLIB=1 make fastc FASTC=/path/to/vfast`}
+	/>
+	<p>
+		FastC keeps per-file generated C and caches the twelve TinyCC object units, so editing inside a
+		function only recompiles that file and its unit (2.32 seconds median on CI).
+	</p>
+
+	<SectionHeading id="running-tests">Running checks and tests</SectionHeading>
+	<p>
+		Use <code>make check</code> for fast source-only type checking, and run V's test runner directly
+		on subsystems you modify:
+	</p>
+	<CodeBlock
+		label="Type checks and subsystem unit tests"
+		code={`# Source-only check across the desktop app
+make check
+
+# Run targeted subsystem tests
+v -b c -path "$PWD|@vlib|@vmodules" test terminal/
+v -b c -path "$PWD|@vlib|@vmodules" test termio/
+v -b c -path "$PWD|@vlib|@vmodules" test renderer/
+v -b c -path "$PWD|@vlib|@vmodules" test apprt/ui_runtime/`}
+	/>
+	<p>
+		For visual regression checks, inspect the render comparison probes under
+		<code>build_support/reference_probes/render_parity/</code>, which replay common workloads and
+		compare Witty screenshots against Ghostty references.
+	</p>
+
+	<SectionHeading id="vinix-cross">Building for Vinix</SectionHeading>
+	<p>
+		Cross-compile static musl ELF binaries for Vinix (<code>aarch64-vinix</code> default, or
+		<code>VINIX_TARGET=x86_64-vinix</code>) with embedded fonts and Unicode tables:
+	</p>
+	<CodeBlock
+		label="Vinix target check and build"
+		code={`export WITTY_VINIX_SOURCE=../vinix
+make check-vinix
+make vinix`}
+	/>
+
+	<SectionHeading id="running-benchmarks">Running reproducible benchmarks</SectionHeading>
+	<p>
+		The head-to-head runtime benchmark suite lives in
+		<a href={SITE.benchmarksRepoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/benchmarks</a>.
+		Run its Python unit tests or execute the full suite against local installs:
+	</p>
+	<CodeBlock
+		label="Run multi-OS benchmark suite locally"
+		code={`git clone https://github.com/witty-terminal/benchmarks.git
+cd benchmarks
+python3 -m unittest discover -s tests -v
+python3 terminal_bench.py --probe-only --output /tmp/probe.json
+python3 terminal_bench.py --runs 10 --vt-runs 5 --output results/host.json --md-out BENCHMARKS.md`}
+	/>
+	<p>
+		Review organization engineering standards before opening a pull request in
+		<a href={`${SITE.dotGithubUrl}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer">
+			witty-terminal/.github/CONTRIBUTING.md
+		</a>.
+	</p>
+</DocsLayout>

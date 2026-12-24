@@ -1,0 +1,279 @@
+export interface NavItem {
+	label: string;
+	href: string;
+}
+
+export interface DocNavItem {
+	title: string;
+	href: string;
+	description: string;
+	group: 'Guides' | 'Reference' | 'Project';
+}
+
+export interface TelemetryMetric {
+	label: string;
+	value: string;
+	detail: string;
+	href: string;
+}
+
+export interface InstallChannel {
+	id: string;
+	label: string;
+	platform: string;
+	command: string;
+	note: string;
+	href: string;
+}
+
+export const SITE = {
+	name: 'Witty Terminal',
+	shortName: 'Witty',
+	url: 'https://witty-terminal.github.io',
+	orgUrl: 'https://github.com/witty-terminal',
+	repoUrl: 'https://github.com/witty-terminal/witty',
+	releasesUrl: 'https://github.com/witty-terminal/witty/releases',
+	latestReleaseTag: '0.0.8',
+	benchmarksRepoUrl: 'https://github.com/witty-terminal/benchmarks',
+	benchmarksRunUrl: 'https://github.com/witty-terminal/benchmarks/actions/runs/51472287334',
+	homebrewRepoUrl: 'https://github.com/witty-terminal/homebrew-tap',
+	aurRepoUrl: 'https://github.com/witty-terminal/aur-package',
+	dotGithubUrl: 'https://github.com/witty-terminal/.github',
+	horneroUrl: 'https://horneroos.github.io/',
+	horneroRepoUrl: 'https://github.com/HorneroOS',
+	ghosttyUrl: 'https://ghostty.org/',
+	vlangUrl: 'https://vlang.io/',
+};
+
+export const TOP_NAV: NavItem[] = [
+	{ label: 'Install', href: '/install/' },
+	{ label: 'Benchmarks', href: '/benchmarks/' },
+	{ label: 'Docs', href: '/docs/' },
+	{ label: 'Ecosystem', href: '/ecosystem/' },
+];
+
+export const DOC_PAGES: DocNavItem[] = [
+	{
+		title: 'Getting started',
+		href: '/docs/getting-started/',
+		description: 'Install Witty, run first checks, enable shell integration, and use CLI actions',
+		group: 'Guides',
+	},
+	{
+		title: 'Configuration',
+		href: '/docs/configuration/',
+		description: 'Config paths, fonts, ligatures, themes, SIGUSR2 live reload, splits, scrollbar, and IME',
+		group: 'Guides',
+	},
+	{
+		title: 'Migrating from Ghostty',
+		href: '/docs/migrating-from-ghostty/',
+		description: 'Config reuse, drop-in compatibility, what Witty changes, and HorneroOS defaults',
+		group: 'Guides',
+	},
+	{
+		title: 'Architecture',
+		href: '/docs/architecture/',
+		description: 'V plus FastC build pipeline, Metal and OpenGL 4.3 renderers, batched PTY reader, and UI inspector',
+		group: 'Reference',
+	},
+	{
+		title: 'Security and verification',
+		href: '/docs/security/',
+		description: 'SHA256SUMS, keyless Sigstore Cosign bundles, SLSA provenance, CycloneDX 1.5 SBOM, and disclosure',
+		group: 'Reference',
+	},
+	{
+		title: 'Contributing',
+		href: '/docs/contributing/',
+		description: '2.32 s incremental rebuild loop with make fastc, test targets, and reproducible benchmarks',
+		group: 'Project',
+	},
+];
+
+export const TELEMETRY_METRICS: TelemetryMetric[] = [
+	{
+		label: 'Dev build',
+		value: '9.57 s',
+		detail: 'vs 130.21 s Ghostty',
+		href: '/benchmarks/#compile-speed',
+	},
+	{
+		label: '1-line rebuild',
+		value: '2.32 s',
+		detail: 'vs 26.65 s Ghostty',
+		href: '/benchmarks/#compile-speed',
+	},
+	{
+		label: 'Warm startup',
+		value: '118.9 ms',
+		detail: 'Linux p50 (n=10)',
+		href: '/benchmarks/#runtime-startup',
+	},
+	{
+		label: 'Idle RAM',
+		value: '209 MiB',
+		detail: '176.1 MiB PSS',
+		href: '/benchmarks/#runtime-memory',
+	},
+	{
+		label: 'Live PTY',
+		value: '26.5 MiB/s',
+		detail: '296 MiB/s internal',
+		href: '/benchmarks/#runtime-pty',
+	},
+	{
+		label: 'Linux package',
+		value: '28.5 MiB',
+		detail: '17.1 MiB tar.gz',
+		href: '/benchmarks/#runtime-size',
+	},
+];
+
+export const INSTALL_CHANNELS: InstallChannel[] = [
+	{
+		id: 'homebrew',
+		label: 'Homebrew',
+		platform: 'macOS Apple Silicon and Linux x86_64',
+		command: 'brew tap witty-terminal/tap && brew install witty',
+		note: 'Installs Witty.app plus the witty CLI on macOS arm64, or bin/witty with resources on Linux x86_64.',
+		href: '/install/#homebrew',
+	},
+	{
+		id: 'aur',
+		label: 'AUR',
+		platform: 'Arch Linux x86_64 and aarch64',
+		command: 'yay -S witty-bin',
+		note: 'Prebuilt binary package with com.witty_terminal.witty.desktop. Use yay -S witty to compile from source.',
+		href: '/install/#aur',
+	},
+	{
+		id: 'horneroos',
+		label: 'HorneroOS',
+		platform: 'Native terminal option with Hornero Dynamic theme',
+		command: 'horneroctl config default-apps set terminal witty --yes',
+		note: 'Aligns XDG TerminalEmulator defaults and live-reloads Hornero Signal palettes over SIGUSR2.',
+		href: '/install/#horneroos',
+	},
+	{
+		id: 'macos',
+		label: 'macOS',
+		platform: 'Apple Silicon (arm64) prebuilt bundle',
+		command:
+			'curl -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-macos-arm64.tar.gz && tar -xzf witty-macos-arm64.tar.gz',
+		note: 'Extracts Witty.app with Metal renderer, Display P3 output, and precompiled witty.metallib.',
+		href: '/install/#macos',
+	},
+	{
+		id: 'linux',
+		label: 'Linux',
+		platform: 'x86_64 and aarch64 tarballs',
+		command:
+			'curl -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-linux-x86_64.tar.gz && tar -xzf witty-linux-x86_64.tar.gz',
+		note: 'OpenGL 4.3 renderer, FreeType plus Fontconfig text shaping, X11 and Wayland clipboard support.',
+		href: '/install/#linux',
+	},
+	{
+		id: 'windows',
+		label: 'Windows',
+		platform: 'x86_64 and aarch64 ZIP archives',
+		command:
+			'curl -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-windows-x86_64.zip && tar -xf witty-windows-x86_64.zip',
+		note: 'Extract the full archive and launch witty\\bin\\witty.exe. Requires an OpenGL 4.3 driver.',
+		href: '/install/#windows',
+	},
+	{
+		id: 'source',
+		label: 'Source',
+		platform: 'Compile locally with V and FastC',
+		command: 'git clone https://github.com/witty-terminal/witty.git && cd witty && make patch-v && make',
+		note: 'Incremental development rebuilds complete in 2.32 s with make fastc.',
+		href: '/install/#source',
+	},
+];
+
+export const ECOSYSTEM_REPOS = [
+	{
+		name: 'witty-terminal/witty',
+		role: 'Core terminal emulator',
+		language: 'V / C / Metal / GLSL',
+		url: 'https://github.com/witty-terminal/witty',
+		description:
+			'Main terminal emulator, libwitty-vt embedding library, GPU renderers, native macOS and Linux runtime, and FastC build driver.',
+	},
+	{
+		name: 'witty-terminal/benchmarks',
+		role: 'Multi-OS benchmark suite',
+		language: 'Python / CI',
+		url: 'https://github.com/witty-terminal/benchmarks',
+		description:
+			'Reproducible Schema 3.0.0 suite measuring cold/warm startup, live-PTY VT throughput, smaps_rollup RAM, artifact size, and witty-bench.',
+	},
+	{
+		name: 'witty-terminal/homebrew-tap',
+		role: 'Homebrew formula',
+		language: 'Ruby / Shell',
+		url: 'https://github.com/witty-terminal/homebrew-tap',
+		description:
+			'Official Homebrew tap (Formula/witty.rb) with automated release sync and fail-closed SHA256SUMS, Cosign, and SLSA verification.',
+	},
+	{
+		name: 'witty-terminal/aur-package',
+		role: 'Arch Linux AUR recipes',
+		language: 'PKGBUILD / Shell',
+		url: 'https://github.com/witty-terminal/aur-package',
+		description:
+			'Maintains both witty-bin (prebuilt release archive) and witty (pinned V, vc, and vlang/ui source build) with automated .SRCINFO checks.',
+	},
+	{
+		name: 'witty-terminal/website',
+		role: 'Documentation and web source',
+		language: 'Astro / TypeScript',
+		url: 'https://github.com/witty-terminal/website',
+		description:
+			'Static documentation hub, interactive preview, and live-synced benchmark portal deployed to witty-terminal.github.io.',
+	},
+	{
+		name: 'witty-terminal/.github',
+		role: 'Governance and standards',
+		language: 'Markdown / CI',
+		url: 'https://github.com/witty-terminal/.github',
+		description:
+			'Organization profile, engineering standards, security disclosure policy, code of conduct, and shared repository governance.',
+	},
+];
+
+export const BROADER_ECOSYSTEM = [
+	{
+		name: 'HorneroOS',
+		role: 'Arch Linux desktop integration',
+		url: 'https://horneroos.github.io/',
+		repoUrl: 'https://github.com/HorneroOS',
+		description:
+			'Ships Witty as a first-class optional terminal via witty-bin, seeds /etc/skel/.config/witty/config.witty, and pushes live Signal palettes over SIGUSR2.',
+	},
+	{
+		name: 'V language (vlang)',
+		role: 'Compiler and FastC backend',
+		url: 'https://vlang.io/',
+		repoUrl: 'https://github.com/vlang/v',
+		description:
+			'Systems language powering Witty, paired with the FastC multi-unit C generator and TinyCC/Clang compilation pipeline.',
+	},
+	{
+		name: 'Vulpi',
+		role: 'V desktop app framework',
+		url: 'https://vulpi-apps.github.io/',
+		repoUrl: 'https://github.com/vulpi-apps',
+		description:
+			'Cross-platform desktop application toolkit in V sharing deployment patterns and verification standards with Witty.',
+	},
+	{
+		name: 'vlang-science',
+		role: 'Scientific computing in V',
+		url: 'https://github.com/vlang-science',
+		repoUrl: 'https://github.com/vlang-science',
+		description:
+			'Numerical and scientific V libraries growing the broader native V developer ecosystem.',
+	},
+];

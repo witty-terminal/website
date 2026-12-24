@@ -1,0 +1,513 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import BarChart from '../components/BarChart.astro';
+import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
+import runtimeData from '../data/benchmarks-runtime.json';
+import { SITE } from '../data/site';
+
+const linux = runtimeData.platforms.linux;
+const macos = runtimeData.platforms.macos;
+const terminalOrder = ['witty', 'ghostty', 'kitty', 'alacritty'] as const;
+const terminalLabels: Record<string, string> = {
+	witty: 'Witty',
+	ghostty: 'Ghostty',
+	kitty: 'Kitty',
+	alacritty: 'Alacritty',
+};
+
+const linuxWarmStartup = terminalOrder
+	.map((key) => {
+		const t = linux.terminals[key];
+		return {
+			name: terminalLabels[key],
+			value: t.startup_warm.median_ms,
+			unit: 'ms',
+			highlight: key === 'witty',
+			note: `Cold ${t.startup_cold.median_ms.toFixed(1)} ms | p95 ${t.startup_warm.p95_ms.toFixed(1)} ms (${t.version.split(' ')[0]} ${t.version.split(' ')[1] || ''})`,
+		};
+	});
+
+const linuxMemoryPost100k = terminalOrder.map((key) => {
+	const t = linux.terminals[key];
+	const idleRss = t.memory.idle.total_rss_mib;
+	const postRss = t.memory.post_100k_scrollback.total_rss_mib;
+	const delta = (t.memory.scrollback_delta_rss_kb / 1024).toFixed(1);
+	return {
+		name: terminalLabels[key],
+		value: postRss,
+		unit: 'MiB',
+		highlight: key === 'witty',
+		note: `Idle ${idleRss.toFixed(1)} MiB RSS (${t.memory.idle.total_pss_mib.toFixed(1)} MiB PSS) | +${delta} MiB after 100k lines`,
+	};
+});
+
+const linuxDenseAscii = terminalOrder.map((key) => {
+	const t = linux.terminals[key];
+	const w = t.vt_throughput.dense_ascii;
+	return {
+		name: terminalLabels[key],
+		value: w.median_mib_per_sec,
+		unit: 'MiB/s',
+		highlight: key === 'witty',
+		note: `Median ${w.median_ms.toFixed(1)} ms across 20 MiB dense ASCII`,
+	};
+});
+
+const linuxBundleSize = terminalOrder.map((key) => {
+	const t = linux.terminals[key];
+	return {
+		name: terminalLabels[key],
+		value: t.size.bundle_or_prefix_mib,
+		unit: 'MiB',
+		highlight: key === 'witty',
+		note: `Binary ${t.size.binary_mib.toFixed(2)} MiB`,
+	};
+});
+
+const macBundleSize = (['witty', 'ghostty', 'kitty'] as const).map((key) => {
+	const t = macos.terminals[key];
+	return {
+		name: terminalLabels[key],
+		value: t.size.bundle_or_prefix_mib,
+		unit: 'MiB',
+		highlight: key === 'witty',
+		note: `Binary ${t.size.binary_mib.toFixed(2)} MiB`,
+	};
+});
+
+const internalLinuxEntries = Object.entries(linux.witty_internal_bench.benchmarks);
+const internalMacEntries = Object.entries(macos.witty_internal_bench.benchmarks);
+const payloadEntries = Object.entries(runtimeData.metadata.payloads);
+---
+
+<BaseLayout
+	title="Benchmarks"
+	description="Verified compile speed and multi-OS runtime benchmarks comparing Witty Terminal against Ghostty, Kitty, and Alacritty with full CI provenance."
+>
+	<section class="page-hero">
+		<div class="container">
+			<div class="eyebrow">Reproducible measurements</div>
+			<h1>Compile and runtime benchmarks</h1>
+			<p>
+				Every number below comes directly from recorded GitHub Actions CI runs. Compile timings compare
+				Witty's FastC pipeline against Ghostty on Ubuntu 24.04; runtime benchmarks come live from
+				<code>witty-terminal/benchmarks</code> Schema {runtimeData.schema_version} JSON without
+				hand-edited values or cross-OS averaging.
+			</p>
+			<div class="btn-row">
+				<a class="btn btn-secondary" href="#compile-speed">1. Compile speed</a>
+				<a class="btn btn-secondary" href="#runtime-linux">2. Linux runtime</a>
+				<a class="btn btn-secondary" href="#runtime-macos">3. macOS runtime</a>
+				<a class="btn btn-secondary" href="#methodology">Methodology</a>
+			</div>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<div class="eyebrow">Dataset 01 / Build toolchain</div>
+			<SectionHeading id="compile-speed">Compile and edit-rebuild speed</SectionHeading>
+			<p class="section-intro">
+				Both projects started with empty project build directories on the same {COMPILE_BENCHMARKS.platform}
+				runner. Times include compilation, linking, and local installation. Witty commit
+				<a href={COMPILE_BENCHMARKS.wittyCommitUrl} target="_blank" rel="noopener noreferrer">
+					<code>{COMPILE_BENCHMARKS.wittyCommit}</code>
+				</a>
+				(V FastC from
+				<a href={COMPILE_BENCHMARKS.vFastcPrUrl} target="_blank" rel="noopener noreferrer">
+					{COMPILE_BENCHMARKS.vFastcPr}
+				</a>) vs {COMPILE_BENCHMARKS.ghosttyVersion}.
+			</p>
+
+			<div class="chart-grid">
+				{
+					COMPILE_BENCHMARKS.groups.map((group) => (
+						<BarChart
+							id={group.id}
+							title={group.title}
+							subtitle={group.subtitle}
+							badge={group.speedup}
+							maxValue={group.maxSeconds}
+							items={group.items.map((item) => ({
+								name: item.name,
+								value: item.seconds,
+								unit: 's',
+								highlight: item.highlight,
+								note: item.note,
+							}))}
+						/>
+					))
+				}
+			</div>
+
+			<details class="method-drawer">
+				<summary>How we measured Linux build times (CI run {COMPILE_BENCHMARKS.ciRunId})</summary>
+				<ul>
+					{COMPILE_BENCHMARKS.methodology.map((line) => <li>{line}</li>)}
+				</ul>
+				<p style="margin-top: 10px; font-size: 0.86rem;">
+					Provenance:
+					<a href={COMPILE_BENCHMARKS.ciRunUrl} target="_blank" rel="noopener noreferrer">
+						GitHub Actions run {COMPILE_BENCHMARKS.ciRunId}
+					</a>
+					{' | '}
+					<a href={COMPILE_BENCHMARKS.workflowUrl} target="_blank" rel="noopener noreferrer">
+						.github/workflows/times.yml
+					</a>
+					{' | '}
+					<a href={COMPILE_BENCHMARKS.wittyCommitUrl} target="_blank" rel="noopener noreferrer">
+						commit {COMPILE_BENCHMARKS.wittyCommit}
+					</a>
+				</p>
+			</details>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<div class="eyebrow">Dataset 02 / Head-to-head runtime (Linux)</div>
+			<SectionHeading id="runtime-linux">Linux head-to-head runtime benchmarks</SectionHeading>
+			<p class="section-intro">
+				Synced from
+				<a href={`${SITE.benchmarksRepoUrl}/blob/main/results/latest.json`} target="_blank" rel="noopener noreferrer">
+					<code>results/latest.json</code>
+				</a>
+				and
+				<a href={`${SITE.benchmarksRepoUrl}/blob/main/BENCHMARKS.md`} target="_blank" rel="noopener noreferrer">
+					<code>BENCHMARKS.md</code>
+				</a>
+				(<a href={SITE.benchmarksRunUrl} target="_blank" rel="noopener noreferrer">CI run 51472287334</a>,
+				Witty source <code>{runtimeData.metadata.witty_repo}@{runtimeData.metadata.witty_ref}</code>
+				commit <code>{runtimeData.metadata.witty_commit}</code>, generated <code>{runtimeData.generated_at}</code>).
+			</p>
+
+			<div class="callout warn">
+				<div class="callout-title">Linux CI renderer caveat</div>
+				<p>
+					Host: <code>{linux.environment.os} {linux.environment.os_release}</code> ({linux.environment.arch}),
+					<code>{linux.environment.cpu_model}</code> ({linux.environment.cpu_count} cores, {linux.environment.ram_total_mib} MiB RAM).
+					Display: <code>{linux.environment.display.kind}</code> with
+					<code>{linux.environment.display.gl_renderer}</code> (software OpenGL under Xvfb). GPU
+					rasterization numbers on Linux are software-emulated and are never averaged with macOS.
+				</p>
+			</div>
+
+			<div class="chart-grid">
+				<BarChart
+					id="runtime-startup"
+					title="Warm startup latency (lower is faster)"
+					subtitle="Median of 10 warm launches to shell ready sentinel (120x40 grid)"
+					badge="3.1x faster than Ghostty"
+					maxValue={820}
+					decimals={1}
+					items={linuxWarmStartup}
+				/>
+				<BarChart
+					id="runtime-memory"
+					title="Post-100k scrollback RSS (lower is leaner)"
+					subtitle="Process-tree RSS via /proc/<pid>/smaps_rollup after retaining 100,000 lines"
+					badge="Lowest post-100k RSS"
+					maxValue={580}
+					decimals={1}
+					items={linuxMemoryPost100k}
+				/>
+			</div>
+
+			<div class="chart-grid">
+				<BarChart
+					id="runtime-pty"
+					title="Live-PTY dense_ascii throughput (higher is faster)"
+					subtitle="20 MiB printable ASCII streamed through live PTY with DSR readiness fence"
+					badge="Xvfb + llvmpipe"
+					maxValue={100}
+					decimals={2}
+					items={linuxDenseAscii}
+				/>
+				<BarChart
+					id="runtime-size"
+					title="Linux installed prefix size (lower is smaller)"
+					subtitle="Total installed binary plus resources directory size on Ubuntu 26.04"
+					badge="28.46 MiB prefix"
+					maxValue={36}
+					decimals={2}
+					items={linuxBundleSize}
+				/>
+			</div>
+
+			<SectionHeading id="linux-startup-table" level={3} class="mt-top">
+				Linux startup latency distribution (ms)
+			</SectionHeading>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>Terminal</th>
+							<th>Version</th>
+							<th class="num">Cold p50</th>
+							<th class="num">Warm min</th>
+							<th class="num">Warm p50</th>
+							<th class="num">Warm p95</th>
+							<th class="num">Warm stdev</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							terminalOrder.map((key) => {
+								const t = linux.terminals[key];
+								return (
+									<tr class={key === 'witty' ? 'row-highlight' : ''}>
+										<td><code>{key}</code></td>
+										<td><code>{t.version}</code></td>
+										<td class="num">{t.startup_cold.median_ms.toFixed(3)}</td>
+										<td class="num">{t.startup_warm.min_ms.toFixed(3)}</td>
+										<td class="num"><strong>{t.startup_warm.median_ms.toFixed(3)}</strong></td>
+										<td class="num">{t.startup_warm.p95_ms.toFixed(3)}</td>
+										<td class="num">{t.startup_warm.stdev_ms.toFixed(3)}</td>
+									</tr>
+								);
+							})
+						}
+					</tbody>
+				</table>
+			</div>
+
+			<SectionHeading id="linux-pty-table" level={3}>
+				Linux live-PTY VT throughput (MiB/s and median ms)
+			</SectionHeading>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>Terminal</th>
+							<th class="num">dense_ascii (20 MiB)</th>
+							<th class="num">sgr_color_flood (10 MiB)</th>
+							<th class="num">unicode_grapheme (5 MiB)</th>
+							<th class="num">alt_screen_tui (5 MiB)</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							terminalOrder.map((key) => {
+								const w = linux.terminals[key].vt_throughput;
+								return (
+									<tr class={key === 'witty' ? 'row-highlight' : ''}>
+										<td><code>{key}</code></td>
+										<td class="num">{w.dense_ascii.median_mib_per_sec.toFixed(3)} ({w.dense_ascii.median_ms.toFixed(1)} ms)</td>
+										<td class="num">{w.sgr_color_flood.median_mib_per_sec.toFixed(3)} ({w.sgr_color_flood.median_ms.toFixed(1)} ms)</td>
+										<td class="num">{w.unicode_grapheme.median_mib_per_sec.toFixed(3)} ({w.unicode_grapheme.median_ms.toFixed(1)} ms)</td>
+										<td class="num">{w.alt_screen_tui.median_mib_per_sec.toFixed(3)} ({w.alt_screen_tui.median_ms.toFixed(1)} ms)</td>
+									</tr>
+								);
+							})
+						}
+					</tbody>
+				</table>
+			</div>
+
+			<SectionHeading id="linux-memory-table" level={3}>
+				Linux process-tree memory footprint (MiB, smaps_rollup)
+			</SectionHeading>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>Terminal</th>
+							<th class="num">Idle RSS</th>
+							<th class="num">Idle PSS</th>
+							<th class="num">Post-100k RSS</th>
+							<th class="num">Post-100k PSS</th>
+							<th class="num">100k Delta RSS</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							terminalOrder.map((key) => {
+								const m = linux.terminals[key].memory;
+								return (
+									<tr class={key === 'witty' ? 'row-highlight' : ''}>
+										<td><code>{key}</code></td>
+										<td class="num">{m.idle.total_rss_mib.toFixed(3)}</td>
+										<td class="num">{m.idle.total_pss_mib.toFixed(3)}</td>
+										<td class="num"><strong>{m.post_100k_scrollback.total_rss_mib.toFixed(3)}</strong></td>
+										<td class="num">{m.post_100k_scrollback.total_pss_mib.toFixed(3)}</td>
+										<td class="num">+{(m.scrollback_delta_rss_kb / 1024).toFixed(3)}</td>
+									</tr>
+								);
+							})
+						}
+					</tbody>
+				</table>
+			</div>
+
+			<SectionHeading id="linux-internal-bench" level={3}>
+				Linux Witty internal microbenchmarks (witty-bench)
+			</SectionHeading>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>Benchmark</th>
+							<th class="num">n</th>
+							<th class="num">min (ms)</th>
+							<th class="num">p50 (ms)</th>
+							<th class="num">p95 (ms)</th>
+							<th class="num">Throughput (MiB/s)</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							internalLinuxEntries.map(([name, item]) => (
+								<tr>
+									<td><code>{name}</code></td>
+									<td class="num">{item.n}</td>
+									<td class="num">{item.min_ms.toFixed(3)}</td>
+									<td class="num"><strong>{item.p50_ms.toFixed(3)}</strong></td>
+									<td class="num">{item.p95_ms.toFixed(3)}</td>
+									<td class="num">{item.median_mib_per_sec ? item.median_mib_per_sec.toFixed(3) : 'n/a'}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<div class="eyebrow">Dataset 03 / macOS (Apple Silicon)</div>
+			<SectionHeading id="runtime-macos">macOS runtime artifacts and witty-bench</SectionHeading>
+			<p class="section-intro">
+				Host: <code>{macos.environment.os} {macos.environment.os_release}</code> ({macos.environment.arch}),
+				<code>{macos.environment.cpu_model}</code> ({macos.environment.cpu_count} cores, {macos.environment.ram_total_mib} MiB RAM),
+				renderer <code>{macos.environment.display.gl_renderer}</code>.
+			</p>
+
+			<div class="callout warn">
+				<div class="callout-title">Headless macOS runner scope note</div>
+				<p>
+					GitHub Actions <code>macos-15</code> runners do not provide an interactive WindowServer or
+					NSGL session, so live GUI startup, PTY throughput, and RAM runs are recorded as
+					<code>skipped</code> (never estimated). Artifact bundle sizes and headless
+					<code>witty-bench</code> microbenchmarks execute directly on Apple Silicon.
+				</p>
+			</div>
+
+			<div class="chart-grid">
+				<BarChart
+					id="macos-bundle-size"
+					title="macOS installed .app bundle size (lower is smaller)"
+					subtitle="Measured installed bundle bytes on macOS 15 arm64"
+					badge="47% smaller than Ghostty"
+					maxValue={250}
+					decimals={2}
+					items={macBundleSize}
+				/>
+			</div>
+
+			<SectionHeading id="macos-internal-bench" level={3}>
+				macOS Witty internal microbenchmarks (witty-bench)
+			</SectionHeading>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>Benchmark</th>
+							<th class="num">n</th>
+							<th class="num">min (ms)</th>
+							<th class="num">p50 (ms)</th>
+							<th class="num">p95 (ms)</th>
+							<th class="num">Throughput (MiB/s)</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							internalMacEntries.map(([name, item]) => (
+								<tr>
+									<td><code>{name}</code></td>
+									<td class="num">{item.n}</td>
+									<td class="num">{item.min_ms.toFixed(3)}</td>
+									<td class="num"><strong>{item.p50_ms.toFixed(3)}</strong></td>
+									<td class="num">{item.p95_ms.toFixed(3)}</td>
+									<td class="num">{item.median_mib_per_sec ? item.median_mib_per_sec.toFixed(3) : 'n/a'}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<div class="eyebrow">Audit trail</div>
+			<SectionHeading id="methodology">Deterministic payloads and caveats</SectionHeading>
+			<p class="section-intro">
+				All four terminals run with an identical <code>{runtimeData.metadata.grid.cols}x{runtimeData.metadata.grid.rows}</code>
+				grid, disabled shell integration, disabled close prompts, and deterministic PRNG payloads
+				(seed <code>{runtimeData.metadata.payload_seed}</code>).
+			</p>
+
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>Workload</th>
+							<th class="num">Size (MiB)</th>
+							<th>SHA-256</th>
+							<th>Description</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							payloadEntries.map(([name, p]) => (
+								<tr>
+									<td><code>{name}</code></td>
+									<td class="num">{p.mib.toFixed(1)}</td>
+									<td><code style="font-size: 0.74rem;">{p.sha256}</code></td>
+									<td>{p.description}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+
+			<details class="method-drawer">
+				<summary>Full runtime methodology and recorded caveats</summary>
+				<ul>
+					{runtimeData.caveats.map((c) => <li>{c}</li>)}
+					<li>
+						Cold startup on Linux calls <code>posix_fadvise(..., POSIX_FADV_DONTNEED)</code> on the target
+						executable and its resolved shared libraries before spawning.
+					</li>
+					<li>
+						Live-PTY throughput waits for an initial DSR (<code>\033[5n</code> -&gt; <code>\033[0n</code>)
+						readiness handshake and ends with a trailing DSR fence so startup and teardown are excluded.
+					</li>
+					<li>
+						Reproduce locally or inspect raw samples at
+						<a href={SITE.benchmarksRepoUrl} target="_blank" rel="noopener noreferrer">
+							witty-terminal/benchmarks
+						</a>.
+					</li>
+				</ul>
+			</details>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.mt-top {
+		margin-top: 32px;
+	}
+	:global(.section-heading.h3-space),
+	h3 {
+		margin-top: 28px;
+	}
+	.chart-head h3 {
+		margin-top: 0;
+	}
+</style>

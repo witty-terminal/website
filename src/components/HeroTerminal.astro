@@ -1,0 +1,240 @@
+---
+const THEMES = [
+	{
+		id: 'witty-night',
+		label: 'Witty Night',
+		bg: '#161726',
+		fg: '#e6e8f2',
+		prompt: '#76e0bf',
+		accent: '#9580ff',
+		amber: '#e5c07b',
+		muted: '#949cb8',
+		border: '#2d314d',
+	},
+	{
+		id: 'hornero-dynamic',
+		label: 'Hornero Dynamic',
+		bg: '#11161d',
+		fg: '#e6edf3',
+		prompt: '#56d4a7',
+		accent: '#58a6ff',
+		amber: '#f0b860',
+		muted: '#8b99ab',
+		border: '#263140',
+	},
+	{
+		id: 'solarized-dark',
+		label: 'Solarized Dark',
+		bg: '#002b36',
+		fg: '#93a1a1',
+		prompt: '#2aa198',
+		accent: '#268bd2',
+		amber: '#b58900',
+		muted: '#657b83',
+		border: '#0b3c4a',
+	},
+	{
+		id: 'gruvbox-hard',
+		label: 'Gruvbox Hard',
+		bg: '#1d2021',
+		fg: '#ebdbb2',
+		prompt: '#b8bb26',
+		accent: '#83a598',
+		amber: '#fabd2f',
+		muted: '#a89984',
+		border: '#3c3836',
+	},
+	{
+		id: 'paper-light',
+		label: 'Paper Light',
+		bg: '#f5f6fa',
+		fg: '#1a1d2e',
+		prompt: '#0d7a5f',
+		accent: '#4845d2',
+		amber: '#9a5b00',
+		muted: '#575f7a',
+		border: '#d3d7e6',
+	},
+];
+---
+
+<div class="atelier-window" data-atelier-root>
+	<div class="atelier-chrome">
+		<div class="atelier-dots">
+			<span class="atelier-dot" aria-hidden="true"></span>
+			<span class="atelier-dot" aria-hidden="true"></span>
+			<span class="atelier-dot" aria-hidden="true"></span>
+			<span class="atelier-title">witty 1.3.0 | Metal / OpenGL 4.3</span>
+		</div>
+		<div class="atelier-mode-tabs" role="tablist" aria-label="Terminal preview views">
+			<button
+				type="button"
+				role="tab"
+				class="atelier-mode-btn"
+				aria-selected="true"
+				aria-controls="atelier-view-fastc"
+				data-view-btn="fastc"
+			>
+				FastC + CLI
+			</button>
+			<button
+				type="button"
+				role="tab"
+				class="atelier-mode-btn"
+				aria-selected="false"
+				aria-controls="atelier-view-splits"
+				data-view-btn="splits"
+			>
+				Splits + Inspector
+			</button>
+			<button
+				type="button"
+				role="tab"
+				class="atelier-mode-btn"
+				aria-selected="false"
+				aria-controls="atelier-view-capture"
+				data-view-btn="capture"
+			>
+				Real macOS Capture
+			</button>
+		</div>
+	</div>
+
+	<div class="atelier-theme-bar">
+		<div class="theme-pills" role="group" aria-label="SIGUSR2 live theme preview">
+			{
+				THEMES.map((theme, idx) => (
+					<button
+						type="button"
+						class="theme-pill"
+						aria-pressed={idx === 0 ? 'true' : 'false'}
+						data-theme-btn={theme.id}
+						data-theme-json={JSON.stringify(theme)}
+					>
+						<span class="theme-swatch" style={`background:${theme.bg}; box-shadow: inset 4px 0 0 ${theme.prompt};`} />
+						{theme.label}
+					</button>
+				))
+			}
+		</div>
+		<span class="sigusr2-badge" data-sigusr2-status>SIGUSR2 live reload ready</span>
+	</div>
+
+	<div class="atelier-body">
+		<div id="atelier-view-fastc" class="atelier-panel" role="tabpanel" data-view-panel="fastc">
+			<div class="term-line"><span class="term-prompt">~/witty</span> <span class="term-chevron">&gt;</span> witty --version</div>
+			<div class="term-line">Witty 1.3.0-master+4a60096f</div>
+			<div class="term-line">&nbsp;</div>
+			<div class="term-line"><span class="term-prompt">Build Config</span></div>
+			<div class="term-line">  - V compiler  : FastC (TinyCC debug / Clang prod)</div>
+			<div class="term-line">  - app runtime : ui (native macOS AppKit / Linux GTK + Wayland)</div>
+			<div class="term-line">  - renderer    : Metal P3 (macOS) / OpenGL 4.3 (Linux, Windows)</div>
+			<div class="term-line">  - PTY reader  : 64 KiB read / 256 KiB staging batch</div>
+			<div class="term-line">&nbsp;</div>
+			<div class="term-line"><span class="term-prompt">~/witty</span> <span class="term-chevron">&gt;</span> make fastc</div>
+			<div class="term-line"><span class="term-dim">[fastc]</span> 1 translation unit dirty, 11 cached</div>
+			<div class="term-line"><span class="term-hash">2.32 s</span>  linked v-out/bin/witty (incremental 1-line edit)</div>
+			<div class="term-line">&nbsp;</div>
+			<div class="term-line"><span class="term-prompt">~/witty</span> <span class="term-chevron">&gt;</span> kill -USR2 $(pidof witty)</div>
+			<div class="term-line"><span class="term-dim">[signal]</span> <span data-live-theme-name>theme = Witty Night</span> applied without restarting PTY<span class="term-cursor" aria-hidden="true"></span></div>
+		</div>
+
+		<div id="atelier-view-splits" class="atelier-panel" role="tabpanel" data-view-panel="splits" hidden>
+			<div class="term-splits">
+				<div class="term-pane">
+					<div class="term-pane-head">Split 1 | PTY Shell (120x40)</div>
+					<div class="term-line"><span class="term-prompt">~/witty</span> <span class="term-chevron">&gt;</span> witty +validate-config</div>
+					<div class="term-line">config ok: ~/.config/witty/config.witty</div>
+					<div class="term-line">&nbsp;</div>
+					<div class="term-line"><span class="term-prompt">~/witty</span> <span class="term-chevron">&gt;</span> witty +list-themes --plain | head -n 4</div>
+					<div class="term-line">0x96f</div>
+					<div class="term-line">Hornero Dynamic</div>
+					<div class="term-line">Solarized Dark</div>
+					<div class="term-line">Gruvbox Hard</div>
+					<div class="term-line">&nbsp;</div>
+					<div class="term-line"><span class="term-prompt">~/witty</span> <span class="term-chevron">&gt;</span> witty-bench +terminal-stream</div>
+					<div class="term-line"><span class="term-hash">296.01 MiB/s</span> dense_ascii (67.57 ms p50)</div>
+				</div>
+				<div class="term-pane">
+					<div class="term-pane-head">Split 2 | UI Terminal Inspector</div>
+					<dl class="inspector-kv">
+						<dt>Renderer</dt>
+						<dd>UI native (no Dear ImGui)</dd>
+						<dt>PTY batch</dt>
+						<dd>64 KiB read / 256 KiB stage</dd>
+						<dt>Fast path</dt>
+						<dd>Terminal.print_ascii_run</dd>
+						<dt>Wakeup</dt>
+						<dd>16 ms frame coalescing</dd>
+						<dt>Cell [12,4]</dt>
+						<dd>U+003E SGR 38;2;118;224;191</dd>
+						<dt>Input</dt>
+						<dd>0-frame chord flush + IME</dd>
+						<dt>Reload</dt>
+						<dd>SIGUSR2 async-signal-safe</dd>
+					</dl>
+				</div>
+			</div>
+		</div>
+
+		<div id="atelier-view-capture" class="atelier-panel" role="tabpanel" data-view-panel="capture" hidden>
+			<div class="capture-frame">
+				<img
+					src="/images/witty.png"
+					width="1498"
+					height="982"
+					alt="Witty on macOS running witty --version and git log -3 --oneline rendered with CoreText and Metal"
+				/>
+				<div class="capture-caption">
+					<span>Captured with --screenshot (Display P3 PNG, no Screen Recording prompt)</span>
+					<span>CoreText + Metal + kqueue</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script is:inline>
+	(() => {
+		const root = document.querySelector('[data-atelier-root]');
+		if (!root) return;
+
+		const viewBtns = root.querySelectorAll('[data-view-btn]');
+		const viewPanels = root.querySelectorAll('[data-view-panel]');
+		viewBtns.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const target = btn.getAttribute('data-view-btn');
+				viewBtns.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+				viewPanels.forEach((p) => {
+					p.hidden = p.getAttribute('data-view-panel') !== target;
+				});
+			});
+		});
+
+		const statusEl = root.querySelector('[data-sigusr2-status]');
+		const themeNameEl = root.querySelector('[data-live-theme-name]');
+		const themeBtns = root.querySelectorAll('[data-theme-btn]');
+
+		themeBtns.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const raw = btn.getAttribute('data-theme-json');
+				if (!raw) return;
+				const theme = JSON.parse(raw);
+				root.style.setProperty('--term-bg', theme.bg);
+				root.style.setProperty('--term-fg', theme.fg);
+				root.style.setProperty('--term-prompt', theme.prompt);
+				root.style.setProperty('--term-accent', theme.accent);
+				root.style.setProperty('--term-amber', theme.amber);
+				root.style.setProperty('--term-muted', theme.muted);
+				root.style.setProperty('--term-border', theme.border);
+				themeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+				if (statusEl) {
+					statusEl.textContent = `SIGUSR2 -> ${theme.label} reloaded`;
+				}
+				if (themeNameEl) {
+					themeNameEl.textContent = `theme = ${theme.label}`;
+				}
+			});
+		});
+	})();
+</script>

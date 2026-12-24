@@ -1,0 +1,100 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { DOC_PAGES } from '../data/site';
+
+interface TocItem {
+	id: string;
+	label: string;
+}
+
+interface Props {
+	title: string;
+	description: string;
+	toc?: TocItem[];
+}
+
+const { title, description, toc = [] } = Astro.props;
+const currentPath = Astro.url.pathname;
+const groups = ['Guides', 'Reference', 'Project'] as const;
+
+const currentIndex = DOC_PAGES.findIndex((p) => p.href === currentPath);
+const prevPage = currentIndex > 0 ? DOC_PAGES[currentIndex - 1] : null;
+const nextPage = currentIndex >= 0 && currentIndex < DOC_PAGES.length - 1 ? DOC_PAGES[currentIndex + 1] : null;
+---
+
+<BaseLayout title={title} description={description}>
+	<div class="container docs-shell">
+		<aside class="docs-sidebar" aria-label="Documentation navigation">
+			<div class="docs-group-label">Overview</div>
+			<ul class="docs-nav-list">
+				<li>
+					<a href="/docs/" aria-current={currentPath === '/docs/' ? 'page' : undefined}>
+						Documentation hub
+					</a>
+				</li>
+			</ul>
+			{
+				groups.map((group) => (
+					<>
+						<div class="docs-group-label">{group}</div>
+						<ul class="docs-nav-list">
+							{DOC_PAGES.filter((p) => p.group === group).map((page) => (
+								<li>
+									<a href={page.href} aria-current={currentPath === page.href ? 'page' : undefined}>
+										{page.title}
+									</a>
+								</li>
+							))}
+						</ul>
+					</>
+				))
+			}
+		</aside>
+
+		<article class="docs-article">
+			<div class="docs-breadcrumb">
+				<a href="/">Home</a> / <a href="/docs/">Docs</a> / <span>{title}</span>
+			</div>
+			<h1>{title}</h1>
+			<p class="section-intro">{description}</p>
+
+			<slot />
+
+			{
+				(prevPage || nextPage) && (
+					<nav class="docs-pager" aria-label="Adjacent documentation pages">
+						{prevPage ? (
+							<a class="pager-link prev" href={prevPage.href}>
+								<span class="pager-dir">Previous</span>
+								<span class="pager-title">{prevPage.title}</span>
+							</a>
+						) : (
+							<div />
+						)}
+						{nextPage && (
+							<a class="pager-link next" href={nextPage.href}>
+								<span class="pager-dir">Next</span>
+								<span class="pager-title">{nextPage.title}</span>
+							</a>
+						)}
+					</nav>
+				)
+			}
+		</article>
+
+		{
+			toc.length > 0 && (
+				<aside class="docs-toc" aria-label="On this page">
+					<div class="docs-group-label">On this page</div>
+					<ul class="toc-list">
+						{toc.map((item) => (
+							<li>
+								<a href={`#${item.id}`}>{item.label}</a>
+							</li>
+						))}
+					</ul>
+				</aside>
+			)
+		}
+	</div>
+</BaseLayout>

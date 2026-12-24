@@ -1,0 +1,23 @@
+---
+interface Props {
+	id: string;
+	level?: 2 | 3;
+	class?: string;
+}
+
+const { id, level = 2, class: className = '' } = Astro.props;
+const Tag = level === 3 ? 'h3' : 'h2';
+---
+
+<Tag id={id} class={`section-heading ${className}`.trim()}>
+	<span><slot /></span>
+	<a
+		class="anchor-link"
+		href={`#${id}`}
+		data-anchor-copy
+		aria-label={`Copy link to section ${id}`}
+		title="Copy section link"
+	>
+		#
+	</a>
+</Tag>

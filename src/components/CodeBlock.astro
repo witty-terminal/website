@@ -1,0 +1,16 @@
+---
+interface Props {
+	label?: string;
+	code: string;
+}
+
+const { label = 'sh', code } = Astro.props;
+---
+
+<div class="code-block">
+	<div class="code-block-head">
+		<span>{label}</span>
+		<button type="button" class="copy-btn" data-copy-text={code}>Copy</button>
+	</div>
+	<pre><code>{code}</code></pre>
+</div>

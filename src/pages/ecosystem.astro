@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { BROADER_ECOSYSTEM, ECOSYSTEM_REPOS, SITE } from '../data/site';
+---
+
+<BaseLayout
+	title="Ecosystem"
+	description="Repositories in the witty-terminal GitHub organization, HorneroOS desktop integration, and related V language projects."
+>
+	<section class="page-hero">
+		<div class="container">
+			<div class="eyebrow">Ecosystem directory</div>
+			<h1>Witty repositories and V ecosystem</h1>
+			<p>
+				Witty splits core terminal code, reproducible benchmarks, package recipes, governance, and web
+				documentation into focused public repositories with automated release syncing.
+			</p>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="witty-org">witty-terminal organization</SectionHeading>
+			<p class="section-intro">
+				Every repository under
+				<a href={SITE.orgUrl} target="_blank" rel="noopener noreferrer">github.com/witty-terminal</a>
+				uses pinned 40-character GitHub Action SHAs and automated verification workflows.
+			</p>
+
+			<div class="directory-grid">
+				{
+					ECOSYSTEM_REPOS.map((repo) => (
+						<a class="directory-card" href={repo.url} target="_blank" rel="noopener noreferrer">
+							<div class="directory-meta">
+								<span>{repo.role}</span>
+								<span>{repo.language}</span>
+							</div>
+							<h3 data-no-anchor>{repo.name}</h3>
+							<p>{repo.description}</p>
+						</a>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="release-automation">Automated packaging flow</SectionHeading>
+			<p class="section-intro">
+				When a tagged release finishes building in <code>witty-terminal/witty</code>, it publishes
+				checksums, Sigstore bundles, SBOMs, and SLSA attestations, then notifies downstream packaging
+				repositories.
+			</p>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>Channel</th>
+							<th>Repository</th>
+							<th>Verification gate</th>
+							<th>Update trigger</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Homebrew</td>
+							<td><a href={SITE.homebrewRepoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/homebrew-tap</a></td>
+							<td>Fail-closed <code>SHA256SUMS</code> + Cosign + SLSA via <code>scripts/verify-release.sh</code></td>
+							<td><code>new-release</code> dispatch, daily schedule, manual dispatch</td>
+						</tr>
+						<tr>
+							<td>Arch Linux AUR</td>
+							<td><a href={SITE.aurRepoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/aur-package</a></td>
+							<td>Arch Linux container <code>.SRCINFO</code> generation + signature verification</td>
+							<td><code>new-release</code> dispatch, daily schedule, manual dispatch</td>
+						</tr>
+						<tr>
+							<td>Benchmarks</td>
+							<td><a href={SITE.benchmarksRepoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/benchmarks</a></td>
+							<td>Schema 3.0.0 validation, SHA-256 payload digests, unit tests</td>
+							<td>Multi-OS CI workflow on <code>ubuntu-26.04</code> and <code>macos-15</code></td>
+						</tr>
+						<tr>
+							<td>Org Portal</td>
+							<td><a href="https://github.com/witty-terminal/witty-terminal.github.io" target="_blank" rel="noopener noreferrer">witty-terminal/witty-terminal.github.io</a></td>
+							<td>Token-free checkout of <code>website</code> + <code>verify-site.mjs</code></td>
+							<td>Hourly sync, <code>website-updated</code> dispatch, manual dispatch</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="broader-ecosystem">HorneroOS and the broader V ecosystem</SectionHeading>
+			<p class="section-intro">
+				Witty integrates natively with HorneroOS and builds alongside the wider native V tooling community.
+			</p>
+
+			<div class="directory-grid">
+				{
+					BROADER_ECOSYSTEM.map((item) => (
+						<a class="directory-card" href={item.url} target="_blank" rel="noopener noreferrer">
+							<div class="directory-meta">
+								<span>{item.role}</span>
+								<span>External</span>
+							</div>
+							<h3 data-no-anchor>{item.name}</h3>
+							<p>{item.description}</p>
+						</a>
+					))
+				}
+			</div>
+		</div>
+	</section>
+</BaseLayout>

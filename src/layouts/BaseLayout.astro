@@ -1,0 +1,164 @@
+---
+import '../styles/global.css';
+import { SITE, TOP_NAV } from '../data/site';
+
+interface Props {
+	title: string;
+	description: string;
+	canonicalPath?: string;
+}
+
+const { title, description, canonicalPath = Astro.url.pathname } = Astro.props;
+const fullTitle = title === SITE.name ? `${SITE.name} | GPU-accelerated terminal written in V` : `${title} | ${SITE.name}`;
+const normalizedPath = canonicalPath.endsWith('/') ? canonicalPath : `${canonicalPath}/`;
+const canonicalUrl = new URL(normalizedPath, SITE.url).toString();
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{fullTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonicalUrl} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" type="image/png" href="/favicon.png" />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:image" content={`${SITE.url}/images/witty.png`} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+	<body>
+		<a class="skip-link" href="#main-content">Skip to main content</a>
+		<header class="site-header">
+			<div class="container header-inner">
+				<a class="brand-link" href="/">
+					<span class="brand-mark" aria-hidden="true">&gt;_</span>
+					<span>Witty</span>
+					<span class="brand-tag">V + FastC</span>
+				</a>
+				<button
+					type="button"
+					class="mobile-menu-btn"
+					aria-expanded="false"
+					aria-controls="primary-nav"
+					data-mobile-menu-toggle
+				>
+					Menu
+				</button>
+				<nav id="primary-nav" class="site-nav" aria-label="Primary navigation">
+					{
+						TOP_NAV.map((item) => {
+							const active =
+								item.href === '/docs/'
+									? currentPath.startsWith('/docs')
+									: currentPath === item.href;
+							return (
+								<a href={item.href} aria-current={active ? 'page' : undefined}>
+									{item.label}
+								</a>
+							);
+						})
+					}
+					<a class="nav-ext" href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">
+						GitHub
+					</a>
+				</nav>
+			</div>
+		</header>
+
+		<main id="main-content">
+			<slot />
+		</main>
+
+		<footer class="site-footer">
+			<div class="container footer-grid">
+				<div>
+					<strong style="color: var(--text-primary);">Witty Terminal</strong>
+					<span> | MIT License | Based on </span>
+					<a href={SITE.ghosttyUrl} target="_blank" rel="noopener noreferrer">Ghostty</a>
+					<span> by Mitchell Hashimoto and contributors</span>
+				</div>
+				<div class="footer-links">
+					<a href="/install/">Install</a>
+					<a href="/benchmarks/">Benchmarks</a>
+					<a href="/docs/">Docs</a>
+					<a href="/docs/security/">Security</a>
+					<a href="/ecosystem/">Ecosystem</a>
+					<a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">Releases</a>
+					<a href={SITE.orgUrl} target="_blank" rel="noopener noreferrer">GitHub Org</a>
+				</div>
+			</div>
+		</footer>
+
+		<div class="anchor-toast" role="status" aria-live="polite" data-toast></div>
+
+		<script is:inline>
+			(() => {
+				const toast = document.querySelector('[data-toast]');
+				let toastTimer;
+				function showToast(msg) {
+					if (!toast) return;
+					toast.textContent = msg;
+					toast.classList.add('visible');
+					clearTimeout(toastTimer);
+					toastTimer = setTimeout(() => toast.classList.remove('visible'), 2000);
+				}
+
+				const menuBtn = document.querySelector('[data-mobile-menu-toggle]');
+				const nav = document.getElementById('primary-nav');
+				if (menuBtn && nav) {
+					menuBtn.addEventListener('click', () => {
+						const open = nav.classList.toggle('open');
+						menuBtn.setAttribute('aria-expanded', String(open));
+					});
+				}
+
+				document.addEventListener('click', async (event) => {
+					const target = event.target;
+					if (!(target instanceof Element)) return;
+
+					const anchor = target.closest('[data-anchor-copy]');
+					if (anchor instanceof HTMLAnchorElement) {
+						const hash = anchor.getAttribute('href') || '';
+						if (hash.startsWith('#')) {
+							const url = `${window.location.origin}${window.location.pathname}${hash}`;
+							try {
+								await navigator.clipboard.writeText(url);
+								showToast(`Copied link ${hash}`);
+							} catch {
+								showToast(`Jumped to ${hash}`);
+							}
+						}
+					}
+
+					const copyBtn = target.closest('[data-copy-text]');
+					if (copyBtn instanceof HTMLButtonElement) {
+						const text = copyBtn.getAttribute('data-copy-text') || '';
+						const prev = copyBtn.textContent;
+						try {
+							await navigator.clipboard.writeText(text);
+							copyBtn.textContent = 'Copied';
+							showToast('Copied command to clipboard');
+							setTimeout(() => {
+								copyBtn.textContent = prev || 'Copy';
+							}, 1600);
+						} catch {
+							showToast('Select text to copy');
+						}
+					}
+				});
+			})();
+		</script>
+	</body>
+</html>

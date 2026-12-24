@@ -1,0 +1,165 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+const toc = [
+	{ id: 'config-paths', label: 'Configuration file paths' },
+	{ id: 'fonts-ligatures', label: 'Fonts and ligatures' },
+	{ id: 'themes-sigusr2', label: 'Themes and SIGUSR2 live reload' },
+	{ id: 'keybindings-splits', label: 'Keybindings, splits, and quick terminal' },
+	{ id: 'scrollbar-ime', label: 'Scrollbar, links, and IME' },
+	{ id: 'complete-example', label: 'Complete starter config' },
+];
+---
+
+<DocsLayout
+	title="Configuration"
+	description="Configure fonts, ligatures, themes, SIGUSR2 live reload, keybindings, splits, quick terminal, interactive scrollbar, and IME in Witty."
+	toc={toc}
+>
+	<SectionHeading id="config-paths">Configuration file paths</SectionHeading>
+	<p>
+		Witty uses the plain <code>key = value</code> configuration syntax established by Ghostty. Comments
+		start with <code>#</code> and options can be overridden per launch via CLI flags.
+	</p>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>Platform</th>
+					<th>Primary config path</th>
+					<th>User themes directory</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Linux / BSD</td>
+					<td><code>$XDG_CONFIG_HOME/witty/config.witty</code> (default <code>~/.config/witty/config.witty</code>)</td>
+					<td><code>~/.config/witty/themes/</code></td>
+				</tr>
+				<tr>
+					<td>macOS</td>
+					<td><code>~/.config/witty/config.witty</code> or <code>~/Library/Application Support/com.mitchellh.ghostty/config</code></td>
+					<td><code>~/.config/witty/themes/</code></td>
+				</tr>
+				<tr>
+					<td>System themes</td>
+					<td><code>share/witty/themes</code> (Linux) or <code>Witty.app/Contents/Resources/witty/themes</code> (macOS)</td>
+					<td>Override with <code>GHOSTTY_RESOURCES_DIR</code></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<p style="margin-top: 14px;">
+		Always run <code>witty +validate-config</code> after editing to verify option names and syntax.
+	</p>
+
+	<SectionHeading id="fonts-ligatures">Fonts and ligatures</SectionHeading>
+	<p>
+		Witty shapes text with CoreText on macOS and FreeType + Fontconfig + HarfBuzz on Linux. Specify
+		a primary family, optional fallback families, explicit font sizes, and OpenType features:
+	</p>
+	<CodeBlock
+		label="Fonts and OpenType features"
+		code={`font-family = JetBrains Mono
+font-size = 13
+font-feature = +calt
+font-feature = +liga
+font-feature = +zero
+adjust-cell-height = 6%`}
+	/>
+	<p>
+		Use <code>witty +list-fonts --family "JetBrains Mono"</code> to check exact font matching priority,
+		or <code>witty +show-face</code> to inspect which fallback face renders a specific glyph.
+	</p>
+
+	<SectionHeading id="themes-sigusr2">Themes and SIGUSR2 live reload</SectionHeading>
+	<p>
+		Witty bundles hundreds of built-in themes and searches <code>~/.config/witty/themes</code> first
+		so user themes override system palettes. Run <code>witty +list-themes</code> in a TTY for an
+		interactive preview (press <code>F1</code> for preview help and <code>ESC</code> to exit).
+	</p>
+	<CodeBlock
+		label="Theme selection and live SIGUSR2 reload"
+		code={`# In ~/.config/witty/config.witty
+theme = Hornero Dynamic
+background-opacity = 0.92`}
+	/>
+	<p>
+		Witty installs an async-signal-safe POSIX <code>SIGUSR2</code> wakeup handler in its UI runtime.
+		Desktop theme switchers (including HorneroOS Signal) rewrite the theme palette file and signal
+		running Witty windows to reload live without closing your shell or PTY:
+	</p>
+	<CodeBlock
+		label="Reload all running Witty instances"
+		code={`kill -USR2 $(pidof witty)`}
+	/>
+
+	<SectionHeading id="keybindings-splits">Keybindings, splits, and quick terminal</SectionHeading>
+	<p>
+		Keybindings follow the <code>keybind = trigger=action</code> format. You can split panes
+		horizontally or vertically, focus directional splits, zoom the active pane, toggle the terminal
+		inspector, and bind a global quick terminal on macOS:
+	</p>
+	<CodeBlock
+		label="Splits, inspector, and quick terminal bindings"
+		code={`keybind = ctrl+shift+d=new_split:right
+keybind = ctrl+shift+e=new_split:down
+keybind = ctrl+shift+w=close_surface
+keybind = ctrl+shift+z=toggle_split_zoom
+keybind = ctrl+shift+i=toggle_inspector
+keybind = global:ctrl+grave_accent=toggle_quick_terminal
+
+quick-terminal-position = top
+quick-terminal-animation-duration = 0.12`}
+	/>
+	<p>
+		Run <code>witty +list-keybinds --default</code> to see every built-in binding and action name.
+	</p>
+
+	<SectionHeading id="scrollbar-ime">Scrollbar, links, and IME</SectionHeading>
+	<p>
+		The desktop UI runtime wires interactive scrollbar dragging with pointer cursor feedback, OSC 8
+		hyperlink hover cursors, precision scroll modifier forwarding, and native IME preedit callbacks
+		for CJK and accented character composition.
+	</p>
+	<CodeBlock
+		label="Window padding, cursor, and clipboard behavior"
+		code={`window-padding-x = 12
+window-padding-y = 10
+cursor-style = block
+cursor-style-blink = false
+scrollback-limit = 10000000
+copy-on-select = clipboard
+mouse-hide-while-typing = true`}
+	/>
+
+	<SectionHeading id="complete-example">Complete starter config</SectionHeading>
+	<CodeBlock
+		label="~/.config/witty/config.witty"
+		code={`# Typography
+font-family = JetBrains Mono
+font-size = 13
+font-feature = +calt
+font-feature = +liga
+
+# Appearance
+theme = Witty Night
+background-opacity = 0.96
+window-padding-x = 12
+window-padding-y = 10
+cursor-style = block
+cursor-style-blink = false
+
+# Behavior
+scrollback-limit = 10000000
+shell-integration = detect
+confirm-close-surface = false
+
+# Splits and Inspector
+keybind = ctrl+shift+d=new_split:right
+keybind = ctrl+shift+e=new_split:down
+keybind = ctrl+shift+i=toggle_inspector`}
+	/>
+</DocsLayout>

@@ -1,0 +1,144 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { SITE } from '../../data/site';
+
+const toc = [
+	{ id: 'release-artifacts', label: 'Signed release artifacts' },
+	{ id: 'verify-checksums', label: 'Verify SHA256SUMS' },
+	{ id: 'verify-cosign', label: 'Verify Sigstore Cosign bundles' },
+	{ id: 'verify-slsa', label: 'Verify SLSA build provenance' },
+	{ id: 'sbom-inspection', label: 'CycloneDX 1.5 SBOM' },
+	{ id: 'reporting', label: 'Reporting a vulnerability' },
+];
+---
+
+<DocsLayout
+	title="Security and verification"
+	description="Verify Witty Terminal release artifacts with SHA256SUMS, keyless Sigstore Cosign bundles, SLSA provenance attestations, and CycloneDX 1.5 SBOMs."
+	toc={toc}
+>
+	<SectionHeading id="release-artifacts">Signed release artifacts</SectionHeading>
+	<p>
+		Witty's hardened release workflow (<code>.github/workflows/release.yml</code>, pinned to full
+		40-character GitHub Action commit SHAs) generates cryptographic verification metadata for every
+		signed release across macOS (<code>arm64</code>), Linux (<code>x86_64</code>, <code>aarch64</code>),
+		and Windows (<code>x86_64</code>, <code>aarch64</code>):
+	</p>
+	<ul>
+		<li><code>SHA256SUMS</code> and <code>SHA256SUMS.sigstore.json</code></li>
+		<li>Per-archive keyless Sigstore Cosign bundles (<code>*.sigstore.json</code>)</li>
+		<li>GitHub SLSA build provenance attestations via <code>actions/attest-build-provenance</code></li>
+		<li>CycloneDX 1.5 SBOM (<code>witty-&lt;tag&gt;-sbom.cdx.json</code>) recording exact pinned V, <code>vc</code>, and <code>vlang/ui</code> commits</li>
+	</ul>
+	<div class="callout warn">
+		<div class="callout-title">Legacy releases prior to 0.0.9</div>
+		<p>
+			Release <code>0.0.8</code> and earlier predate the Cosign and SLSA pipeline. Both
+			<code>witty-terminal/homebrew-tap</code> and <code>witty-terminal/aur-package</code> verify
+			earlier releases against GitHub release asset SHA-256 digests and automatically enforce
+			fail-closed Cosign + SLSA verification on every release publishing <code>SHA256SUMS</code>.
+		</p>
+	</div>
+
+	<SectionHeading id="verify-checksums">Verify SHA256SUMS</SectionHeading>
+	<p>
+		Download the release archive alongside <code>SHA256SUMS</code> from
+		<a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">GitHub Releases</a> and check
+		the digest before extracting:
+	</p>
+	<CodeBlock
+		label="Verify archive SHA-256"
+		code={`sha256sum --ignore-missing -c SHA256SUMS`}
+	/>
+
+	<SectionHeading id="verify-cosign">Verify Sigstore Cosign bundles</SectionHeading>
+	<p>
+		Signed releases use keyless Sigstore signing bound to the GitHub Actions OIDC identity of
+		<code>witty-terminal/witty/.github/workflows/release.yml</code>. Verify both
+		<code>SHA256SUMS</code> and individual archives with <code>cosign</code>:
+	</p>
+	<CodeBlock
+		label="Cosign keyless bundle verification"
+		code={`# Verify SHA256SUMS manifest
+cosign verify-blob \\
+  --bundle SHA256SUMS.sigstore.json \\
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \\
+  --certificate-identity-regexp '^https://github\\.com/witty-terminal/witty/\\.github/workflows/release\\.yml@refs/tags/' \\
+  SHA256SUMS
+
+# Verify a specific archive directly
+cosign verify-blob \\
+  --bundle witty-linux-x86_64.tar.gz.sigstore.json \\
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \\
+  --certificate-identity-regexp '^https://github\\.com/witty-terminal/witty/\\.github/workflows/release\\.yml@refs/tags/' \\
+  witty-linux-x86_64.tar.gz`}
+	/>
+
+	<SectionHeading id="verify-slsa">Verify SLSA build provenance</SectionHeading>
+	<p>
+		Confirm that an archive was produced by the official <code>witty-terminal/witty</code> GitHub
+		Actions workflow using the GitHub CLI:
+	</p>
+	<CodeBlock
+		label="SLSA provenance check"
+		code={`gh attestation verify witty-linux-x86_64.tar.gz --repo witty-terminal/witty`}
+	/>
+
+	<SectionHeading id="sbom-inspection">CycloneDX 1.5 SBOM</SectionHeading>
+	<p>
+		Each signed release includes <code>witty-&lt;tag&gt;-sbom.cdx.json</code> in CycloneDX 1.5 JSON
+		format, enumerating the pinned V compiler revision, <code>vc</code> bootstrap commit,
+		<code>vlang/ui</code> revision, and native libraries bundled into the release.
+	</p>
+	<CodeBlock
+		label="Inspect SBOM components with jq"
+		code={`jq '.components[] | {name, version, purl}' witty-0.0.9-sbom.cdx.json`}
+	/>
+
+	<SectionHeading id="reporting">Reporting a vulnerability</SectionHeading>
+	<p>
+		Follow the organization security policy in
+		<a href={`${SITE.dotGithubUrl}/blob/main/SECURITY.md`} target="_blank" rel="noopener noreferrer">
+			witty-terminal/.github/SECURITY.md
+		</a>:
+	</p>
+	<ul>
+		<li>Report vulnerabilities privately via <strong>GitHub Security Advisories</strong> on the affected repository (Security tab, Report a vulnerability).</li>
+		<li>Do not open public issues or pull requests for unpatched security bugs.</li>
+		<li>Include the affected repository, version, OS/architecture, reproduction steps, and observed impact.</li>
+	</ul>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>Response stage</th>
+					<th>Target SLA</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Acknowledge report</td>
+					<td>Within 2 business days</td>
+				</tr>
+				<tr>
+					<td>Initial triage and severity assessment</td>
+					<td>Within 7 days</td>
+				</tr>
+				<tr>
+					<td>Fix for critical or high severity</td>
+					<td>Within 30 days of triage</td>
+				</tr>
+				<tr>
+					<td>Fix for medium or low severity</td>
+					<td>Within 90 days of triage, or next regular release</td>
+				</tr>
+				<tr>
+					<td>Status updates to reporter</td>
+					<td>At least every 14 days until resolved</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</DocsLayout>

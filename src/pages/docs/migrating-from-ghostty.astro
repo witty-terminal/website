@@ -1,0 +1,112 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+const toc = [
+	{ id: 'config-reuse', label: 'Reuse your Ghostty config' },
+	{ id: 'what-stays-compatible', label: 'What works out of the box' },
+	{ id: 'what-witty-adds', label: 'What Witty changes and adds' },
+	{ id: 'horneroos-migration', label: 'Switching on HorneroOS' },
+];
+---
+
+<DocsLayout
+	title="Migrating from Ghostty"
+	description="Move your Ghostty config, themes, keybindings, and shell integration to Witty Terminal in under two minutes."
+	toc={toc}
+>
+	<SectionHeading id="config-reuse">Reuse your Ghostty config</SectionHeading>
+	<p>
+		Witty parses Ghostty's <code>key = value</code> config schema, theme format, keybinding actions,
+		and CLI subcommand syntax. Copy your existing Ghostty config into Witty's XDG directory and run
+		<code>+validate-config</code> to confirm compatibility:
+	</p>
+	<CodeBlock
+		label="Copy and validate Ghostty configuration"
+		code={`mkdir -p ~/.config/witty/themes
+cp ~/.config/ghostty/config ~/.config/witty/config.witty
+cp -r ~/.config/ghostty/themes/* ~/.config/witty/themes/ 2>/dev/null || true
+witty +validate-config`}
+	/>
+	<p>
+		If you keep a custom theme directory outside XDG defaults, Witty also honors
+		<code>GHOSTTY_RESOURCES_DIR</code> when locating bundled themes and shell integration scripts.
+	</p>
+
+	<SectionHeading id="what-stays-compatible">What works out of the box</SectionHeading>
+	<ul>
+		<li><strong>Configuration keys:</strong> Fonts, OpenType features, cell adjustments, window padding, opacity, cursor styles, scrollback limits, and split keybindings.</li>
+		<li><strong>CLI actions:</strong> <code>+validate-config</code>, <code>+show-config</code>, <code>+list-themes</code>, <code>+list-fonts</code>, <code>+list-keybinds</code>, <code>+show-face</code>, and <code>+new-window</code>.</li>
+		<li><strong>Terminal protocols:</strong> Kitty keyboard protocol, Kitty graphics protocol (with animations and Unicode placeholders), OSC 8 hyperlinks, OSC 52 clipboard, and OSC 133 semantic prompts.</li>
+		<li><strong>Shell integration:</strong> Bash, Zsh, Fish, Elvish, and Nushell scripts.</li>
+	</ul>
+
+	<SectionHeading id="what-witty-adds">What Witty changes and adds</SectionHeading>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>Area</th>
+					<th>Ghostty (Zig)</th>
+					<th>Witty (V + FastC)</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Clean Debug build (Linux)</td>
+					<td>130.21 s (<code>zig build</code>)</td>
+					<td><strong>9.57 s</strong> (FastC + TinyCC)</td>
+				</tr>
+				<tr>
+					<td>1-line edit rebuild</td>
+					<td>26.65 s</td>
+					<td><strong>2.32 s</strong> (<code>make</code> / <code>make fastc</code>)</td>
+				</tr>
+				<tr>
+					<td>Linux warm startup p50</td>
+					<td>372.53 ms</td>
+					<td><strong>118.89 ms</strong> (3.1x faster on CI)</td>
+				</tr>
+				<tr>
+					<td>Installed size</td>
+					<td>33.77 MiB (Linux) / 64.18 MiB (macOS)</td>
+					<td><strong>28.46 MiB</strong> (Linux) / <strong>33.92 MiB</strong> (macOS)</td>
+				</tr>
+				<tr>
+					<td>Linux desktop UI</td>
+					<td>GTK4 + libadwaita</td>
+					<td>V UI runtime + native UI inspector (no Dear ImGui)</td>
+				</tr>
+				<tr>
+					<td>Cross-platform targets</td>
+					<td>macOS, Linux</td>
+					<td>macOS, Linux, Windows (OpenGL 4.3), and Vinix</td>
+				</tr>
+				<tr>
+					<td>Built-in capture</td>
+					<td>External screen capture</td>
+					<td><code>--screenshot=out.png</code> (Display P3 on macOS, no Screen Recording prompt)</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<SectionHeading id="horneroos-migration">Switching on HorneroOS</SectionHeading>
+	<p>
+		HorneroOS supports Kitty, Alacritty, Ghostty, and Witty through the same <code>horneroctl</code>
+		configuration layer. If you already use Ghostty on HorneroOS, install <code>witty-bin</code> and
+		switch your default terminal with one command:
+	</p>
+	<CodeBlock
+		label="Switch default terminal on HorneroOS"
+		code={`yay -S witty-bin
+horneroctl config default-apps set terminal witty --dry-run
+horneroctl config default-apps set terminal witty --yes`}
+	/>
+	<p>
+		Keep <code>theme = Hornero Dynamic</code> in <code>~/.config/witty/config.witty</code> so
+		HorneroOS Signal updates <code>~/.config/witty/themes/Hornero Dynamic</code> and reloads running
+		Witty windows via <code>SIGUSR2</code>.
+	</p>
+</DocsLayout>

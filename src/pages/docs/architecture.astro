@@ -1,0 +1,153 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+
+const toc = [
+	{ id: 'v-and-fastc', label: 'V language and FastC backend' },
+	{ id: 'vt-and-pty', label: 'Batched PTY reader and SIMD VT core' },
+	{ id: 'gpu-renderers', label: 'Metal and OpenGL 4.3 renderers' },
+	{ id: 'input-and-ui', label: 'Zero-delay input and UI inspector' },
+	{ id: 'platform-integration', label: 'macOS, Linux, Windows, and Vinix' },
+	{ id: 'embeddable-vt', label: 'libwitty-vt embedding library' },
+];
+---
+
+<DocsLayout
+	title="Architecture"
+	description="Inside Witty Terminal: V with the FastC compiler backend, Metal and OpenGL 4.3 GPU renderers, 64 KiB batched PTY I/O, zero-delay input, and native UI inspector."
+	toc={toc}
+>
+	<SectionHeading id="v-and-fastc">V language and FastC backend</SectionHeading>
+	<p>
+		Witty is a direct translation of Ghostty's subsystems into <a href="https://vlang.io/" target="_blank" rel="noopener noreferrer">V</a>,
+		built through a dedicated V build driver (<code>tools/build</code>) invoked by <code>Makefile</code>.
+		The build driver tracks source and native library dependencies incrementally so generators, shaders,
+		and native C/C++ libraries rebuild only when their inputs change.
+	</p>
+	<p>
+		For native macOS debug builds and Linux debug/release builds, the driver selects V's
+		<strong>FastC</strong> backend. FastC splits generated C per source file and caches twelve
+		translation units on disk. In development mode it compiles with TinyCC (Clang on arm64 Linux); in
+		release mode it compiles with Clang. Editing inside a function recompiles only that file's C and
+		its unit, producing <strong>2.32 s</strong> incremental rebuilds (vs 26.65 s on Ghostty's Zig debug
+		loop). Pass <code>WITTY_BACKEND=c</code> at any time to fall back to V's standard C backend.
+	</p>
+
+	<SectionHeading id="vt-and-pty">Batched PTY reader and SIMD VT core</SectionHeading>
+	<p>
+		Terminal throughput depends on minimizing syscalls and per-byte dispatch overhead between the child
+		shell and the terminal state machine:
+	</p>
+	<ul>
+		<li>
+			<strong>Batched POSIX PTY reads (<code>termio</code>):</strong> Reads use reusable 64 KiB read
+			buffers and 256 KiB staging buffers, properly draining unread buffered bytes on macOS
+			<code>POLLHUP</code> while keeping the 1-byte stepping path available whenever the inspector is
+			active.
+		</li>
+		<li>
+			<strong>Bulk ASCII and CSI fast paths (<code>terminal</code>):</strong> Printable ASCII runs
+			dispatch directly through <code>Terminal.print_ascii_run</code> with 64 KiB stream scratch
+			decoding, a CSI parameter fast path, and empty-placement shortcuts in <code>Terminal.index</code>
+			and <code>LinkSet.render_cell_map</code>.
+		</li>
+		<li>
+			<strong>SIMD acceleration (<code>simd</code>):</strong> Native Highway and <code>simdutf</code>
+			bridges accelerate UTF-8 decoding, escape sequence scanning, codepoint width calculation
+			(94.01 MiB/s on Linux), and Base64 decoding for Kitty graphics and OSC 52 clipboards.
+		</li>
+		<li>
+			<strong>Protocol coverage:</strong> DEC ANSI parser state machine, page-list scrollback,
+			OSC 8 hyperlinks, OSC 133 semantic prompts, OSC 52 clipboard, Kitty keyboard protocol, and Kitty
+			graphics protocol with animations and Unicode placeholders.
+		</li>
+	</ul>
+
+	<SectionHeading id="gpu-renderers">Metal and OpenGL 4.3 renderers</SectionHeading>
+	<p>
+		Witty decouples terminal state mutation from frame presentation via <code>RendererThread</code>,
+		coalescing wakeup bursts to a 16 ms window recorded after <code>update_frame</code> /
+		<code>draw_frame</code> and avoiding active completion overwrites on <code>render_c</code>.
+	</p>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>Platform</th>
+					<th>GPU API</th>
+					<th>Text shaping</th>
+					<th>Shader pipeline</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>macOS (arm64)</td>
+					<td>Metal (Display P3, triple-buffered)</td>
+					<td>CoreText</td>
+					<td>Precompiled <code>witty.metallib</code> verified inside <code>Witty.app</code></td>
+				</tr>
+				<tr>
+					<td>Linux (x86_64, aarch64)</td>
+					<td>OpenGL 4.3 (<code>Surface.draw_coalesced</code>)</td>
+					<td>FreeType + Fontconfig + HarfBuzz</td>
+					<td>Bundled <code>glslang</code> + <code>spirv-cross</code> for custom GLSL shaders</td>
+				</tr>
+				<tr>
+					<td>Windows (x86_64, aarch64)</td>
+					<td>OpenGL 4.3</td>
+					<td>FreeType + HarfBuzz</td>
+					<td>Bundled <code>glslang</code> + <code>spirv-cross</code></td>
+				</tr>
+				<tr>
+					<td>Vinix (aarch64, x86_64)</td>
+					<td>Software shared-memory pane</td>
+					<td>Embedded fonts + Unicode tables</td>
+					<td>Static musl ELF via <code>VINIX_REQUEST_FD</code> / <code>VINIX_RESPONSE_FD</code></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<SectionHeading id="input-and-ui">Zero-delay input and UI inspector</SectionHeading>
+	<p>
+		The desktop UI runtime (<code>apprt/ui_runtime</code>) dispatches navigation keys, control keys,
+		and modified chords immediately without waiting for the next animation frame, flushes pending
+		printable keys cleanly, forwards scroll precision and modifiers, and routes IME preedit callbacks
+		directly to the active surface.
+	</p>
+	<p>
+		Witty's built-in terminal inspector is rendered natively with V UI rather than Dear ImGui, cutting
+		external C++ UI dependencies while letting you inspect live VT sequences, cell attributes, and
+		renderer state inside a split pane.
+	</p>
+
+	<SectionHeading id="platform-integration">macOS, Linux, Windows, and Vinix</SectionHeading>
+	<ul>
+		<li>
+			<strong>macOS:</strong> Native AppKit window controller, splits, quick terminal, undo/restoration,
+			native Display P3 <code>--screenshot</code> capture, and <code>kqueue</code> event loop.
+		</li>
+		<li>
+			<strong>Linux:</strong> V UI desktop runtime with <code>com.witty_terminal.witty</code> desktop
+			identity, X11 plus Wayland clipboard fallback (<code>wl-copy</code> / <code>wl-paste</code>
+			with <code>0o600</code> temp permissions), and async-signal-safe <code>SIGUSR2</code> config
+			reload.
+		</li>
+		<li>
+			<strong>Windows:</strong> Native desktop executable (<code>witty.exe</code>) built with MinGW +
+			Clang and OpenGL 4.3 rendering.
+		</li>
+		<li>
+			<strong>Vinix:</strong> Static ELF target (<code>ReleaseSmall</code>) hosting software-rendered
+			panes over compositor file descriptors.
+		</li>
+	</ul>
+
+	<SectionHeading id="embeddable-vt">libwitty-vt embedding library</SectionHeading>
+	<p>
+		Alongside the desktop terminal, Witty builds <code>libwitty-vt</code> (including
+		<code>libwitty-vt.dll</code> archives on Windows releases) exposing the VT parser and terminal
+		state machine over a C ABI (<code>lib_vt.v</code>, <code>lib_vt_c.v</code>, <code>include/</code>)
+		for third-party embedders.
+	</p>
+</DocsLayout>

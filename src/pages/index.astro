@@ -1,0 +1,228 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroTerminal from '../components/HeroTerminal.astro';
+import InstallTabs from '../components/InstallTabs.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import BarChart from '../components/BarChart.astro';
+import { ECOSYSTEM_REPOS, SITE, TELEMETRY_METRICS } from '../data/site';
+import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
+
+const devCompile = COMPILE_BENCHMARKS.groups[0];
+const rebuildCompile = COMPILE_BENCHMARKS.groups[2];
+---
+
+<BaseLayout
+	title={SITE.name}
+	description="Witty is a GPU-accelerated terminal emulator forked from Ghostty and written in V, compiling in seconds with FastC across macOS, Linux, and Windows."
+>
+	<section class="hero-band">
+		<div class="container">
+			<div class="hero-grid">
+				<div>
+					<div class="eyebrow">Native GPU terminal in V</div>
+					<h1 class="hero-tagline">
+						Ghostty architecture,
+						<span class="line-accent">compiled in two seconds</span>
+					</h1>
+					<p class="hero-lead">
+						Witty translates Ghostty into V and targets Metal on macOS and OpenGL 4.3 on Linux and Windows.
+						You keep Ghostty config compatibility, SIMD VT parsing, and native splits while dropping clean
+						development builds to 9.57 seconds and one-line rebuilds to 2.32 seconds.
+					</p>
+
+					<InstallTabs />
+
+					<div class="btn-row">
+						<a class="btn btn-primary" href="/install/">Download and install</a>
+						<a class="btn btn-secondary" href="/benchmarks/">Inspect all benchmarks</a>
+						<a class="btn btn-secondary" href="/docs/">Read docs</a>
+					</div>
+				</div>
+
+				<div>
+					<HeroTerminal />
+				</div>
+			</div>
+
+			<div class="telemetry-strip" aria-label="Verified Witty performance numbers">
+				{
+					TELEMETRY_METRICS.map((metric) => (
+						<a class="telemetry-cell" href={metric.href}>
+							<span class="telemetry-label">{metric.label}</span>
+							<span class="telemetry-value">{metric.value}</span>
+							<span class="telemetry-detail">{metric.detail}</span>
+						</a>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="page-section">
+		<div class="container">
+			<div class="eyebrow">Why V and FastC</div>
+			<SectionHeading id="why-v-and-fastc">Why Witty exists beyond a port</SectionHeading>
+			<p class="section-intro">
+				Translating a full GPU terminal into V is not a syntax exercise. It changes how fast you can
+				hack on a terminal emulator, how small the installed bundle stays, and how cleanly native desktop
+				features integrate.
+			</p>
+
+			<div class="ledger-grid">
+				<div class="ledger-item">
+					<div class="ledger-kicker">01 / Compilation loop</div>
+					<SectionHeading id="feature-fastc" level={3}>FastC incremental compilation</SectionHeading>
+					<p>
+						V's FastC backend emits per-file C and keeps twelve TinyCC object units cached on disk.
+						Editing inside a function recompiles only that file and its unit in 2.32 seconds, compared
+						with 26.65 seconds on Ghostty's Zig debug rebuild.
+					</p>
+					<div class="ledger-meta">
+						<code>make fastc</code> | TinyCC debug / Clang release |{' '}
+						<a href="/benchmarks/#compile-speed">Compile numbers</a>
+					</div>
+				</div>
+
+				<div class="ledger-item">
+					<div class="ledger-kicker">02 / VT and PTY pipeline</div>
+					<SectionHeading id="feature-pty" level={3}>Batched PTY I/O and SIMD VT core</SectionHeading>
+					<p>
+						POSIX PTY reads batch through reusable 64 KiB read and 256 KiB staging buffers while
+						preserving the 1-byte inspector path. Bulk printable ASCII dispatches through
+						<code>Terminal.print_ascii_run</code> alongside Highway and <code>simdutf</code> acceleration.
+					</p>
+					<div class="ledger-meta">
+						296.01 MiB/s internal stream | 26.49 MiB/s live PTY (llvmpipe) |{' '}
+						<a href="/docs/architecture/">Architecture</a>
+					</div>
+				</div>
+
+				<div class="ledger-item">
+					<div class="ledger-kicker">03 / Native GPU and UI</div>
+					<SectionHeading id="feature-renderers" level={3}>Metal P3 and OpenGL 4.3 without bloat</SectionHeading>
+					<p>
+						macOS ships a native AppKit runtime with CoreText shaping, Display P3 rendering, and a
+						precompiled <code>witty.metallib</code> in 33.92 MiB. Linux and Windows run OpenGL 4.3 with
+						FreeType, HarfBuzz, custom GLSL shaders, interactive scrollbar drag, and a native UI inspector.
+					</p>
+					<div class="ledger-meta">
+						33.92 MiB macOS bundle vs 64.18 MiB Ghostty |{' '}
+						<a href="/docs/architecture/#gpu-renderers">Renderers</a>
+					</div>
+				</div>
+
+				<div class="ledger-item">
+					<div class="ledger-kicker">04 / Daily workflow</div>
+					<SectionHeading id="feature-workflow" level={3}>Ghostty configs, SIGUSR2 reload, zero-delay input</SectionHeading>
+					<p>
+						Reuse your existing Ghostty themes, fonts, keybindings, and splits under
+						<code>~/.config/witty/config.witty</code>. Navigation and modified key chords flush without
+						frame stalls, and POSIX <code>SIGUSR2</code> reloads themes live for tools like HorneroOS.
+					</p>
+					<div class="ledger-meta">
+						<code>witty +validate-config</code> | <code>kill -USR2</code> |{' '}
+						<a href="/docs/configuration/">Configuration</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<div class="eyebrow">Measured speed</div>
+			<SectionHeading id="compile-preview">Build speed at a glance</SectionHeading>
+			<p class="section-intro">
+				Clean Ubuntu 24.04 x86_64 builds from empty caches on identical GitHub Actions runners
+				(commit <code>{COMPILE_BENCHMARKS.wittyCommit}</code> vs {COMPILE_BENCHMARKS.ghosttyVersion}).
+				See full compile and runtime comparisons on the <a href="/benchmarks/">benchmarks page</a>.
+			</p>
+
+			<div class="chart-grid">
+				<BarChart
+					id="home-compile-dev"
+					title={devCompile.title}
+					subtitle={devCompile.subtitle}
+					badge={devCompile.speedup}
+					maxValue={140}
+					items={devCompile.items.map((item) => ({
+						name: item.name,
+						value: item.seconds,
+						unit: 's',
+						highlight: item.highlight,
+						note: item.note,
+					}))}
+				/>
+				<BarChart
+					id="home-compile-rebuild"
+					title={rebuildCompile.title}
+					subtitle={rebuildCompile.subtitle}
+					badge={rebuildCompile.speedup}
+					maxValue={rebuildCompile.maxSeconds}
+					items={rebuildCompile.items.map((item) => ({
+						name: item.name,
+						value: item.seconds,
+						unit: 's',
+						highlight: item.highlight,
+						note: item.note,
+					}))}
+				/>
+			</div>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<div class="eyebrow">Real terminal capture</div>
+			<SectionHeading id="macos-capture">Rendered directly by Witty</SectionHeading>
+			<p class="section-intro">
+				Witty captures its own backing-pixel viewport with <code>--screenshot=/tmp/witty.png</code>
+				without requesting macOS Screen Recording permissions. Below is an unedited Display P3 capture
+				from macOS Apple Silicon.
+			</p>
+			<div class="capture-frame" style="margin-top: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg);">
+				<img
+					src="/images/witty.png"
+					width="1498"
+					height="982"
+					alt="Witty terminal on macOS displaying witty --version build configuration and recent git commits"
+				/>
+				<div class="capture-caption">
+					<span><code>./Witty.app/Contents/MacOS/witty --screenshot=/tmp/witty.png</code></span>
+					<span>1498x982 Display P3 | CoreText + Metal</span>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<div class="eyebrow">Organization</div>
+			<SectionHeading id="ecosystem-strip">The Witty ecosystem</SectionHeading>
+			<p class="section-intro">
+				Core emulator, reproducible multi-OS benchmarks, official Homebrew and Arch AUR packaging, and
+				native desktop integration in HorneroOS.
+			</p>
+
+			<div class="directory-grid">
+				{
+					ECOSYSTEM_REPOS.map((repo) => (
+						<a class="directory-card" href={repo.url} target="_blank" rel="noopener noreferrer">
+							<div class="directory-meta">
+								<span>{repo.role}</span>
+								<span>{repo.language}</span>
+							</div>
+							<h3 data-no-anchor>{repo.name}</h3>
+							<p>{repo.description}</p>
+						</a>
+					))
+				}
+			</div>
+
+			<div class="btn-row">
+				<a class="btn btn-secondary" href="/ecosystem/">Explore full ecosystem</a>
+				<a class="btn btn-secondary" href="/docs/security/">Release signing and verification</a>
+			</div>
+		</div>
+	</section>
+</BaseLayout>

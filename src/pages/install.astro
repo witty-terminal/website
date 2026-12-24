@@ -1,0 +1,192 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import InstallTabs from '../components/InstallTabs.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+	title="Install"
+	description="Download and install Witty Terminal on macOS, Linux, Windows, Arch AUR, Homebrew, HorneroOS, or compile from source with V and FastC."
+>
+	<section class="page-hero">
+		<div class="container">
+			<div class="eyebrow">Download and install</div>
+			<h1>Install Witty Terminal</h1>
+			<p>
+				Prebuilt archives are published on GitHub Releases for macOS, Linux, and Windows, alongside
+				official Homebrew, Arch Linux AUR, and HorneroOS channels.
+			</p>
+			<div style="margin-top: 24px; max-width: 780px;">
+				<InstallTabs compact={true} />
+			</div>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="macos">macOS (Apple Silicon and Homebrew)</SectionHeading>
+			<p class="section-intro">
+				Witty on macOS ships as <code>Witty.app</code> using the native AppKit runtime, CoreText text
+				shaping, Display P3 color output, and a precompiled Metal shader library
+				(<code>witty.metallib</code>).
+			</p>
+
+			<SectionHeading id="homebrew" level={3} class="mt-top">Install with Homebrew</SectionHeading>
+			<p style="margin-top: 10px;">
+				The official <a href={SITE.homebrewRepoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/homebrew-tap</a>
+				installs <code>Witty.app</code> and links the <code>witty</code> CLI on Apple Silicon macOS
+				and Linux <code>x86_64</code>.
+			</p>
+			<CodeBlock
+				label="Homebrew (macOS arm64 and Linux x86_64)"
+				code={`brew tap witty-terminal/tap
+brew install witty
+witty --version`}
+			/>
+
+			<SectionHeading id="macos-tarball" level={3}>Direct macOS release archive</SectionHeading>
+			<CodeBlock
+				label="macOS arm64 tar.gz"
+				code={`curl -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-macos-arm64.tar.gz
+tar -xzf witty-macos-arm64.tar.gz
+mv Witty.app /Applications/
+/Applications/Witty.app/Contents/MacOS/witty --version`}
+			/>
+			<p>
+				Looking for an older Universal macOS binary? Release <code>0.0.4</code> remains available on
+				<a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">GitHub Releases</a>;
+				current releases target Apple Silicon (<code>arm64</code>).
+			</p>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="linux">Linux (x86_64, aarch64, AUR, and HorneroOS)</SectionHeading>
+			<p class="section-intro">
+				Linux builds use OpenGL 4.3, FreeType, Fontconfig, HarfBuzz, X11 and Wayland clipboard fallback
+				(<code>wl-copy</code> / <code>wl-paste</code>), and register the
+				<code>com.witty_terminal.witty</code> desktop identity.
+			</p>
+
+			<SectionHeading id="aur" level={3}>Arch Linux AUR</SectionHeading>
+			<p style="margin-top: 10px;">
+				Official recipes live in
+				<a href={SITE.aurRepoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/aur-package</a>.
+				Both packages provide <code>witty</code> and conflict with each other; choose one.
+			</p>
+			<CodeBlock
+				label="Arch Linux (yay or paru)"
+				code={`# Prebuilt release binary (fast install, x86_64 and aarch64 when published)
+yay -S witty-bin
+
+# Compile from source against pinned V, vc, and vlang/ui commits
+yay -S witty`}
+			/>
+
+			<SectionHeading id="horneroos" level={3}>HorneroOS native terminal option</SectionHeading>
+			<p style="margin-top: 10px;">
+				HorneroOS ships Witty integration out of the box through <code>witty-bin</code>, seeds
+				<code>/etc/skel/.config/witty/config.witty</code> with <code>theme = Hornero Dynamic</code>,
+				and pushes live Signal palette updates via <code>SIGUSR2</code>.
+			</p>
+			<CodeBlock
+				label="HorneroOS default terminal switch"
+				code={`horneroctl config default-apps set terminal witty --dry-run
+horneroctl config default-apps set terminal witty --yes`}
+			/>
+
+			<SectionHeading id="linux-tarball" level={3}>Generic Linux tarballs (x86_64 and aarch64)</SectionHeading>
+			<CodeBlock
+				label="Linux x86_64 or aarch64"
+				code={`# For x86_64
+curl -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-linux-x86_64.tar.gz
+tar -xzf witty-linux-x86_64.tar.gz
+
+# For aarch64 (published on signed releases)
+curl -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-linux-aarch64.tar.gz
+tar -xzf witty-linux-aarch64.tar.gz`}
+			/>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="windows">Windows (x86_64 and aarch64)</SectionHeading>
+			<p class="section-intro">
+				Windows releases ship complete ZIP archives for the desktop terminal plus separate
+				<code>libwitty-vt.dll</code> archives for embedders. An OpenGL 4.3 graphics driver is required.
+			</p>
+			<CodeBlock
+				label="PowerShell (Windows x86_64)"
+				code={`curl.exe -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-windows-x86_64.zip
+Expand-Archive -Path witty-windows-x86_64.zip -DestinationPath .\\witty-release
+.\\witty-release\\witty\\bin\\witty.exe --version`}
+			/>
+			<p>
+				Extract the entire ZIP archive before running <code>witty\bin\witty.exe</code> so bundled
+				resources, shaders, and runtime libraries remain relative to the binary. Separate
+				<code>witty-vt-windows-x86_64.zip</code> and <code>witty-vt-windows-aarch64.zip</code>
+				archives are published alongside desktop builds on
+				<a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
+			</p>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="source">Build from source</SectionHeading>
+			<p class="section-intro">
+				Witty builds with a pinned upstream V checkout patched by <code>make patch-v</code>. For the
+				2.32-second incremental edit-rebuild loop, point <code>FASTC</code> at a FastC-enabled V binary.
+			</p>
+			<CodeBlock
+				label="Standard source build"
+				code={`git clone https://github.com/witty-terminal/witty.git
+cd witty
+make patch-v && make
+./v-out/bin/witty --version`}
+			/>
+			<CodeBlock
+				label="FastC incremental development loop"
+				code={`make FASTC=/path/to/vfast
+make fastc FASTC=/path/to/vfast`}
+			/>
+			<p>
+				Need Vinix cross-compilation or Linux system dependency lists? Read the
+				<a href="/docs/contributing/">Contributing and build guide</a>.
+			</p>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="verify-downloads">Verify release integrity (SHA256SUMS, Sigstore, SLSA)</SectionHeading>
+			<p class="section-intro">
+				Signed releases include <code>SHA256SUMS</code>, keyless Sigstore Cosign bundles
+				(<code>*.sigstore.json</code>), CycloneDX 1.5 SBOMs, and SLSA build provenance attestations.
+			</p>
+			<CodeBlock
+				label="Verify checksum, Sigstore signature, and SLSA provenance"
+				code={`# 1. Verify SHA-256 digest
+sha256sum --ignore-missing -c SHA256SUMS
+
+# 2. Verify Cosign keyless Sigstore bundle against the release workflow identity
+cosign verify-blob \\
+  --bundle SHA256SUMS.sigstore.json \\
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \\
+  --certificate-identity-regexp '^https://github\\.com/witty-terminal/witty/\\.github/workflows/release\\.yml@refs/tags/' \\
+  SHA256SUMS
+
+# 3. Verify GitHub SLSA build provenance attestation
+gh attestation verify witty-linux-x86_64.tar.gz --repo witty-terminal/witty`}
+			/>
+			<p>
+				Full verification details, SBOM inspection, and vulnerability reporting instructions live in
+				<a href="/docs/security/">Security and verification</a>.
+			</p>
+		</div>
+	</section>
+</BaseLayout>

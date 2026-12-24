@@ -1,0 +1,110 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+const toc = [
+	{ id: 'install-witty', label: 'Install Witty' },
+	{ id: 'first-run', label: 'First run and sanity check' },
+	{ id: 'shell-integration', label: 'Shell integration' },
+	{ id: 'cli-flags', label: 'CLI flags and actions' },
+	{ id: 'screenshot-capture', label: 'Headless screenshot capture' },
+];
+---
+
+<DocsLayout
+	title="Getting started"
+	description="Install Witty Terminal, verify your build and font setup, enable shell integration, and learn the core CLI flags."
+	toc={toc}
+>
+	<SectionHeading id="install-witty">Install Witty</SectionHeading>
+	<p>
+		Choose your platform package manager or grab a prebuilt archive from the
+		<a href="/install/">Install page</a>. Homebrew and AUR handle binary placement and desktop entries
+		automatically.
+	</p>
+	<CodeBlock
+		label="Quick install examples"
+		code={`# macOS (Apple Silicon) and Linux x86_64 via Homebrew
+brew tap witty-terminal/tap && brew install witty
+
+# Arch Linux via AUR
+yay -S witty-bin`}
+	/>
+
+	<SectionHeading id="first-run">First run and sanity check</SectionHeading>
+	<p>
+		Before customizing your configuration, confirm that Witty sees your GPU renderer, font engine,
+		and bundled themes directory:
+	</p>
+	<CodeBlock
+		label="Verify installation"
+		code={`witty --version
+witty +validate-config
+witty +list-themes --plain | head -n 10
+witty +list-fonts --family "JetBrains Mono"`}
+	/>
+	<p>
+		On Linux, Witty expects an OpenGL 4.3 capable driver (Mesa, NVIDIA, or AMD). On macOS Apple
+		Silicon, Witty renders with Metal and Display P3 out of the box. On Windows, extract the entire
+		ZIP archive so <code>witty\bin\witty.exe</code> can locate its bundled runtime resources.
+	</p>
+
+	<SectionHeading id="shell-integration">Shell integration</SectionHeading>
+	<p>
+		Witty ships shell integration scripts for <strong>Bash</strong>, <strong>Zsh</strong>,
+		<strong>Fish</strong>, <strong>Elvish</strong>, and <strong>Nushell</strong> inside its
+		installed resources directory (<code>share/witty/shell-integration</code> on Linux or
+		<code>Witty.app/Contents/Resources/witty/shell-integration</code> on macOS).
+	</p>
+	<p>
+		Shell integration enables semantic prompt markers (OSC 133), current working directory reporting
+		(OSC 7) so new splits and tabs inherit your path, and safe cursor-shape resets across editors.
+		Automatic injection runs by default unless you configure <code>shell-integration = none</code>
+		or select specific features in <code>config.witty</code>:
+	</p>
+	<CodeBlock
+		label="~/.config/witty/config.witty"
+		code={`shell-integration = detect
+shell-integration-features = cursor,sudo,title`}
+	/>
+
+	<SectionHeading id="cli-flags">CLI flags and actions</SectionHeading>
+	<p>
+		Witty distinguishes runtime flags (prefixed with <code>--</code> or <code>-</code>) from utility
+		actions (prefixed with <code>+</code>). Pass <code>--help</code> after any action to view its
+		specific options.
+	</p>
+	<CodeBlock
+		label="Common CLI invocations"
+		code={`# Launch a specific command inside Witty
+witty -e /bin/zsh -l
+
+# Override a configuration option for a single window
+witty --font-size=14 --theme="Solarized Dark"
+
+# Validate an alternate config file
+witty +validate-config --config-file=/tmp/test.witty
+
+# Open a new window via IPC (Linux)
+witty +new-window
+
+# Inspect default keybindings in plain machine-readable format
+witty +list-keybinds --default --plain`}
+	/>
+
+	<SectionHeading id="screenshot-capture">Headless screenshot capture</SectionHeading>
+	<p>
+		Witty can render a terminal command and save a backing-pixel PNG directly with
+		<code>--screenshot</code>. On macOS this writes a Display P3 PNG without prompting for Screen
+		Recording permissions. On Linux you can run it on an active desktop or inside <code>xvfb-run</code>:
+	</p>
+	<CodeBlock
+		label="Capture terminal output to PNG"
+		code={`# macOS
+./Witty.app/Contents/MacOS/witty --screenshot=/tmp/witty.png -e /bin/ls -G
+
+# Linux headless CI / automation
+SCREENSHOT_SETTLE_SECONDS=2 xvfb-run -a witty --screenshot=/tmp/witty.png -e /bin/ls --color=always`}
+	/>
+</DocsLayout>

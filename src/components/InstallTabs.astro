@@ -1,0 +1,71 @@
+---
+import { INSTALL_CHANNELS } from '../data/site';
+
+interface Props {
+	compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<div class="install-box" data-install-tabs>
+	<div class="install-tabs" role="tablist" aria-label="Installation methods">
+		{
+			INSTALL_CHANNELS.map((ch, idx) => (
+				<button
+					type="button"
+					role="tab"
+					class="install-tab"
+					id={`install-tab-${ch.id}`}
+					aria-selected={idx === 0 ? 'true' : 'false'}
+					aria-controls={`install-panel-${ch.id}`}
+					data-tab-target={ch.id}
+				>
+					{ch.label}
+				</button>
+			))
+		}
+	</div>
+	{
+		INSTALL_CHANNELS.map((ch, idx) => (
+			<div
+				class="install-panel"
+				role="tabpanel"
+				id={`install-panel-${ch.id}`}
+				aria-labelledby={`install-tab-${ch.id}`}
+				hidden={idx !== 0}
+				data-tab-panel={ch.id}
+			>
+				<div class="install-cmd-row">
+					<code>{ch.command}</code>
+					<button type="button" class="copy-btn" data-copy-text={ch.command}>
+						Copy
+					</button>
+				</div>
+				<div class="install-meta">
+					<span>{ch.note}</span>
+					{!compact && <a href={ch.href}>Full guide</a>}
+				</div>
+			</div>
+		))
+	}
+</div>
+
+<script is:inline>
+	(() => {
+		document.querySelectorAll('[data-install-tabs]').forEach((box) => {
+			const tabs = box.querySelectorAll('[data-tab-target]');
+			const panels = box.querySelectorAll('[data-tab-panel]');
+			tabs.forEach((tab) => {
+				tab.addEventListener('click', () => {
+					const target = tab.getAttribute('data-tab-target');
+					tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+					panels.forEach((p) => {
+						const active = p.getAttribute('data-tab-panel') === target;
+						p.hidden = !active;
+					});
+				});
+			});
+		});
+	})();
+</script>
