@@ -1,6 +1,9 @@
 ---
+import TerminalBrand, { type BrandName } from './TerminalBrand.astro';
+
 interface BarItem {
 	name: string;
+	brand?: BrandName;
 	value: number;
 	unit: string;
 	highlight?: boolean;
@@ -18,6 +21,15 @@ interface Props {
 }
 
 const { id, title, subtitle, badge, maxValue, items, decimals = 2 } = Astro.props;
+
+function detectBrand(item: BarItem): BrandName | null {
+	if (item.brand) return item.brand;
+	const key = item.name.toLowerCase();
+	if (key === 'witty' || key === 'ghostty' || key === 'kitty' || key === 'alacritty') {
+		return key;
+	}
+	return null;
+}
 
 function barToneClass(name: string, highlight?: boolean): string {
 	if (highlight || name.toLowerCase() === 'witty') return 'bar-witty';
@@ -43,14 +55,21 @@ function barToneClass(name: string, highlight?: boolean): string {
 			items.map((item) => {
 				const pct = Math.max(2, Math.min(100, (item.value / maxValue) * 100));
 				const tone = barToneClass(item.name, item.highlight);
+				const brand = detectBrand(item);
 				return (
 					<div class="chart-row-block" role="listitem">
 						<div class="chart-row">
-							<span class={`chart-name ${item.highlight ? 'is-witty' : ''}`}>{item.name}</span>
+							<span class={`chart-name ${item.highlight ? 'is-witty' : ''}`}>
+								{brand ? (
+									<TerminalBrand name={brand} size="sm" highlight={Boolean(item.highlight)} />
+								) : (
+									item.name
+								)}
+							</span>
 							<div class="chart-track" aria-hidden="true">
 								<div class={`chart-bar ${tone}`} style={`width: ${pct.toFixed(1)}%`} />
 							</div>
-							<strong class="chart-val">
+							<strong class={`chart-val ${item.highlight ? 'is-witty' : ''}`}>
 								{item.value.toFixed(decimals)} {item.unit}
 							</strong>
 						</div>

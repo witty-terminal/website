@@ -1,6 +1,7 @@
 ---
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
+import TerminalBrand from '../../components/TerminalBrand.astro';
 
 const toc = [
 	{ id: 'v-and-fastc', label: 'V language and FastC backend' },
@@ -19,7 +20,9 @@ const toc = [
 >
 	<SectionHeading id="v-and-fastc">V language and FastC backend</SectionHeading>
 	<p>
-		Witty is a direct translation of Ghostty's subsystems into <a href="https://vlang.io/" target="_blank" rel="noopener noreferrer">V</a>,
+		<TerminalBrand name="witty" size="sm" highlight={true} class="terminal-brand-inline" /> translates
+		<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" />'s subsystems into
+		<a href="https://vlang.io/" target="_blank" rel="noopener noreferrer"><TerminalBrand name="vlang" size="sm" class="terminal-brand-inline" /></a>,
 		built through a dedicated V build driver (<code>tools/build</code>) invoked by <code>Makefile</code>.
 		The build driver tracks source and native library dependencies incrementally so generators, shaders,
 		and native C/C++ libraries rebuild only when their inputs change.
@@ -58,8 +61,9 @@ const toc = [
 		</li>
 		<li>
 			<strong>Protocol coverage:</strong> DEC ANSI parser state machine, page-list scrollback,
-			OSC 8 hyperlinks, OSC 133 semantic prompts, OSC 52 clipboard, Kitty keyboard protocol, and Kitty
-			graphics protocol with animations and Unicode placeholders.
+			OSC 8 hyperlinks, OSC 133 semantic prompts, OSC 52 clipboard,
+			<TerminalBrand name="kitty" size="sm" class="terminal-brand-inline" /> keyboard protocol, and
+			<TerminalBrand name="kitty" size="sm" class="terminal-brand-inline" /> graphics protocol with animations and Unicode placeholders.
 		</li>
 	</ul>
 

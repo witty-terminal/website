@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import TerminalBrand from '../components/TerminalBrand.astro';
 import { SITE, TOP_NAV } from '../data/site';
 
 interface Props {
@@ -9,7 +11,7 @@ interface Props {
 }
 
 const { title, description, canonicalPath = Astro.url.pathname } = Astro.props;
-const fullTitle = title === SITE.name ? 'Witty | A terminal written in V' : `${title} | ${SITE.name}`;
+const fullTitle = title === SITE.name ? 'Witty | The modern GPU terminal written in V' : `${title} | ${SITE.name}`;
 const normalizedPath = canonicalPath.endsWith('/') ? canonicalPath : `${canonicalPath}/`;
 const canonicalUrl = new URL(normalizedPath, SITE.url).toString();
 const currentPath = Astro.url.pathname;
@@ -20,6 +22,25 @@ const currentPath = Astro.url.pathname;
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script is:inline>
+			(() => {
+				try {
+					const stored = localStorage.getItem('witty-theme');
+					const pref = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+					const resolved =
+						pref === 'system'
+							? window.matchMedia('(prefers-color-scheme: dark)').matches
+								? 'dark'
+								: 'light'
+							: pref;
+					document.documentElement.dataset.themePref = pref;
+					document.documentElement.dataset.theme = resolved;
+				} catch {
+					document.documentElement.dataset.themePref = 'system';
+					document.documentElement.dataset.theme = 'light';
+				}
+			})();
+		</script>
 		<title>{fullTitle}</title>
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonicalUrl} />
@@ -40,38 +61,80 @@ const currentPath = Astro.url.pathname;
 	</head>
 	<body>
 		<a class="skip-link" href="#main-content">Skip to main content</a>
-		<header class="site-header">
+		<header class="site-header" data-site-header>
 			<div class="container header-inner">
 				<a class="brand-link" href="/">
 					<span class="brand-badge" aria-hidden="true">&gt;_</span>
 					<span>Witty</span>
 				</a>
-				<button
-					type="button"
-					class="mobile-menu-btn"
-					aria-expanded="false"
-					aria-controls="primary-nav"
-					data-mobile-menu-toggle
-				>
-					Menu
-				</button>
-				<nav id="primary-nav" class="site-nav" aria-label="Primary navigation">
-					{
-						TOP_NAV.map((item) => {
-							const active =
-								item.href === '/docs/'
-									? currentPath.startsWith('/docs')
-									: currentPath === item.href;
-							return (
-								<a href={item.href} aria-current={active ? 'page' : undefined}>
-									{item.label}
-								</a>
-							);
-						})
-					}
-					<a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">Releases</a>
-					<a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
-				</nav>
+
+				<div class="header-desktop-right">
+					<nav class="site-nav" aria-label="Primary navigation">
+						{
+							TOP_NAV.map((item) => {
+								const active =
+									item.href === '/docs/'
+										? currentPath.startsWith('/docs')
+										: currentPath === item.href;
+								return (
+									<a href={item.href} aria-current={active ? 'page' : undefined}>
+										{item.label}
+									</a>
+								);
+							})
+						}
+						<a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">Releases</a>
+						<a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+					</nav>
+					<ThemeToggle idPrefix="theme-desktop" />
+				</div>
+
+				<div class="header-mobile-controls">
+					<button
+						type="button"
+						class="mobile-menu-btn"
+						aria-expanded="false"
+						aria-controls="mobile-nav"
+						aria-label="Toggle navigation menu"
+						data-mobile-menu-toggle
+					>
+						<svg class="icon-hamburger" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+							<line x1="4" y1="7" x2="20" y2="7" />
+							<line x1="4" y1="12" x2="20" y2="12" />
+							<line x1="4" y1="17" x2="20" y2="17" />
+						</svg>
+						<svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+							<line x1="18" y1="6" x2="6" y2="18" />
+							<line x1="6" y1="6" x2="18" y2="18" />
+						</svg>
+					</button>
+				</div>
+			</div>
+
+			<div id="mobile-nav" class="mobile-drawer" hidden data-mobile-drawer>
+				<div class="mobile-drawer-inner">
+					<nav class="mobile-drawer-nav" aria-label="Mobile navigation">
+						{
+							TOP_NAV.map((item) => {
+								const active =
+									item.href === '/docs/'
+										? currentPath.startsWith('/docs')
+										: currentPath === item.href;
+								return (
+									<a href={item.href} aria-current={active ? 'page' : undefined}>
+										{item.label}
+									</a>
+								);
+							})
+						}
+						<a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">Releases &#8599;</a>
+						<a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+					</nav>
+					<div class="mobile-drawer-theme">
+						<span class="mobile-drawer-theme-label">Theme</span>
+						<ThemeToggle idPrefix="theme-mobile" />
+					</div>
+				</div>
 			</div>
 		</header>
 
@@ -94,8 +157,12 @@ const currentPath = Astro.url.pathname;
 					<a href="/docs/security/">Security</a>
 					<a href="/ecosystem/">Ecosystem</a>
 				</nav>
-				<span>
-					Based on <a href={SITE.ghosttyUrl} target="_blank" rel="noopener noreferrer">Ghostty</a> by Mitchell Hashimoto and contributors
+				<span class="footer-credit">
+					<span>Based on</span>
+					<a href={SITE.ghosttyUrl} target="_blank" rel="noopener noreferrer">
+						<TerminalBrand name="ghostty" size="sm" />
+					</a>
+					<span>by Mitchell Hashimoto and contributors</span>
 				</span>
 			</div>
 		</footer>
@@ -114,15 +181,90 @@ const currentPath = Astro.url.pathname;
 					toastTimer = setTimeout(() => toast.classList.remove('visible'), 2000);
 				}
 
-				const menuBtn = document.querySelector('[data-mobile-menu-toggle]');
-				const nav = document.getElementById('primary-nav');
-				if (menuBtn && nav) {
-					menuBtn.addEventListener('click', () => {
-						const open = nav.classList.toggle('open');
-						menuBtn.setAttribute('aria-expanded', String(open));
+				// Tri-state theme controller (system | light | dark)
+				const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+				function getPref() {
+					const stored = (() => {
+						try {
+							return localStorage.getItem('witty-theme');
+						} catch {
+							return null;
+						}
+					})();
+					return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+				}
+
+				function applyTheme(pref, persist) {
+					const resolved = pref === 'system' ? (mediaQuery.matches ? 'dark' : 'light') : pref;
+					document.documentElement.dataset.themePref = pref;
+					document.documentElement.dataset.theme = resolved;
+					if (persist) {
+						try {
+							localStorage.setItem('witty-theme', pref);
+						} catch {}
+					}
+					document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+						const active = btn.getAttribute('data-theme-choice') === pref;
+						btn.setAttribute('aria-checked', String(active));
 					});
 				}
 
+				applyTheme(getPref(), false);
+
+				mediaQuery.addEventListener('change', () => {
+					if (getPref() === 'system') {
+						applyTheme('system', false);
+					}
+				});
+
+				document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+					btn.addEventListener('click', () => {
+						const choice = btn.getAttribute('data-theme-choice');
+						if (choice === 'system' || choice === 'light' || choice === 'dark') {
+							applyTheme(choice, true);
+							showToast(`Theme set to ${choice}`);
+						}
+					});
+				});
+
+				// Accessible mobile drawer (44px target, Escape & outside click close)
+				const header = document.querySelector('[data-site-header]');
+				const menuBtn = document.querySelector('[data-mobile-menu-toggle]');
+				const drawer = document.querySelector('[data-mobile-drawer]');
+
+				function setDrawer(open) {
+					if (!menuBtn || !drawer) return;
+					menuBtn.setAttribute('aria-expanded', String(open));
+					drawer.hidden = !open;
+				}
+
+				if (menuBtn && drawer) {
+					menuBtn.addEventListener('click', () => {
+						const next = menuBtn.getAttribute('aria-expanded') !== 'true';
+						setDrawer(next);
+					});
+
+					drawer.querySelectorAll('a').forEach((link) => {
+						link.addEventListener('click', () => setDrawer(false));
+					});
+
+					document.addEventListener('keydown', (event) => {
+						if (event.key === 'Escape' && !drawer.hidden) {
+							setDrawer(false);
+							menuBtn.focus();
+						}
+					});
+
+					document.addEventListener('click', (event) => {
+						if (drawer.hidden) return;
+						const target = event.target;
+						if (target instanceof Node && header && !header.contains(target)) {
+							setDrawer(false);
+						}
+					});
+				}
+
+				// Deep-link anchor copy + snippet copy
 				document.addEventListener('click', async (event) => {
 					const target = event.target;
 					if (!(target instanceof Element)) return;

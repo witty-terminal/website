@@ -1,0 +1,62 @@
+---
+export type BrandName = 'witty' | 'ghostty' | 'kitty' | 'alacritty' | 'vlang';
+
+interface Props {
+	name: BrandName;
+	size?: 'sm' | 'md' | 'lg';
+	showLabel?: boolean;
+	highlight?: boolean;
+	class?: string;
+}
+
+const BRANDS: Record<BrandName, { label: string; src: string; alt: string }> = {
+	witty: {
+		label: 'Witty',
+		src: '/images/logos/witty.svg',
+		alt: 'Witty logo',
+	},
+	ghostty: {
+		label: 'Ghostty',
+		src: '/images/logos/ghostty.png',
+		alt: 'Ghostty logo',
+	},
+	kitty: {
+		label: 'Kitty',
+		src: '/images/logos/kitty.svg',
+		alt: 'Kitty logo',
+	},
+	alacritty: {
+		label: 'Alacritty',
+		src: '/images/logos/alacritty.svg',
+		alt: 'Alacritty logo',
+	},
+	vlang: {
+		label: 'V',
+		src: '/images/logos/vlang.svg',
+		alt: 'V language logo',
+	},
+};
+
+const PIXELS: Record<'sm' | 'md' | 'lg', number> = {
+	sm: 18,
+	md: 22,
+	lg: 28,
+};
+
+const { name, size = 'sm', showLabel = true, highlight = false, class: className = '' } = Astro.props;
+const brand = BRANDS[name];
+const px = PIXELS[size];
+---
+
+<span class={`terminal-brand brand-${size} ${highlight ? 'is-highlight' : ''} ${className}`.trim()}>
+	<img
+		src={brand.src}
+		width={px}
+		height={px}
+		alt={showLabel ? '' : brand.alt}
+		aria-hidden={showLabel ? 'true' : undefined}
+		class="terminal-brand-logo"
+		loading="lazy"
+	/>
+	{showLabel && <span class="terminal-brand-label">{brand.label}</span>}
+</span>

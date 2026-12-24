@@ -1,0 +1,132 @@
+---
+import TerminalBrand from './TerminalBrand.astro';
+
+interface ShowdownRow {
+	dimension: string;
+	witty: string;
+	wittyBadge?: string;
+	ghostty: string;
+	kitty: string;
+	alacritty: string;
+}
+
+const ROWS: ShowdownRow[] = [
+	{
+		dimension: 'Clean Debug build (Linux)',
+		witty: '9.57 s (FastC + TinyCC)',
+		wittyBadge: '13.6x faster',
+		ghostty: '130.21 s (zig build)',
+		kitty: 'Python + C extensions',
+		alacritty: 'Rust Cargo build',
+	},
+	{
+		dimension: '1-line edit rebuild',
+		witty: '2.32 s',
+		wittyBadge: '11.5x faster',
+		ghostty: '26.65 s',
+		kitty: 'Incremental C rebuild',
+		alacritty: 'Incremental Rust rebuild',
+	},
+	{
+		dimension: 'Warm startup (Linux p50)',
+		witty: '88.1 ms',
+		wittyBadge: '3.3x vs Ghostty',
+		ghostty: '293.5 ms',
+		kitty: '596.2 ms',
+		alacritty: '54.6 ms (minimal scope)',
+	},
+	{
+		dimension: 'Post-100k scrollback RAM',
+		witty: '240.5 MiB RSS',
+		wittyBadge: 'Lowest of all 4',
+		ghostty: '272.5 MiB RSS',
+		kitty: '566.1 MiB RSS',
+		alacritty: '423.5 MiB RSS',
+	},
+	{
+		dimension: 'macOS .app bundle size',
+		witty: '33.9 MiB',
+		wittyBadge: '7.2x smaller vs Kitty',
+		ghostty: '64.2 MiB',
+		kitty: '245.3 MiB',
+		alacritty: 'Minimal / no Homebrew cask',
+	},
+	{
+		dimension: 'Native GPU rendering',
+		witty: 'Metal P3 + OpenGL 4.3',
+		ghostty: 'Metal + OpenGL',
+		kitty: 'OpenGL',
+		alacritty: 'OpenGL',
+	},
+	{
+		dimension: 'Splits, tabs, and inspector',
+		witty: 'Native splits + V UI inspector',
+		ghostty: 'Native splits + ImGui inspector',
+		kitty: 'Splits + layouts',
+		alacritty: 'None (requires tmux)',
+	},
+	{
+		dimension: 'Live SIGUSR2 theme reload',
+		witty: 'Async-signal-safe SIGUSR2',
+		ghostty: 'SIGUSR2 / native reload',
+		kitty: 'SIGUSR1 / remote control',
+		alacritty: 'Config file watcher',
+	},
+	{
+		dimension: 'Signed supply-chain releases',
+		witty: 'SHA256SUMS + Cosign + SLSA + SBOM',
+		ghostty: 'Signed macOS + distro pkgs',
+		kitty: 'Signed releases',
+		alacritty: 'Release checksums',
+	},
+	{
+		dimension: 'Supported platforms',
+		witty: 'macOS, Linux, Windows, Vinix',
+		wittyBadge: '4 OS targets',
+		ghostty: 'macOS, Linux',
+		kitty: 'macOS, Linux',
+		alacritty: 'macOS, Linux, Windows, BSD',
+	},
+];
+---
+
+<div class="table-wrap showdown-wrap">
+	<table class="showdown-table">
+		<thead>
+			<tr>
+				<th scope="col">Dimension</th>
+				<th scope="col" class="col-witty">
+					<TerminalBrand name="witty" size="md" highlight={true} />
+				</th>
+				<th scope="col">
+					<TerminalBrand name="ghostty" size="md" />
+				</th>
+				<th scope="col">
+					<TerminalBrand name="kitty" size="md" />
+				</th>
+				<th scope="col">
+					<TerminalBrand name="alacritty" size="md" />
+				</th>
+			</tr>
+		</thead>
+		<tbody>
+			{
+				ROWS.map((row) => (
+					<tr>
+						<th scope="row" class="showdown-dim">{row.dimension}</th>
+						<td class="col-witty">
+							<strong>{row.witty}</strong>
+							{row.wittyBadge && <span class="showdown-pill">{row.wittyBadge}</span>}
+						</td>
+						<td>{row.ghostty}</td>
+						<td>{row.kitty}</td>
+						<td>{row.alacritty}</td>
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+</div>
+<p class="showdown-footnote">
+	Runtime measurements come from CI run <code>51494123650</code> on <code>ubuntu-26.04</code> (Xvfb + Mesa <code>llvmpipe</code> software OpenGL) and <code>macos-15</code> (<code>arm64</code>). Alacritty omits splits, tabs, ligatures, and an inspector in favor of a smaller minimal binary.
+</p>

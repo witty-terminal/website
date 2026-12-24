@@ -1,0 +1,128 @@
+---
+import TerminalBrand, { type BrandName } from './TerminalBrand.astro';
+
+interface BigStat {
+	id: string;
+	figure: string;
+	unit: string;
+	badge: string;
+	title: string;
+	comparison: string;
+	href: string;
+	rivals: { name: BrandName; value: string }[];
+	featured?: boolean;
+}
+
+const STATS: BigStat[] = [
+	{
+		id: 'stat-dev-build',
+		figure: '13.6x',
+		unit: 'faster dev build',
+		badge: '9.57 s vs 130.21 s',
+		title: 'Clean Debug compilation on Linux',
+		comparison: 'V FastC + TinyCC builds Witty from an empty cache in under 10 seconds',
+		href: '/benchmarks/#compile-speed',
+		rivals: [
+			{ name: 'witty', value: '9.57 s' },
+			{ name: 'ghostty', value: '130.21 s' },
+		],
+		featured: true,
+	},
+	{
+		id: 'stat-rebuild',
+		figure: '11.5x',
+		unit: 'faster edit loop',
+		badge: '2.32 s vs 26.65 s',
+		title: '1-line incremental rebuild',
+		comparison: 'Change code and test your terminal in two seconds with cached FastC units',
+		href: '/benchmarks/#compile-rebuild',
+		rivals: [
+			{ name: 'witty', value: '2.32 s' },
+			{ name: 'ghostty', value: '26.65 s' },
+		],
+		featured: true,
+	},
+	{
+		id: 'stat-startup',
+		figure: '88.1 ms',
+		unit: 'warm startup p50',
+		badge: '3.3x faster than Ghostty | 6.8x faster than Kitty',
+		title: 'Instant window readiness',
+		comparison: 'Median of 10 warm launches to shell ready sentinel on Ubuntu 26.04',
+		href: '/benchmarks/#runtime-startup',
+		rivals: [
+			{ name: 'witty', value: '88.1 ms' },
+			{ name: 'ghostty', value: '293.5 ms' },
+			{ name: 'kitty', value: '596.2 ms' },
+		],
+	},
+	{
+		id: 'stat-ram',
+		figure: '240 MiB',
+		unit: 'after 100k lines',
+		badge: '2.4x less than Kitty | 1.8x less than Alacritty',
+		title: 'Lowest scrollback RAM footprint',
+		comparison: 'Measured via /proc/<pid>/smaps_rollup across the full process tree',
+		href: '/benchmarks/#runtime-memory-post100k',
+		rivals: [
+			{ name: 'witty', value: '240.5 MiB' },
+			{ name: 'ghostty', value: '272.5 MiB' },
+			{ name: 'alacritty', value: '423.5 MiB' },
+			{ name: 'kitty', value: '566.1 MiB' },
+		],
+	},
+	{
+		id: 'stat-bundle',
+		figure: '33.9 MiB',
+		unit: 'macOS .app bundle',
+		badge: '1.9x smaller than Ghostty | 7.2x smaller than Kitty',
+		title: 'Compact native Apple Silicon app',
+		comparison: 'Includes Metal renderer, Display P3 support, and precompiled witty.metallib',
+		href: '/benchmarks/#macos-bundle-size',
+		rivals: [
+			{ name: 'witty', value: '33.9 MiB' },
+			{ name: 'ghostty', value: '64.2 MiB' },
+			{ name: 'kitty', value: '245.3 MiB' },
+		],
+	},
+	{
+		id: 'stat-vt',
+		figure: '376 MiB/s',
+		unit: 'internal VT stream',
+		badge: '5.0x live-PTY throughput jump in 0.0.9',
+		title: 'SIMD VT core and 64 KiB batched PTY',
+		comparison: '376.0 MiB/s witty-bench dense_ascii and 33.6 MiB/s live PTY under Xvfb',
+		href: '/benchmarks/#runtime-pty',
+		rivals: [
+			{ name: 'witty', value: '376 MiB/s' },
+			{ name: 'vlang', value: 'FastC + SIMD' },
+		],
+	},
+];
+---
+
+<div class="bento-grid" aria-label="Headline verified Witty performance wins">
+	{
+		STATS.map((stat) => (
+			<a class={`bento-card ${stat.featured ? 'bento-featured' : ''}`} href={stat.href} id={stat.id}>
+				<div class="bento-top">
+					<span class="bento-badge">{stat.badge}</span>
+				</div>
+				<div class="bento-figure-row">
+					<span class="bento-figure">{stat.figure}</span>
+					<span class="bento-unit">{stat.unit}</span>
+				</div>
+				<div class="bento-title">{stat.title}</div>
+				<p class="bento-copy">{stat.comparison}</p>
+				<div class="bento-rivals">
+					{stat.rivals.map((rival) => (
+						<span class={`rival-chip ${rival.name === 'witty' ? 'is-witty' : ''}`}>
+							<TerminalBrand name={rival.name} size="sm" highlight={rival.name === 'witty'} />
+							<span class="rival-val">{rival.value}</span>
+						</span>
+					))}
+				</div>
+			</a>
+		))
+	}
+</div>

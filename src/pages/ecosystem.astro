@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
+import TerminalBrand from '../components/TerminalBrand.astro';
 import { BROADER_ECOSYSTEM, ECOSYSTEM_REPOS, SITE } from '../data/site';
 ---
 
@@ -109,7 +110,12 @@ import { BROADER_ECOSYSTEM, ECOSYSTEM_REPOS, SITE } from '../data/site';
 								<span>{item.role}</span>
 								<span>External</span>
 							</div>
-							<h3 data-no-anchor>{item.name}</h3>
+							<h3 data-no-anchor>
+								{item.name.startsWith('V language') ? (
+									<TerminalBrand name="vlang" size="sm" showLabel={false} class="terminal-brand-inline" />
+								) : null}{' '}
+								{item.name}
+							</h3>
 							<p>{item.description}</p>
 						</a>
 					))
