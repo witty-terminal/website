@@ -22,6 +22,7 @@ const REQUIRED_ROUTES = [
 	'ecosystem/index.html',
 	'witty/index.html',
 	'images/witty.png',
+	'images/witty-macos.png',
 	'images/icon.png',
 	'images/logos/witty.svg',
 	'images/logos/witty.png',

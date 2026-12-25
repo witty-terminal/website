@@ -200,7 +200,7 @@ export const ECOSYSTEM_REPOS = [
 		language: 'V / C / Metal / GLSL',
 		url: 'https://github.com/witty-terminal/witty',
 		description:
-			'Main terminal emulator, libwitty-vt embedding library, GPU renderers, native macOS and Linux runtime, and FastC build driver.',
+			'Main terminal emulator, libwitty-vt embedding library, GPU renderers, native macOS and Linux runtime, and build tools.',
 	},
 	{
 		name: 'witty-terminal/benchmarks',

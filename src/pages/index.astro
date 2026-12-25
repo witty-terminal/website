@@ -12,7 +12,7 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 
 <BaseLayout
 	title={SITE.name}
-	description="Witty is an independent, native GPU-accelerated terminal emulator written in V: 13.6x faster dev builds, 88.1 ms warm startup, lowest scrollback RAM, and signed releases across macOS, Linux, Windows, and Vinix."
+	description="Witty is a native GPU-accelerated terminal emulator written in V: 13.6x faster dev builds, 88.1 ms warm startup, lowest scrollback RAM, and signed releases across macOS, Linux, Windows, and Vinix."
 >
 	<section class="hero-band">
 		<div class="container">
@@ -20,19 +20,25 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 				<div>
 					<h1 class="hero-wordmark">Witty</h1>
 					<p class="hero-lead">
-						An independent, native GPU-accelerated terminal emulator written in <TerminalBrand name="vlang" size="sm" class="terminal-brand-inline" />: Metal and OpenGL 4.3 rendering, 13.6x faster builds, 88 ms warm startup, and optional <TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" /> config compatibility
+						A native GPU-accelerated terminal emulator written in <TerminalBrand name="vlang" showLabel={false} size="sm" class="terminal-brand-inline" />. Witty uses Metal and OpenGL 4.3, starts in 88 ms on a warm launch, and can read your <TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" /> config.
 					</p>
 
 					<span class="eyebrow">Download Witty</span>
 					<div class="downloads">
 						<a id="mac" href="https://github.com/witty-terminal/witty/releases/download/0.0.4/witty-macos-universal.tar.gz">
-							macOS <small>Universal · tar.gz</small>
+							<svg aria-hidden="true" width="22" height="22" viewBox="0 0 384 512"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-25.6 71.9 0 71.9 26.1 2 49.9-11.4 67.9-34.3z" /></svg>
+							<span>macOS<small>Universal · tar.gz</small></span>
+							<span class="download-size">42.9 MB</span>
 						</a>
-						<a href="https://github.com/witty-terminal/witty/releases/latest/download/witty-windows-x86_64.zip">
-							Windows <small>x86-64 · zip</small>
+						<a href="https://github.com/witty-terminal/witty/releases/download/0.0.9/witty-windows-x86_64.zip">
+							<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M1 4l9-1.3V11H1V4Zm11-1.6L23 1v10H12V2.4ZM1 13h9v8.3L1 20v-7Zm11 0h11v10l-11-1.4V13Z" /></svg>
+							<span>Windows<small>x86-64 · zip</small></span>
+							<span class="download-size">19.3 MB</span>
 						</a>
-						<a href="https://github.com/witty-terminal/witty/releases/latest/download/witty-linux-x86_64.tar.gz">
-							Linux <small>x86-64 · tar.gz</small>
+						<a href="https://github.com/witty-terminal/witty/releases/download/0.0.9/witty-linux-x86_64.tar.gz">
+							<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M2 3h20v18H2V3Zm2 2v14h16V5H4Zm2 2 5 5-5 5-1.4-1.4L8.2 12 4.6 8.4 6 7Zm6 8h6v2h-6v-2Z" /></svg>
+							<span>Linux<small>x86-64 · tar.gz</small></span>
+							<span class="download-size">18.8 MB</span>
 						</a>
 					</div>
 
@@ -70,9 +76,9 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 
 				<figure class="hero-figure">
 					<img
-						src="/images/witty.png"
-						width="1498"
-						height="982"
+						src="/images/witty-macos.png"
+						width="1510"
+						height="1048"
 						alt="Witty on macOS showing its build configuration and recent commits"
 					/>
 				</figure>
@@ -102,7 +108,7 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 			<SectionHeading id="compile-speed">Witty vs. Ghostty on Linux</SectionHeading>
 			<p class="section-intro">
 				Both projects started with empty build directories on the same Ubuntu 24.04 x86-64 runner.
-				Times include installation. Witty used V's FastC backend, with TinyCC for development and Clang
+				Times include installation. Witty used TinyCC for development and Clang
 				for production. The third chart rebuilds a development build after changing one string literal.
 			</p>
 
@@ -135,10 +141,7 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 					<a href={COMPILE_BENCHMARKS.wittyCommitUrl} target="_blank" rel="noopener noreferrer">
 						<code>{COMPILE_BENCHMARKS.wittyCommit}</code>
 					</a>
-					(V FastC from
-					<a href={COMPILE_BENCHMARKS.vFastcPrUrl} target="_blank" rel="noopener noreferrer">
-						{COMPILE_BENCHMARKS.vFastcPr}
-					</a>) and {COMPILE_BENCHMARKS.ghosttyVersion}.
+					and {COMPILE_BENCHMARKS.ghosttyVersion}.
 					<a href={COMPILE_BENCHMARKS.ciRunUrl} target="_blank" rel="noopener noreferrer">View benchmark run</a>
 					{' · '}
 					<a href={COMPILE_BENCHMARKS.workflowUrl} target="_blank" rel="noopener noreferrer">Build commands</a>
@@ -181,23 +184,23 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 
 	<section class="page-section compact">
 		<div class="container">
-			<span class="eyebrow">Why V and FastC</span>
-			<SectionHeading id="why-v-and-fastc">Full native features without slow builds or bloated bundles</SectionHeading>
+			<span class="eyebrow">Why V</span>
+			<SectionHeading id="why-v">Full native features without slow builds or bloated bundles</SectionHeading>
 			<p class="section-intro">
-				Witty combines an independent <TerminalBrand name="vlang" size="sm" class="terminal-brand-inline" /> architecture and FastC compiler pipeline with native GPU rendering, signed supply-chain releases, and first-class Homebrew, AUR, and HorneroOS support.
+				Witty combines incremental builds with native GPU rendering, signed supply-chain releases, and first-class Homebrew, AUR, and HorneroOS support.
 			</p>
 
 			<div class="ledger-grid">
 				<div class="ledger-item">
 					<div class="ledger-kicker">Compilation loop</div>
-					<SectionHeading id="feature-fastc" level={3}>2.32 s FastC incremental rebuilds</SectionHeading>
+					<SectionHeading id="feature-rebuilds" level={3}>2.32 s incremental rebuilds</SectionHeading>
 					<p>
-						V's FastC backend emits per-file C and caches twelve TinyCC object units on disk.
+						The V compiler generates C for each source file and caches twelve TinyCC object units on disk.
 						Editing inside a function recompiles only that file and its unit in 2.32 seconds, 11.5x faster than
 						<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" />'s Zig debug loop.
 					</p>
 					<div class="ledger-meta">
-						<code>make fastc</code> · TinyCC debug / Clang release · <a href="/benchmarks/#compile-speed">Build numbers</a>
+						TinyCC debug / Clang release · <a href="/benchmarks/#compile-speed">Build numbers</a>
 					</div>
 				</div>
 
@@ -276,21 +279,21 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 	</section>
 
 	<script is:inline>
-		// Keep the universal macOS download available if GitHub's API is unreachable.
+		// The static links and sizes stay paired if GitHub is unavailable.
 		fetch('https://api.github.com/repos/witty-terminal/witty/releases/latest')
 			.then((response) => response.json())
-			.then((release) => {
-				if (!release || !Array.isArray(release.assets)) return;
-				const asset = release.assets.find((file) =>
-					/^witty-macos-(universal|arm64)\.tar\.gz$/.test(file.name),
-				);
-				if (!asset) return;
-				const mac = document.getElementById('mac');
-				if (!(mac instanceof HTMLAnchorElement)) return;
-				mac.href = asset.browser_download_url;
-				const small = mac.querySelector('small');
-				if (small && asset.name.includes('arm64')) {
-					small.textContent = 'Apple silicon \u00b7 tar.gz';
+			.then(({ assets }) => {
+				if (!Array.isArray(assets)) return;
+				for (const link of document.querySelectorAll('.downloads a')) {
+					const name = link.pathname.split('/').pop();
+					const asset = assets.find((file) => file.name === name)
+						?? (link.id === 'mac' && assets.find((file) => file.name === 'witty-macos-arm64.tar.gz'));
+					if (!asset?.browser_download_url || !Number.isFinite(asset.size)) continue;
+					link.href = asset.browser_download_url;
+					link.querySelector('.download-size').textContent = (asset.size / 1e6).toFixed(1) + ' MB';
+					if (asset.name === 'witty-macos-arm64.tar.gz') {
+						link.querySelector('small').textContent = 'Apple silicon · tar.gz';
+					}
 				}
 			})
 			.catch(() => {});

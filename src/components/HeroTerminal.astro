@@ -72,10 +72,10 @@ const THEMES = [
 				role="tab"
 				class="atelier-mode-btn"
 				aria-selected="true"
-				aria-controls="atelier-view-fastc"
-				data-view-btn="fastc"
+				aria-controls="atelier-view-cli"
+				data-view-btn="cli"
 			>
-				FastC + CLI
+				CLI
 			</button>
 			<button
 				type="button"
@@ -121,18 +121,18 @@ const THEMES = [
 	</div>
 
 	<div class="atelier-body">
-		<div id="atelier-view-fastc" class="atelier-panel" role="tabpanel" data-view-panel="fastc">
+		<div id="atelier-view-cli" class="atelier-panel" role="tabpanel" data-view-panel="cli">
 			<div class="term-line"><span class="term-prompt">~/witty</span> <span class="term-chevron">&gt;</span> witty --version</div>
 			<div class="term-line">Witty 1.3.0-master+4a60096f</div>
 			<div class="term-line">&nbsp;</div>
 			<div class="term-line"><span class="term-prompt">Build Config</span></div>
-			<div class="term-line">  - V compiler  : FastC (TinyCC debug / Clang prod)</div>
+			<div class="term-line">  - V compiler  : TinyCC debug / Clang prod</div>
 			<div class="term-line">  - app runtime : ui (native macOS AppKit / Linux GTK + Wayland)</div>
 			<div class="term-line">  - renderer    : Metal P3 (macOS) / OpenGL 4.3 (Linux, Windows)</div>
 			<div class="term-line">  - PTY reader  : 64 KiB read / 256 KiB staging batch</div>
 			<div class="term-line">&nbsp;</div>
-			<div class="term-line"><span class="term-prompt">~/witty</span> <span class="term-chevron">&gt;</span> make fastc</div>
-			<div class="term-line"><span class="term-dim">[fastc]</span> 1 translation unit dirty, 11 cached</div>
+			<div class="term-line"><span class="term-prompt">~/witty</span> <span class="term-chevron">&gt;</span> make</div>
+			<div class="term-line"><span class="term-dim">[build]</span> 1 translation unit dirty, 11 cached</div>
 			<div class="term-line"><span class="term-hash">2.32 s</span>  linked v-out/bin/witty (incremental 1-line edit)</div>
 			<div class="term-line">&nbsp;</div>
 			<div class="term-line"><span class="term-prompt">~/witty</span> <span class="term-chevron">&gt;</span> kill -USR2 $(pidof witty)</div>

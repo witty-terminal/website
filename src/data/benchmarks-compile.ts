@@ -89,7 +89,7 @@ export const COMPILE_BENCHMARKS = {
 		'One timed build ran per clean configuration: Debug for development and ReleaseFast for production. Times include compilation, linking, and installation into a local directory.',
 		'For the incremental rebuild test, each project changed one string literal after its Debug build and rebuilt three times; the chart reports the median.',
 		'Toolchains and system packages were installed before timing. Global compiler caches could carry over between builds.',
-		'Witty used V FastC (vlang/v#35247) with TinyCC for development and Clang for production. Its development build used Ubuntu system FreeType, HarfBuzz, fontconfig, libpng, zlib, Oniguruma, glslang, SPIRV-Cross, and Highway; its production build compiled bundled sources except precompiled HarfBuzz, glslang, and SPIRV-Cross from vlang repositories.',
+		'Witty used V (vlang/v#35247) with TinyCC for development and Clang for production. Its development build used Ubuntu system FreeType, HarfBuzz, fontconfig, libpng, zlib, Oniguruma, glslang, SPIRV-Cross, and Highway; its production build compiled bundled sources except precompiled HarfBuzz, glslang, and SPIRV-Cross from vlang repositories.',
 		'Ghostty 1.3.1 (Zig 0.15.2) used its bundled GTK layer shell with documentation disabled. A separate Ghostty Debug run using system FreeType, fontconfig, libpng, zlib, and Oniguruma took 86.67 s because Ghostty 1.3.1 requires a newer HarfBuzz than Ubuntu 24.04 ships and cannot link Ubuntu static glslang.',
 	],
 };

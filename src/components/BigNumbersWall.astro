@@ -20,7 +20,7 @@ const STATS: BigStat[] = [
 		unit: 'faster dev build',
 		badge: '9.57 s vs 130.21 s',
 		title: 'Clean Debug compilation on Linux',
-		comparison: 'V FastC + TinyCC builds Witty from an empty cache in under 10 seconds',
+		comparison: 'Witty builds with TinyCC from an empty cache in under 10 seconds',
 		href: '/benchmarks/#compile-speed',
 		rivals: [
 			{ name: 'witty', value: '9.57 s' },
@@ -34,7 +34,7 @@ const STATS: BigStat[] = [
 		unit: 'faster edit loop',
 		badge: '2.32 s vs 26.65 s',
 		title: '1-line incremental rebuild',
-		comparison: 'Change code and test your terminal in two seconds with cached FastC units',
+		comparison: 'A one-line change rebuilds in just over two seconds',
 		href: '/benchmarks/#compile-rebuild',
 		rivals: [
 			{ name: 'witty', value: '2.32 s' },
@@ -95,7 +95,7 @@ const STATS: BigStat[] = [
 		href: '/benchmarks/#runtime-pty',
 		rivals: [
 			{ name: 'witty', value: '376 MiB/s' },
-			{ name: 'vlang', value: 'FastC + SIMD' },
+			{ name: 'vlang', value: 'SIMD' },
 		],
 	},
 ];
