@@ -1,32 +1,67 @@
 ---
 import TerminalBrand from './TerminalBrand.astro';
-import runtimeData from '../data/benchmarks-runtime.json';
+import ClassificationBadge from './ClassificationBadge.astro';
+import {
+	loadBenchmarkData,
+	normalizeClassification,
+	type Classification,
+	type TerminalEntry,
+} from '../data/benchmarks-loader';
 
-const linux = runtimeData.platforms.linux;
-const macos = runtimeData.platforms.macos;
+const { report } = loadBenchmarkData();
+const linux = report.platforms.linux;
+const macos = report.platforms.macos;
 
-const fmt1 = (n: number) => n.toFixed(1);
+const fmt1 = (n?: number | null) => (typeof n === 'number' && Number.isFinite(n) ? n.toFixed(1) : null);
 
-const lWitty = linux.terminals.witty;
-const lGhostty = linux.terminals.ghostty;
-const lKitty = linux.terminals.kitty;
-const lAlacritty = linux.terminals.alacritty;
+const lWitty = linux.terminals?.witty;
+const lGhostty = linux.terminals?.ghostty;
+const lKitty = linux.terminals?.kitty;
+const lAlacritty = linux.terminals?.alacritty;
+const lFoot = linux.terminals?.foot;
+const lXterm = linux.terminals?.xterm;
 
-const mWitty = macos.terminals.witty;
-const mGhostty = macos.terminals.ghostty;
-const mKitty = macos.terminals.kitty;
+const mWitty = macos.terminals?.witty;
+const mGhostty = macos.terminals?.ghostty;
+const mKitty = macos.terminals?.kitty;
 
-const linuxEngineMib = linux.witty_internal_bench.benchmarks['terminal-stream:dense_ascii'].median_mib_per_sec;
-const macEngineMib = macos.witty_internal_bench.benchmarks['terminal-stream:dense_ascii'].median_mib_per_sec;
+const linuxEngineMib =
+	linux.witty_internal_bench?.benchmarks?.['terminal-stream:dense_ascii']?.median_mib_per_sec;
+const macEngineMib =
+	macos.witty_internal_bench?.benchmarks?.['terminal-stream:dense_ascii']?.median_mib_per_sec;
+
+interface ShowdownCell {
+	text?: string;
+	classification?: Classification;
+	detail?: string;
+}
+
+function measuredOrBadge(
+	entry: TerminalEntry | undefined,
+	extract: (t: TerminalEntry) => string | null,
+	pendingDetail = 'Awaiting Schema 4.0.0 CI run',
+): ShowdownCell {
+	if (!entry) {
+		return { classification: 'NOT_RUN', detail: pendingDetail };
+	}
+	if (entry.status === 'ok') {
+		const val = extract(entry);
+		if (val) return { text: val };
+	}
+	const cls = normalizeClassification(entry, 'NOT_RUN');
+	return { classification: cls, detail: entry.skip_reason ?? pendingDetail };
+}
 
 interface ShowdownRow {
 	dimension: string;
 	sublabel?: string;
 	witty: string;
 	wittyBadge?: string;
-	ghostty: string;
-	kitty: string;
-	alacritty: string;
+	ghostty: ShowdownCell;
+	kitty: ShowdownCell;
+	alacritty: ShowdownCell;
+	foot: ShowdownCell;
+	xterm: ShowdownCell;
 }
 
 const ROWS: ShowdownRow[] = [
@@ -34,103 +69,207 @@ const ROWS: ShowdownRow[] = [
 		dimension: 'Clean Debug build (Linux)',
 		witty: '9.57 s (TinyCC)',
 		wittyBadge: '13.6x faster',
-		ghostty: '130.21 s (zig build)',
-		kitty: 'Python + C extensions',
-		alacritty: 'Rust Cargo build',
+		ghostty: { text: '130.21 s (zig build)' },
+		kitty: { text: 'Python + C extensions' },
+		alacritty: { text: 'Rust Cargo build' },
+		foot: { text: 'C (Meson / Ninja)' },
+		xterm: { text: 'C (Autoconf / Make)' },
 	},
 	{
 		dimension: '1-line edit rebuild',
 		witty: '2.32 s',
 		wittyBadge: '11.5x faster',
-		ghostty: '26.65 s',
-		kitty: 'Incremental C rebuild',
-		alacritty: 'Incremental Rust rebuild',
+		ghostty: { text: '26.65 s' },
+		kitty: { text: 'Incremental C rebuild' },
+		alacritty: { text: 'Incremental Rust rebuild' },
+		foot: { text: 'Incremental C rebuild' },
+		xterm: { text: 'Incremental C rebuild' },
 	},
 	{
 		dimension: 'Live PTY throughput (dense_ascii, 20 MiB)',
-		sublabel: 'headless Xvfb + Mesa llvmpipe software OpenGL',
-		witty: `${fmt1(lWitty.vt_throughput.dense_ascii.median_mib_per_sec)} MiB/s`,
+		sublabel: 'Linux Xvfb + Mesa llvmpipe (Foot requires Wayland)',
+		witty: `${fmt1(lWitty?.vt_throughput?.dense_ascii?.median_mib_per_sec)} MiB/s`,
 		wittyBadge: '5.0x vs baseline',
-		ghostty: `${fmt1(lGhostty.vt_throughput.dense_ascii.median_mib_per_sec)} MiB/s`,
-		kitty: `${fmt1(lKitty.vt_throughput.dense_ascii.median_mib_per_sec)} MiB/s`,
-		alacritty: `${fmt1(lAlacritty.vt_throughput.dense_ascii.median_mib_per_sec)} MiB/s`,
+		ghostty: measuredOrBadge(lGhostty, (t) => {
+			const v = fmt1(t.vt_throughput?.dense_ascii?.median_mib_per_sec);
+			return v ? `${v} MiB/s` : null;
+		}),
+		kitty: measuredOrBadge(lKitty, (t) => {
+			const v = fmt1(t.vt_throughput?.dense_ascii?.median_mib_per_sec);
+			return v ? `${v} MiB/s` : null;
+		}),
+		alacritty: measuredOrBadge(lAlacritty, (t) => {
+			const v = fmt1(t.vt_throughput?.dense_ascii?.median_mib_per_sec);
+			return v ? `${v} MiB/s` : null;
+		}),
+		foot: measuredOrBadge(
+			lFoot,
+			(t) => {
+				const v = fmt1(t.vt_throughput?.dense_ascii?.median_mib_per_sec);
+				return v ? `${v} MiB/s` : null;
+			},
+			'Wayland-only (separate lane)',
+		),
+		xterm: measuredOrBadge(lXterm, (t) => {
+			const v = fmt1(t.vt_throughput?.dense_ascii?.median_mib_per_sec);
+			return v ? `${v} MiB/s` : null;
+		}),
 	},
 	{
 		dimension: 'Live PTY throughput (sgr_color_flood, 10 MiB)',
-		sublabel: '24-bit RGB & 256-color SGR, Xvfb + llvmpipe',
-		witty: `${fmt1(lWitty.vt_throughput.sgr_color_flood.median_mib_per_sec)} MiB/s`,
-		ghostty: `${fmt1(lGhostty.vt_throughput.sgr_color_flood.median_mib_per_sec)} MiB/s`,
-		kitty: `${fmt1(lKitty.vt_throughput.sgr_color_flood.median_mib_per_sec)} MiB/s`,
-		alacritty: `${fmt1(lAlacritty.vt_throughput.sgr_color_flood.median_mib_per_sec)} MiB/s`,
+		sublabel: '24-bit RGB and 256-color SGR, Linux Xvfb + llvmpipe',
+		witty: `${fmt1(lWitty?.vt_throughput?.sgr_color_flood?.median_mib_per_sec)} MiB/s`,
+		ghostty: measuredOrBadge(lGhostty, (t) => {
+			const v = fmt1(t.vt_throughput?.sgr_color_flood?.median_mib_per_sec);
+			return v ? `${v} MiB/s` : null;
+		}),
+		kitty: measuredOrBadge(lKitty, (t) => {
+			const v = fmt1(t.vt_throughput?.sgr_color_flood?.median_mib_per_sec);
+			return v ? `${v} MiB/s` : null;
+		}),
+		alacritty: measuredOrBadge(lAlacritty, (t) => {
+			const v = fmt1(t.vt_throughput?.sgr_color_flood?.median_mib_per_sec);
+			return v ? `${v} MiB/s` : null;
+		}),
+		foot: measuredOrBadge(
+			lFoot,
+			(t) => {
+				const v = fmt1(t.vt_throughput?.sgr_color_flood?.median_mib_per_sec);
+				return v ? `${v} MiB/s` : null;
+			},
+			'Wayland-only (separate lane)',
+		),
+		xterm: measuredOrBadge(lXterm, (t) => {
+			const v = fmt1(t.vt_throughput?.sgr_color_flood?.median_mib_per_sec);
+			return v ? `${v} MiB/s` : null;
+		}),
 	},
 	{
 		dimension: 'VT engine throughput (witty-bench, dense_ascii)',
-		sublabel: 'raw VT stream engine (Linux / macOS)',
+		sublabel: 'Headless VT stream engine (Linux / macOS)',
 		witty: `${fmt1(linuxEngineMib)} MiB/s Linux / ${fmt1(macEngineMib)} MiB/s macOS`,
 		wittyBadge: 'SIMD VT core',
-		ghostty: 'n/a (internal Witty harness)',
-		kitty: 'n/a (internal Witty harness)',
-		alacritty: 'n/a (internal Witty harness)',
+		ghostty: { text: 'n/a (internal Witty suite)' },
+		kitty: { text: 'n/a (internal Witty suite)' },
+		alacritty: { text: 'n/a (internal Witty suite)' },
+		foot: { text: 'n/a (internal Witty suite)' },
+		xterm: { text: 'n/a (internal Witty suite)' },
 	},
 	{
-		dimension: 'Warm startup (Linux p50)',
-		witty: `${fmt1(lWitty.startup_warm.median_ms)} ms`,
+		dimension: 'Warm startup (Linux standalone p50)',
+		sublabel: 'Server/client footclient tracked separately',
+		witty: `${fmt1(lWitty?.startup_warm?.median_ms)} ms`,
 		wittyBadge: '3.3x vs Ghostty',
-		ghostty: `${fmt1(lGhostty.startup_warm.median_ms)} ms`,
-		kitty: `${fmt1(lKitty.startup_warm.median_ms)} ms`,
-		alacritty: `${fmt1(lAlacritty.startup_warm.median_ms)} ms (minimal scope)`,
+		ghostty: measuredOrBadge(lGhostty, (t) => {
+			const v = fmt1(t.startup_warm?.median_ms);
+			return v ? `${v} ms` : null;
+		}),
+		kitty: measuredOrBadge(lKitty, (t) => {
+			const v = fmt1(t.startup_warm?.median_ms);
+			return v ? `${v} ms` : null;
+		}),
+		alacritty: measuredOrBadge(lAlacritty, (t) => {
+			const v = fmt1(t.startup_warm?.median_ms);
+			return v ? `${v} ms (minimal scope)` : null;
+		}),
+		foot: measuredOrBadge(
+			lFoot,
+			(t) => {
+				const v = fmt1(t.startup_warm?.median_ms);
+				return v ? `${v} ms (Wayland)` : null;
+			},
+			'Wayland-only (separate lane)',
+		),
+		xterm: measuredOrBadge(lXterm, (t) => {
+			const v = fmt1(t.startup_warm?.median_ms);
+			return v ? `${v} ms` : null;
+		}),
 	},
 	{
 		dimension: 'Post-100k scrollback RAM',
-		witty: `${fmt1(lWitty.memory.post_100k_scrollback.total_rss_mib)} MiB RSS`,
-		wittyBadge: 'Lowest of all 4',
-		ghostty: `${fmt1(lGhostty.memory.post_100k_scrollback.total_rss_mib)} MiB RSS`,
-		kitty: `${fmt1(lKitty.memory.post_100k_scrollback.total_rss_mib)} MiB RSS`,
-		alacritty: `${fmt1(lAlacritty.memory.post_100k_scrollback.total_rss_mib)} MiB RSS`,
+		sublabel: 'Linux process-tree RSS via smaps_rollup',
+		witty: `${fmt1(lWitty?.memory?.post_100k_scrollback?.total_rss_mib)} MiB RSS`,
+		wittyBadge: 'Lowest measured',
+		ghostty: measuredOrBadge(lGhostty, (t) => {
+			const v = fmt1(t.memory?.post_100k_scrollback?.total_rss_mib);
+			return v ? `${v} MiB RSS` : null;
+		}),
+		kitty: measuredOrBadge(lKitty, (t) => {
+			const v = fmt1(t.memory?.post_100k_scrollback?.total_rss_mib);
+			return v ? `${v} MiB RSS` : null;
+		}),
+		alacritty: measuredOrBadge(lAlacritty, (t) => {
+			const v = fmt1(t.memory?.post_100k_scrollback?.total_rss_mib);
+			return v ? `${v} MiB RSS` : null;
+		}),
+		foot: measuredOrBadge(
+			lFoot,
+			(t) => {
+				const v = fmt1(t.memory?.post_100k_scrollback?.total_rss_mib);
+				return v ? `${v} MiB RSS` : null;
+			},
+			'Wayland-only (separate lane)',
+		),
+		xterm: measuredOrBadge(lXterm, (t) => {
+			const v = fmt1(t.memory?.post_100k_scrollback?.total_rss_mib);
+			return v ? `${v} MiB RSS` : null;
+		}),
 	},
 	{
 		dimension: 'macOS .app bundle size',
-		witty: `${fmt1(mWitty.size.bundle_or_prefix_mib)} MiB`,
+		witty: `${fmt1(mWitty?.size?.bundle_or_prefix_mib)} MiB`,
 		wittyBadge: '7.2x smaller vs Kitty',
-		ghostty: `${fmt1(mGhostty.size.bundle_or_prefix_mib)} MiB`,
-		kitty: `${fmt1(mKitty.size.bundle_or_prefix_mib)} MiB`,
-		alacritty: 'Minimal / no Homebrew cask',
+		ghostty: { text: `${fmt1(mGhostty?.size?.bundle_or_prefix_mib)} MiB` },
+		kitty: { text: `${fmt1(mKitty?.size?.bundle_or_prefix_mib)} MiB` },
+		alacritty: { text: 'Minimal / no Homebrew cask' },
+		foot: { classification: 'UNSUPPORTED', detail: 'Linux Wayland-only' },
+		xterm: { text: 'Requires XQuartz on macOS' },
 	},
 	{
-		dimension: 'Native GPU rendering',
+		dimension: 'Rendering architecture',
 		witty: 'Metal P3 + OpenGL 4.3',
-		ghostty: 'Metal + OpenGL',
-		kitty: 'OpenGL',
-		alacritty: 'OpenGL',
+		ghostty: { text: 'Metal + OpenGL' },
+		kitty: { text: 'OpenGL' },
+		alacritty: { text: 'OpenGL' },
+		foot: { text: 'CPU Pixman / Wayland SHM' },
+		xterm: { text: 'CPU X11 / Xft' },
 	},
 	{
 		dimension: 'Splits, tabs, and inspector',
 		witty: 'Native splits + V UI inspector',
-		ghostty: 'Native splits + ImGui inspector',
-		kitty: 'Splits + layouts',
-		alacritty: 'None (requires tmux)',
+		ghostty: { text: 'Native splits + ImGui inspector' },
+		kitty: { text: 'Splits + layouts' },
+		alacritty: { text: 'None (requires tmux)' },
+		foot: { text: 'Server/client daemon, no splits' },
+		xterm: { text: 'Single window reference VT' },
 	},
 	{
 		dimension: 'Live SIGUSR2 theme reload',
 		witty: 'Async-signal-safe SIGUSR2',
-		ghostty: 'SIGUSR2 / native reload',
-		kitty: 'SIGUSR1 / remote control',
-		alacritty: 'Config file watcher',
+		ghostty: { text: 'SIGUSR2 / native reload' },
+		kitty: { text: 'SIGUSR1 / remote control' },
+		alacritty: { text: 'Config file watcher' },
+		foot: { text: 'SIGUSR1 / SIGUSR2 theme toggle' },
+		xterm: { text: 'OSC / xrdb reload' },
 	},
 	{
 		dimension: 'Signed supply-chain releases',
 		witty: 'SHA256SUMS + Cosign + SLSA + SBOM',
-		ghostty: 'Signed macOS + distro pkgs',
-		kitty: 'Signed releases',
-		alacritty: 'Release checksums',
+		ghostty: { text: 'Signed macOS + distro pkgs' },
+		kitty: { text: 'Signed releases' },
+		alacritty: { text: 'Release checksums' },
+		foot: { text: 'Distro packages + tarballs' },
+		xterm: { text: 'PGP-signed source tarballs' },
 	},
 	{
 		dimension: 'Supported platforms',
 		witty: 'macOS, Linux, Windows, Vinix',
 		wittyBadge: '4 OS targets',
-		ghostty: 'macOS, Linux',
-		kitty: 'macOS, Linux',
-		alacritty: 'macOS, Linux, Windows, BSD',
+		ghostty: { text: 'macOS, Linux' },
+		kitty: { text: 'macOS, Linux' },
+		alacritty: { text: 'macOS, Linux, Windows, BSD' },
+		foot: { text: 'Linux (Wayland only)' },
+		xterm: { text: 'Linux, BSD, X11/XQuartz' },
 	},
 ];
 ---
@@ -152,6 +291,12 @@ const ROWS: ShowdownRow[] = [
 				<th scope="col">
 					<TerminalBrand name="alacritty" size="md" />
 				</th>
+				<th scope="col">
+					<TerminalBrand name="foot" size="md" />
+				</th>
+				<th scope="col">
+					<TerminalBrand name="xterm" size="md" />
+				</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -166,9 +311,20 @@ const ROWS: ShowdownRow[] = [
 							<strong>{row.witty}</strong>
 							{row.wittyBadge && <span class="showdown-pill">{row.wittyBadge}</span>}
 						</td>
-						<td>{row.ghostty}</td>
-						<td>{row.kitty}</td>
-						<td>{row.alacritty}</td>
+						{[row.ghostty, row.kitty, row.alacritty, row.foot, row.xterm].map((cell) => (
+							<td>
+								{cell.text ? (
+									cell.text
+								) : cell.classification ? (
+									<div class="cell-badge-stack">
+										<ClassificationBadge classification={cell.classification} />
+										{cell.detail && <span class="cell-badge-note">{cell.detail}</span>}
+									</div>
+								) : (
+									'n/a'
+								)}
+							</td>
+						))}
 					</tr>
 				))
 			}
@@ -176,5 +332,11 @@ const ROWS: ShowdownRow[] = [
 	</table>
 </div>
 <p class="showdown-footnote">
-	Runtime measurements sync directly from <code>witty-terminal/benchmarks</code> CI run <code>51494123650</code> on <code>ubuntu-26.04</code> (headless Xvfb + Mesa <code>llvmpipe</code> software OpenGL) and <code>macos-15</code> (<code>arm64</code>). Live-PTY GPU rasterization figures on Linux are software-emulated and never averaged with macOS. Alacritty omits splits, tabs, ligatures, and an inspector in favor of a minimal binary.
+	Runtime measurements sync directly from <code>witty-terminal/benchmarks</code> (currently Schema
+	<code>{report.schema_version}</code>, generated <code>{report.generated_at}</code>) on
+	<code>ubuntu-26.04</code> (headless Xvfb + Mesa <code>llvmpipe</code> software OpenGL) and
+	<code>macos-15</code> (<code>arm64</code>). Live-PTY GPU rasterization figures on Linux are
+	software-emulated and never averaged with macOS. Foot (Wayland-only) and XTerm are Schema 4.0.0
+	participants; server/client <code>footclient</code> metrics live in their own dedicated section and
+	never mix into standalone rows.
 </p>

@@ -25,9 +25,19 @@ const { id, title, subtitle, badge, maxValue, items, decimals = 2 } = Astro.prop
 function detectBrand(item: BarItem): BrandName | null {
 	if (item.brand) return item.brand;
 	const key = item.name.toLowerCase();
-	if (key === 'witty' || key === 'ghostty' || key === 'kitty' || key === 'alacritty') {
+	if (
+		key === 'witty' ||
+		key === 'ghostty' ||
+		key === 'kitty' ||
+		key === 'alacritty' ||
+		key === 'wezterm' ||
+		key === 'foot' ||
+		key === 'footclient' ||
+		key === 'xterm'
+	) {
 		return key;
 	}
+	if (key === 'foot client') return 'footclient';
 	return null;
 }
 
@@ -37,6 +47,9 @@ function barToneClass(name: string, highlight?: boolean): string {
 	if (key === 'ghostty') return 'bar-ghostty';
 	if (key === 'kitty') return 'bar-kitty';
 	if (key === 'alacritty') return 'bar-alacritty';
+	if (key === 'wezterm') return 'bar-wezterm';
+	if (key === 'foot' || key === 'footclient' || key === 'foot client') return 'bar-foot';
+	if (key === 'xterm') return 'bar-xterm';
 	return 'bar-ghostty';
 }
 ---

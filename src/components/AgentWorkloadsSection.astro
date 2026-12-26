@@ -1,0 +1,184 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import ClassificationBadge from './ClassificationBadge.astro';
+import EnvironmentCategoryBanner from './EnvironmentCategoryBanner.astro';
+import {
+	AGENT_OBSERVATION_MODES,
+	AGENT_WORKLOAD_FIXTURES,
+	normalizeClassification,
+	type AgentWorkloadsReport,
+} from '../data/benchmarks-loader';
+import { SITE } from '../data/site';
+
+interface Props {
+	agentWorkloads: AgentWorkloadsReport;
+	hasMeasuredData: boolean;
+}
+
+const { agentWorkloads, hasMeasuredData } = Astro.props;
+const probe = agentWorkloads.witty_agent_probe;
+const probeCls = normalizeClassification(probe, 'NOT_RUN');
+const summaries = agentWorkloads.mode_summaries ?? {};
+const workloads = agentWorkloads.workloads ?? {};
+const sectionCls = hasMeasuredData ? 'PASS' : normalizeClassification(agentWorkloads, 'NOT_RUN');
+---
+
+<section class="page-section compact">
+	<div class="container">
+		<div class="eyebrow">Dataset 06 / Schema 4.0.0 AI agent workloads</div>
+		<SectionHeading id="agent-workloads">AI agent observation efficiency (token economy)</SectionHeading>
+		<p class="section-intro">
+			Evaluates 9 terminal observation modes (<code>A_screenshot</code> through <code>I_hybrid</code>)
+			across 8 deterministic CLI and TUI fixtures using
+			<a href={`${SITE.benchmarksRepoUrl}/blob/main/agent_workloads.vsh`} target="_blank" rel="noopener noreferrer">
+				<code>agent_workloads.vsh</code>
+			</a>. Exact measured lexical text tokens (<code>is_estimated: false</code>) are strictly separated
+			from vision tile estimates (<code>is_estimated: true</code>, <code>85 + 170 * ceil(w/512) * ceil(h/512)</code>).
+		</p>
+
+		<EnvironmentCategoryBanner
+			category="ai_agent_workload"
+			backend="deterministic_fixture_harness"
+			renderer="none (text + vision tile model)"
+			softwareGl={false}
+			cgroupThrottled={false}
+			classification={sectionCls}
+			tone={hasMeasuredData ? 'info' : 'warn'}
+			note={
+				hasMeasuredData
+					? `Populated from verified Schema ${agentWorkloads.schema_version ?? '4.0.0'} agent-workloads output (${agentWorkloads.generated_at ?? 'recorded run'}). Live Witty CLI probe (${probeCls}): ${probe?.reason ?? 'recorded'}.`
+					: 'Awaiting verified Schema 4.0.0 CI run publishing results/agent-workloads.json. Zero token counts are fabricated; tables below populate automatically as soon as CI publishes measured output.'
+			}
+		/>
+
+		<div class="probe-strip">
+			<div class="probe-item">
+				<span class="probe-label">Live Witty agent CLI probe</span>
+				<ClassificationBadge classification={probeCls} />
+			</div>
+			<div class="probe-item">
+				<span class="probe-label"><code>--headless</code></span>
+				<code>{probe?.supports_headless ? 'supported' : 'not yet exposed'}</code>
+			</div>
+			<div class="probe-item">
+				<span class="probe-label"><code>--agent</code></span>
+				<code>{probe?.supports_agent_flag ? 'supported' : 'not yet exposed'}</code>
+			</div>
+			<div class="probe-item">
+				<span class="probe-label"><code>session</code> subcommand</span>
+				<code>{probe?.supports_session_cmd ? 'supported' : 'not yet exposed'}</code>
+			</div>
+		</div>
+
+		<SectionHeading id="agent-observation-modes" level={3}>
+			Observation modes (A through I)
+		</SectionHeading>
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th>Mode</th>
+						<th>Token basis</th>
+						<th class="num">Measured text tokens</th>
+						<th class="num">Measured bytes</th>
+						<th class="num">Est. vision tokens</th>
+						<th>Live Witty</th>
+						<th>Description</th>
+					</tr>
+				</thead>
+				<tbody>
+					{
+						AGENT_OBSERVATION_MODES.map((mode) => {
+							const summary = summaries[mode.id];
+							const measured = hasMeasuredData && summary;
+							return (
+								<tr class={mode.id === 'H_event_driven_structured' || mode.id === 'I_hybrid' ? 'row-highlight' : ''}>
+									<td><code>{mode.id}</code></td>
+									<td>
+										<span class={`basis-pill ${mode.isEstimated ? 'is-estimated' : 'is-measured'}`}>
+											{mode.isEstimated ? 'estimated vision' : 'measured exact'}
+										</span>
+									</td>
+									<td class="num">
+										{measured ? (
+											<strong>{summary.total_measured_text_tokens.toLocaleString('en-US')}</strong>
+										) : (
+											<ClassificationBadge classification="NOT_RUN" />
+										)}
+									</td>
+									<td class="num">
+										{measured ? summary.total_measured_text_bytes.toLocaleString('en-US') : 'n/a'}
+									</td>
+									<td class="num">
+										{measured
+											? summary.total_estimated_image_tokens > 0
+												? `${summary.total_estimated_image_tokens.toLocaleString('en-US')} (est.)`
+												: '0'
+											: mode.isEstimated
+												? 'pending (est.)'
+												: '0'}
+									</td>
+									<td>
+										<ClassificationBadge
+											classification={measured ? summary.live_witty_classification : probeCls}
+										/>
+									</td>
+									<td>{mode.summary}</td>
+								</tr>
+							);
+						})
+					}
+				</tbody>
+			</table>
+		</div>
+
+		<SectionHeading id="agent-fixtures" level={3}>
+			Deterministic fixture workloads (8 scenarios)
+		</SectionHeading>
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th>Fixture ID</th>
+						<th>Category</th>
+						<th>Interactive TUI</th>
+						<th class="num">Raw PTY vs Event ratio</th>
+						<th class="num">Raw PTY vs Diff ratio</th>
+						<th>Status</th>
+						<th>Scenario</th>
+					</tr>
+				</thead>
+				<tbody>
+					{
+						AGENT_WORKLOAD_FIXTURES.map((fx) => {
+							const row = workloads[fx.id];
+							const evRatio = row?.efficiency_ratios?.raw_pty_vs_event_token_ratio;
+							const diffRatio = row?.efficiency_ratios?.raw_pty_vs_diff_token_ratio;
+							return (
+								<tr>
+									<td><code>{fx.id}</code></td>
+									<td><code>{fx.category}</code></td>
+									<td><code>{fx.interactive ? 'true' : 'false'}</code></td>
+									<td class="num">
+										{typeof evRatio === 'number' ? (
+											<strong>{evRatio.toFixed(2)}x</strong>
+										) : (
+											'n/a'
+										)}
+									</td>
+									<td class="num">
+										{typeof diffRatio === 'number' ? `${diffRatio.toFixed(2)}x` : 'n/a'}
+									</td>
+									<td>
+										<ClassificationBadge classification={row ? 'PASS' : 'NOT_RUN'} />
+									</td>
+									<td>{fx.description}</td>
+								</tr>
+							);
+						})
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</section>

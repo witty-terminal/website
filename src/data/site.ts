@@ -205,10 +205,10 @@ export const ECOSYSTEM_REPOS = [
 	{
 		name: 'witty-terminal/benchmarks',
 		role: 'Multi-OS benchmark suite',
-		language: 'Python / CI',
+		language: 'V / .vsh / CI',
 		url: 'https://github.com/witty-terminal/benchmarks',
 		description:
-			'Reproducible Schema 3.0.0 suite measuring cold/warm startup, live-PTY VT throughput, smaps_rollup RAM, artifact size, and witty-bench.',
+			'Reproducible pure-V Schema 4.0.0 suite measuring cold/warm startup, first frame, live-PTY VT throughput, scrollback scaling, server/client windows, AI agent workloads, and witty-bench across Linux, macOS, and Windows.',
 	},
 	{
 		name: 'witty-terminal/homebrew-tap',

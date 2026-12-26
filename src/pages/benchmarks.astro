@@ -4,141 +4,243 @@ import SectionHeading from '../components/SectionHeading.astro';
 import BarChart from '../components/BarChart.astro';
 import BigNumbersWall from '../components/BigNumbersWall.astro';
 import ShowdownMatrix from '../components/ShowdownMatrix.astro';
-import TerminalBrand from '../components/TerminalBrand.astro';
+import TerminalBrand, { type BrandName } from '../components/TerminalBrand.astro';
+import ClassificationBadge from '../components/ClassificationBadge.astro';
+import EnvironmentCategoryBanner from '../components/EnvironmentCategoryBanner.astro';
+import WaylandServerClientSection from '../components/WaylandServerClientSection.astro';
+import WindowsRuntimeSection from '../components/WindowsRuntimeSection.astro';
+import AgentWorkloadsSection from '../components/AgentWorkloadsSection.astro';
 import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
-import runtimeData from '../data/benchmarks-runtime.json';
+import {
+	CLASSIFICATION_DESCRIPTIONS,
+	SCROLLBACK_TIERS,
+	STANDALONE_TERMINAL_ORDER,
+	TERMINAL_LABELS,
+	VALID_CLASSIFICATIONS,
+	formatCI95,
+	formatMs,
+	getSizedTerminalIds,
+	getStandaloneMeasuredIds,
+	loadBenchmarkData,
+	normalizeClassification,
+	resolveArchitectureCategory,
+	resolveDisplayBackend,
+	type TerminalId,
+} from '../data/benchmarks-loader';
 import { SITE } from '../data/site';
 
-const linux = runtimeData.platforms.linux;
-const macos = runtimeData.platforms.macos;
-const terminalOrder = ['witty', 'ghostty', 'kitty', 'alacritty'] as const;
-const terminalLabels: Record<string, string> = {
-	witty: 'Witty',
-	ghostty: 'Ghostty',
-	kitty: 'Kitty',
-	alacritty: 'Alacritty',
+const { report, agentWorkloads, isV4, hasMeasuredAgentWorkloads } = loadBenchmarkData();
+const linux = report.platforms.linux;
+const macos = report.platforms.macos;
+const windows = report.platforms.windows;
+
+const linuxBackend = resolveDisplayBackend('linux', linux.environment?.display);
+const macBackend = resolveDisplayBackend('macos', macos.environment?.display);
+
+const linuxMeasuredIds = getStandaloneMeasuredIds(linux);
+const macSizedIds = getSizedTerminalIds(macos);
+
+const linuxWarmStartup = linuxMeasuredIds
+	.filter((key) => typeof linux.terminals?.[key]?.startup_warm?.median_ms === 'number')
+	.map((key) => {
+		const t = linux.terminals![key]!;
+		const warm = t.startup_warm!;
+		const cold = t.startup_cold;
+		const ci = formatCI95(warm);
+		return {
+			name: TERMINAL_LABELS[key],
+			brand: key as BrandName,
+			value: warm.median_ms!,
+			unit: 'ms',
+			highlight: key === 'witty',
+			note: ci
+				? `Cold ${formatMs(cold?.median_ms, 1)} ms | p95 ${formatMs(warm.p95_ms, 1)} ms | 95% CI ${ci}`
+				: `Cold ${formatMs(cold?.median_ms, 1)} ms | p95 ${formatMs(warm.p95_ms, 1)} ms`,
+		};
+	});
+
+const linuxMemoryIdle = linuxMeasuredIds
+	.filter((key) => typeof linux.terminals?.[key]?.memory?.idle?.total_rss_mib === 'number')
+	.map((key) => {
+		const t = linux.terminals![key]!;
+		const idleRss = t.memory!.idle!.total_rss_mib!;
+		const idlePss = t.memory!.idle!.total_pss_mib;
+		return {
+			name: TERMINAL_LABELS[key],
+			brand: key as BrandName,
+			value: idleRss,
+			unit: 'MiB',
+			highlight: key === 'witty',
+			note: `${formatMs(idlePss, 1)} MiB PSS via smaps_rollup`,
+		};
+	});
+
+const linuxMemoryPost100k = linuxMeasuredIds
+	.filter((key) => typeof linux.terminals?.[key]?.memory?.post_100k_scrollback?.total_rss_mib === 'number')
+	.map((key) => {
+		const t = linux.terminals![key]!;
+		const idleRss = t.memory!.idle?.total_rss_mib;
+		const postRss = t.memory!.post_100k_scrollback!.total_rss_mib!;
+		const deltaKb = t.memory!.scrollback_delta_rss_kb;
+		const delta = typeof deltaKb === 'number' ? (deltaKb / 1024).toFixed(1) : 'n/a';
+		return {
+			name: TERMINAL_LABELS[key],
+			brand: key as BrandName,
+			value: postRss,
+			unit: 'MiB',
+			highlight: key === 'witty',
+			note: `Idle ${formatMs(idleRss, 1)} MiB RSS | +${delta} MiB after 100k lines`,
+		};
+	});
+
+const linuxDenseAscii = linuxMeasuredIds
+	.filter((key) => typeof linux.terminals?.[key]?.vt_throughput?.dense_ascii?.median_mib_per_sec === 'number')
+	.map((key) => {
+		const w = linux.terminals![key]!.vt_throughput!.dense_ascii!;
+		return {
+			name: TERMINAL_LABELS[key],
+			brand: key as BrandName,
+			value: w.median_mib_per_sec!,
+			unit: 'MiB/s',
+			highlight: key === 'witty',
+			note: `Median ${formatMs(w.median_ms, 1)} ms across 20 MiB dense ASCII`,
+		};
+	});
+
+const linuxSgrFlood = linuxMeasuredIds
+	.filter((key) => typeof linux.terminals?.[key]?.vt_throughput?.sgr_color_flood?.median_mib_per_sec === 'number')
+	.map((key) => {
+		const w = linux.terminals![key]!.vt_throughput!.sgr_color_flood!;
+		return {
+			name: TERMINAL_LABELS[key],
+			brand: key as BrandName,
+			value: w.median_mib_per_sec!,
+			unit: 'MiB/s',
+			highlight: key === 'witty',
+			note: `Median ${formatMs(w.median_ms, 1)} ms across 10 MiB 24-bit RGB and 256-color SGR`,
+		};
+	});
+
+const linuxBundleSize = getSizedTerminalIds(linux).map((key) => {
+	const t = linux.terminals![key]!;
+	return {
+		name: TERMINAL_LABELS[key],
+		brand: key as BrandName,
+		value: t.size!.bundle_or_prefix_mib!,
+		unit: 'MiB',
+		highlight: key === 'witty',
+		note: `Binary ${formatMs(t.size?.binary_mib, 2)} MiB`,
+	};
+});
+
+const macBundleSize = macSizedIds.map((key) => {
+	const t = macos.terminals![key]!;
+	return {
+		name: TERMINAL_LABELS[key],
+		brand: key as BrandName,
+		value: t.size!.bundle_or_prefix_mib!,
+		unit: 'MiB',
+		highlight: key === 'witty',
+		note: `Binary ${formatMs(t.size?.binary_mib, 2)} MiB`,
+	};
+});
+
+const internalLinuxEntries = Object.entries(linux.witty_internal_bench?.benchmarks ?? {});
+const internalMacEntries = Object.entries(macos.witty_internal_bench?.benchmarks ?? {});
+const payloadEntries = Object.entries(report.metadata.payloads ?? {});
+const expDesign = report.metadata.experimental_design ?? linux.experimental_design;
+const macWittyFirstFrame = macos.terminals?.witty?.first_frame;
+const macFirstFrameCls = normalizeClassification(macWittyFirstFrame, 'NOT_RUN');
+
+const LINUX_DEFAULT_REASONS: Partial<Record<TerminalId, string>> = {
+	wezterm: 'Awaiting verified Schema 4.0.0 CI run',
+	foot: 'Wayland-only; measured in the Wayland lane (never mixed with Xvfb)',
+	xterm: 'Awaiting verified Schema 4.0.0 CI run',
 };
 
-const linuxWarmStartup = terminalOrder.map((key) => {
-	const t = linux.terminals[key];
-	return {
-		name: terminalLabels[key],
-		brand: key,
-		value: t.startup_warm.median_ms,
-		unit: 'ms',
-		highlight: key === 'witty',
-		note: `Cold ${t.startup_cold.median_ms.toFixed(1)} ms | p95 ${t.startup_warm.p95_ms.toFixed(1)} ms`,
-	};
-});
-
-const linuxMemoryIdle = terminalOrder.map((key) => {
-	const t = linux.terminals[key];
-	const idleRss = t.memory.idle.total_rss_mib;
-	const idlePss = t.memory.idle.total_pss_mib;
-	return {
-		name: terminalLabels[key],
-		brand: key,
-		value: idleRss,
-		unit: 'MiB',
-		highlight: key === 'witty',
-		note: `${idlePss.toFixed(1)} MiB PSS via smaps_rollup`,
-	};
-});
-
-const linuxMemoryPost100k = terminalOrder.map((key) => {
-	const t = linux.terminals[key];
-	const idleRss = t.memory.idle.total_rss_mib;
-	const postRss = t.memory.post_100k_scrollback.total_rss_mib;
-	const delta = (t.memory.scrollback_delta_rss_kb / 1024).toFixed(1);
-	return {
-		name: terminalLabels[key],
-		brand: key,
-		value: postRss,
-		unit: 'MiB',
-		highlight: key === 'witty',
-		note: `Idle ${idleRss.toFixed(1)} MiB RSS | +${delta} MiB after 100k lines`,
-	};
-});
-
-const linuxDenseAscii = terminalOrder.map((key) => {
-	const t = linux.terminals[key];
-	const w = t.vt_throughput.dense_ascii;
-	return {
-		name: terminalLabels[key],
-		brand: key,
-		value: w.median_mib_per_sec,
-		unit: 'MiB/s',
-		highlight: key === 'witty',
-		note: `Median ${w.median_ms.toFixed(1)} ms across 20 MiB dense ASCII`,
-	};
-});
-
-const linuxSgrFlood = terminalOrder.map((key) => {
-	const t = linux.terminals[key];
-	const w = t.vt_throughput.sgr_color_flood;
-	return {
-		name: terminalLabels[key],
-		brand: key,
-		value: w.median_mib_per_sec,
-		unit: 'MiB/s',
-		highlight: key === 'witty',
-		note: `Median ${w.median_ms.toFixed(1)} ms across 10 MiB 24-bit RGB and 256-color SGR`,
-	};
-});
-
-const linuxBundleSize = terminalOrder.map((key) => {
-	const t = linux.terminals[key];
-	return {
-		name: terminalLabels[key],
-		brand: key,
-		value: t.size.bundle_or_prefix_mib,
-		unit: 'MiB',
-		highlight: key === 'witty',
-		note: `Binary ${t.size.binary_mib.toFixed(2)} MiB`,
-	};
-});
-
-const macBundleSize = (['witty', 'ghostty', 'kitty'] as const).map((key) => {
-	const t = macos.terminals[key];
-	return {
-		name: terminalLabels[key],
-		brand: key,
-		value: t.size.bundle_or_prefix_mib,
-		unit: 'MiB',
-		highlight: key === 'witty',
-		note: `Binary ${t.size.binary_mib.toFixed(2)} MiB`,
-	};
-});
-
-const internalLinuxEntries = Object.entries(linux.witty_internal_bench.benchmarks);
-const internalMacEntries = Object.entries(macos.witty_internal_bench.benchmarks);
-const payloadEntries = Object.entries(runtimeData.metadata.payloads);
+const ENVIRONMENT_LANES = [
+	{
+		id: 'lane-software-gl',
+		title: 'Software OpenGL / Xvfb',
+		category: 'xvfb / software_rendered',
+		status: normalizeClassification(linux, 'PASS'),
+		scope: 'Ubuntu 26.04 headless Xvfb + Mesa llvmpipe (Witty, Ghostty, Kitty, Alacritty, WezTerm, XTerm)',
+		href: '#runtime-linux',
+	},
+	{
+		id: 'lane-hardware-macos',
+		title: 'Hardware GPU / Apple Metal',
+		category: 'native_desktop / native_macos',
+		status: internalMacEntries.length > 0 || macBundleSize.length > 0 ? ('PASS' as const) : ('NOT_RUN' as const),
+		scope: 'macOS 15 Apple Silicon bundles, offscreen Metal --screenshot first frame, and witty-bench',
+		href: '#runtime-macos',
+	},
+	{
+		id: 'lane-wayland-sc',
+		title: 'Wayland and Server-Client',
+		category: 'native_wayland / server_client',
+		status: normalizeClassification(linux.terminals?.footclient?.server_client ?? linux.terminals?.footclient, 'NOT_RUN'),
+		scope: 'Foot standalone, foot --server + footclient lifecycle, and 1/5/10/25 window memory sweeps',
+		href: '#wayland-server-client',
+	},
+	{
+		id: 'lane-windows',
+		title: 'Windows ConPTY + Mesa WGL',
+		category: 'native_windows / software_rendered',
+		status: normalizeClassification(windows, 'NOT_RUN'),
+		scope: 'Windows 2022 ConPTY startup, VT throughput, Win32 GetProcessMemoryInfo RAM, and witty-bench',
+		href: '#runtime-windows',
+	},
+	{
+		id: 'lane-headless-vt',
+		title: 'Headless / Embeddable VT Engine',
+		category: 'headless_engine / embeddable_engine',
+		status: normalizeClassification(linux.witty_internal_bench, 'PASS'),
+		scope: 'witty-bench SIMD parser, terminal-stream, codepoint-width, screen-clone, and cold-scrollback tiers',
+		href: '#linux-internal-bench',
+	},
+	{
+		id: 'lane-agent',
+		title: 'AI Agent Workloads',
+		category: 'ai_agent_workload',
+		status: hasMeasuredAgentWorkloads ? ('PASS' as const) : normalizeClassification(agentWorkloads, 'NOT_RUN'),
+		scope: '9 observation modes (A_screenshot through I_hybrid) across 8 deterministic CLI/TUI fixtures',
+		href: '#agent-workloads',
+	},
+];
 ---
 
 <BaseLayout
 	title="Benchmarks"
-	description="Verified 0.0.9 compile speed and multi-OS runtime benchmarks comparing Witty Terminal against Ghostty, Kitty, and Alacritty with full CI provenance."
+	description="Verified compile speed and multi-OS runtime benchmarks comparing Witty Terminal against Ghostty, Kitty, Alacritty, WezTerm, Foot, and XTerm with Schema 4.0.0 environment separation and full CI provenance."
 >
 	<section class="page-hero">
 		<div class="container">
-			<div class="eyebrow">Reproducible 0.0.9 measurements</div>
+			<div class="eyebrow">Reproducible Schema 4.0.0 ready measurements</div>
 			<h1>Compile and runtime benchmarks</h1>
 			<p>
 				Every number below comes directly from recorded GitHub Actions CI runs. Compile timings compare
 				<TerminalBrand name="witty" size="sm" highlight={true} class="terminal-brand-inline" />'s FastC pipeline against
 				<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" /> on Ubuntu 24.04; runtime benchmarks sync live from
-				<code>witty-terminal/benchmarks</code> Schema {runtimeData.schema_version} JSON comparing
+				<code>witty-terminal/benchmarks</code> (active published JSON: Schema <code>{report.schema_version}</code>, UI ready for Schema <code>4.0.0</code>) comparing
 				<TerminalBrand name="witty" size="sm" highlight={true} class="terminal-brand-inline" />,
 				<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" />,
-				<TerminalBrand name="kitty" size="sm" class="terminal-brand-inline" />, and
-				<TerminalBrand name="alacritty" size="sm" class="terminal-brand-inline" /> without hand-edited numbers or cross-OS averaging.
+				<TerminalBrand name="kitty" size="sm" class="terminal-brand-inline" />,
+				<TerminalBrand name="alacritty" size="sm" class="terminal-brand-inline" />,
+				<TerminalBrand name="wezterm" size="sm" class="terminal-brand-inline" />,
+				<TerminalBrand name="foot" size="sm" class="terminal-brand-inline" />, and
+				<TerminalBrand name="xterm" size="sm" class="terminal-brand-inline" /> without fabricated numbers or cross-environment averaging.
 			</p>
 			<div class="btn-row">
 				<a class="btn btn-secondary" href="#compile-speed">1. Compile speed</a>
-				<a class="btn btn-secondary" href="#runtime-linux">2. Linux runtime</a>
-				<a class="btn btn-secondary" href="#runtime-macos">3. macOS runtime</a>
-				<a class="btn btn-secondary" href="#showdown">4. Showdown matrix</a>
-				<a class="btn btn-secondary" href="#methodology">5. Methodology</a>
+				<a class="btn btn-secondary" href="#environment-separation">2. Environments</a>
+				<a class="btn btn-secondary" href="#runtime-linux">3. Linux Xvfb</a>
+				<a class="btn btn-secondary" href="#runtime-macos">4. macOS Metal</a>
+				<a class="btn btn-secondary" href="#wayland-server-client">5. Wayland / Server-Client</a>
+				<a class="btn btn-secondary" href="#runtime-windows">6. Windows</a>
+				<a class="btn btn-secondary" href="#agent-workloads">7. AI Agent Workloads</a>
+				<a class="btn btn-secondary" href="#showdown">8. Showdown</a>
+				<a class="btn btn-secondary" href="#methodology">9. Methodology</a>
 			</div>
 		</div>
 	</section>
@@ -148,6 +250,33 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 			<div class="eyebrow">0.0.9 highlights</div>
 			<SectionHeading id="headline-wins">Headline benchmark wins</SectionHeading>
 			<BigNumbersWall />
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<div class="eyebrow">Apples-to-apples guarantee</div>
+			<SectionHeading id="environment-separation">Strict environment and architecture separation</SectionHeading>
+			<p class="section-intro">
+				Schema 4.0.0 never blends software-rendered CI frames with hardware GPUs, never averages across
+				operating systems, and never mixes daemonized server/client windows into standalone startup metrics.
+				Sections not yet published in the active <code>results/latest.json</code> show an explicit
+				<ClassificationBadge classification="NOT_RUN" /> badge and populate automatically on the next verified CI run.
+			</p>
+			<div class="env-matrix-grid">
+				{
+					ENVIRONMENT_LANES.map((lane) => (
+						<a class="env-matrix-card" href={lane.href} id={lane.id}>
+							<div class="env-matrix-head">
+								<span class="env-matrix-title">{lane.title}</span>
+								<ClassificationBadge classification={lane.status} />
+							</div>
+							<code class="env-matrix-cat">{lane.category}</code>
+							<p>{lane.scope}</p>
+						</a>
+					))
+				}
+			</div>
 		</div>
 	</section>
 
@@ -213,7 +342,7 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 
 	<section class="page-section compact">
 		<div class="container">
-			<div class="eyebrow">Dataset 02 / Head-to-head runtime (Linux)</div>
+			<div class="eyebrow">Dataset 02 / Standalone Linux runtime (Xvfb + Software OpenGL)</div>
 			<SectionHeading id="runtime-linux">Linux head-to-head runtime benchmarks</SectionHeading>
 			<p class="section-intro">
 				Synced from
@@ -224,29 +353,29 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 				<a href={`${SITE.benchmarksRepoUrl}/blob/main/BENCHMARKS.md`} target="_blank" rel="noopener noreferrer">
 					<code>BENCHMARKS.md</code>
 				</a>
-				(<a href={SITE.benchmarksRunUrl} target="_blank" rel="noopener noreferrer">CI run {SITE.benchmarksRunId}</a>,
-				Witty source <code>{runtimeData.metadata.witty_repo}@{runtimeData.metadata.witty_ref}</code>
-				commit <code>{runtimeData.metadata.witty_commit}</code>, generated <code>{runtimeData.generated_at}</code>).
+				(Schema <code>{report.schema_version}</code>, Witty source
+				<code>{report.metadata.witty_repo}@{report.metadata.witty_ref}</code>
+				commit <code>{report.metadata.witty_commit}</code>, generated <code>{report.generated_at}</code>).
 			</p>
 
-			<div class="callout warn">
-				<div class="callout-title">Linux CI renderer caveat</div>
-				<p>
-					Host: <code>{linux.environment.os} {linux.environment.os_release}</code> ({linux.environment.arch}),
-					<code>{linux.environment.cpu_model}</code> ({linux.environment.cpu_count} cores, {linux.environment.ram_total_mib} MiB RAM).
-					Display: <code>{linux.environment.display.kind}</code> with
-					<code>{linux.environment.display.gl_renderer}</code> (software OpenGL under Xvfb). GPU
-					rasterization numbers on Linux are software-emulated and are never averaged with macOS.
-				</p>
-			</div>
+			<EnvironmentCategoryBanner
+				category={linux.environment?.display?.software_gl ? 'xvfb / software_rendered' : 'native_desktop'}
+				backend={linuxBackend}
+				renderer={linux.environment?.display?.gl_renderer ?? 'llvmpipe'}
+				softwareGl={Boolean(linux.environment?.display?.software_gl)}
+				cgroupThrottled={Boolean(linux.environment?.cgroup_throttled)}
+				classification={normalizeClassification(linux, 'PASS')}
+				tone="warn"
+				note={`Host: ${linux.environment?.os ?? 'Linux'} ${linux.environment?.os_release ?? ''} (${linux.environment?.arch ?? 'x86_64'}), ${linux.environment?.cpu_model ?? 'CI CPU'} (${linux.environment?.cpu_count ?? '?'} cores, ${linux.environment?.ram_total_mib ?? '?'} MiB RAM). GPU rasterization numbers on Linux CI are software-emulated under Xvfb and are never averaged with macOS, Windows, or Wayland runs.`}
+			/>
 
 			<div class="chart-grid">
 				<BarChart
 					id="runtime-startup"
 					title="Warm startup latency (lower is faster)"
-					subtitle="Median of 10 warm launches to shell ready sentinel (120x40 grid)"
+					subtitle="Median of 10 warm standalone launches to shell ready sentinel (120x40 grid)"
 					badge="3.3x faster than Ghostty"
-					maxValue={620}
+					maxValue={Math.max(...linuxWarmStartup.map((i) => i.value), 620)}
 					decimals={1}
 					items={linuxWarmStartup}
 				/>
@@ -255,7 +384,7 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 					title="Idle RAM footprint (lower is leaner)"
 					subtitle="Process-tree RSS at idle via /proc/<pid>/smaps_rollup"
 					badge="46 MiB leaner than Ghostty"
-					maxValue={270}
+					maxValue={Math.max(...linuxMemoryIdle.map((i) => i.value), 270)}
 					decimals={1}
 					items={linuxMemoryIdle}
 				/>
@@ -264,7 +393,7 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 					title="Post-100k scrollback RSS (lower is leaner)"
 					subtitle="Process-tree RSS after retaining 100,000 lines of scrollback"
 					badge="2.4x less than Kitty"
-					maxValue={580}
+					maxValue={Math.max(...linuxMemoryPost100k.map((i) => i.value), 580)}
 					decimals={1}
 					items={linuxMemoryPost100k}
 				/>
@@ -276,7 +405,7 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 					title="Live-PTY dense_ascii throughput (higher is faster)"
 					subtitle="20 MiB printable ASCII streamed through live PTY with DSR readiness fence (Xvfb + llvmpipe)"
 					badge="5.0x jump in 0.0.9"
-					maxValue={120}
+					maxValue={Math.max(...linuxDenseAscii.map((i) => i.value), 120)}
 					decimals={1}
 					items={linuxDenseAscii}
 				/>
@@ -285,7 +414,7 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 					title="Live-PTY sgr_color_flood throughput (higher is faster)"
 					subtitle="10 MiB 24-bit RGB and 256-color SGR escape stream through live PTY (Xvfb + llvmpipe)"
 					badge="Xvfb + llvmpipe"
-					maxValue={96}
+					maxValue={Math.max(...linuxSgrFlood.map((i) => i.value), 96)}
 					decimals={1}
 					items={linuxSgrFlood}
 				/>
@@ -294,41 +423,76 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 					title="Linux installed prefix size (lower is smaller)"
 					subtitle="Total installed binary plus resources directory size on Ubuntu 26.04"
 					badge="28.47 MiB prefix"
-					maxValue={36}
+					maxValue={Math.max(...linuxBundleSize.map((i) => i.value), 36)}
 					decimals={2}
 					items={linuxBundleSize}
 				/>
 			</div>
 
 			<SectionHeading id="linux-startup-table" level={3} class="mt-top">
-				Linux startup latency distribution (ms)
+				Linux standalone startup latency, 95% CI, and first frame (ms)
 			</SectionHeading>
 			<div class="table-wrap">
 				<table>
 					<thead>
 						<tr>
 							<th>Terminal</th>
+							<th>Classification</th>
+							<th>Category</th>
 							<th>Version</th>
 							<th class="num">Cold p50</th>
-							<th class="num">Warm min</th>
 							<th class="num">Warm p50</th>
 							<th class="num">Warm p95</th>
-							<th class="num">Warm stdev</th>
+							<th class="num">Warm p99</th>
+							<th>Warm 95% CI</th>
+							<th class="num">First frame p50</th>
 						</tr>
 					</thead>
 					<tbody>
 						{
-							terminalOrder.map((key) => {
-								const t = linux.terminals[key];
+							STANDALONE_TERMINAL_ORDER.map((key) => {
+								const t = linux.terminals?.[key];
+								const defaultCls = key === 'foot' && linuxBackend === 'xvfb' ? 'UNSUPPORTED' : 'NOT_RUN';
+								const cls = normalizeClassification(t, defaultCls);
+								const archCat = resolveArchitectureCategory(
+									key,
+									'linux',
+									linux.environment?.display,
+									t?.architecture_category,
+								);
+								const ci = formatCI95(t?.startup_warm);
+								const ff = t?.first_frame;
+								const ffOk = ff?.status === 'ok' && typeof ff.distribution?.p50_ms === 'number';
+								const ffCls = normalizeClassification(ff, key === 'witty' ? 'NOT_RUN' : 'UNSUPPORTED');
 								return (
 									<tr class={key === 'witty' ? 'row-highlight' : ''}>
-										<td><TerminalBrand name={key} size="sm" highlight={key === 'witty'} /></td>
-										<td><code>{t.version}</code></td>
-										<td class="num">{t.startup_cold.median_ms.toFixed(3)}</td>
-										<td class="num">{t.startup_warm.min_ms.toFixed(3)}</td>
-										<td class="num"><strong>{t.startup_warm.median_ms.toFixed(3)}</strong></td>
-										<td class="num">{t.startup_warm.p95_ms.toFixed(3)}</td>
-										<td class="num">{t.startup_warm.stdev_ms.toFixed(3)}</td>
+										<td><TerminalBrand name={key as BrandName} size="sm" highlight={key === 'witty'} /></td>
+										<td>
+											<ClassificationBadge
+												classification={cls}
+												title={t?.skip_reason ?? LINUX_DEFAULT_REASONS[key] ?? undefined}
+											/>
+										</td>
+										<td><code>{archCat}</code></td>
+										<td><code>{t?.version ?? 'n/a'}</code></td>
+										<td class="num">{formatMs(t?.startup_cold?.median_ms)}</td>
+										<td class="num">
+											{typeof t?.startup_warm?.median_ms === 'number' ? (
+												<strong>{formatMs(t.startup_warm.median_ms)}</strong>
+											) : (
+												'n/a'
+											)}
+										</td>
+										<td class="num">{formatMs(t?.startup_warm?.p95_ms)}</td>
+										<td class="num">{formatMs(t?.startup_warm?.p99_ms)}</td>
+										<td class="mono">{ci ?? (t?.status === 'ok' ? 'v4 pending' : 'n/a')}</td>
+										<td class="num">
+											{ffOk ? (
+												`${formatMs(ff!.distribution!.p50_ms)} ms`
+											) : (
+												<ClassificationBadge classification={ffCls} />
+											)}
+										</td>
 									</tr>
 								);
 							})
@@ -345,6 +509,7 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 					<thead>
 						<tr>
 							<th>Terminal</th>
+							<th>Classification</th>
 							<th class="num">dense_ascii (20 MiB)</th>
 							<th class="num">sgr_color_flood (10 MiB)</th>
 							<th class="num">unicode_grapheme (5 MiB)</th>
@@ -353,15 +518,23 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 					</thead>
 					<tbody>
 						{
-							terminalOrder.map((key) => {
-								const w = linux.terminals[key].vt_throughput;
+							STANDALONE_TERMINAL_ORDER.map((key) => {
+								const t = linux.terminals?.[key];
+								const defaultCls = key === 'foot' && linuxBackend === 'xvfb' ? 'UNSUPPORTED' : 'NOT_RUN';
+								const cls = normalizeClassification(t, defaultCls);
+								const w = t?.vt_throughput;
+								const fmtWl = (wl?: { median_mib_per_sec?: number | null; median_ms?: number | null }) =>
+									typeof wl?.median_mib_per_sec === 'number'
+										? `${wl.median_mib_per_sec.toFixed(3)} (${formatMs(wl.median_ms, 1)} ms)`
+										: 'n/a';
 								return (
 									<tr class={key === 'witty' ? 'row-highlight' : ''}>
-										<td><TerminalBrand name={key} size="sm" highlight={key === 'witty'} /></td>
-										<td class="num">{w.dense_ascii.median_mib_per_sec.toFixed(3)} ({w.dense_ascii.median_ms.toFixed(1)} ms)</td>
-										<td class="num">{w.sgr_color_flood.median_mib_per_sec.toFixed(3)} ({w.sgr_color_flood.median_ms.toFixed(1)} ms)</td>
-										<td class="num">{w.unicode_grapheme.median_mib_per_sec.toFixed(3)} ({w.unicode_grapheme.median_ms.toFixed(1)} ms)</td>
-										<td class="num">{w.alt_screen_tui.median_mib_per_sec.toFixed(3)} ({w.alt_screen_tui.median_ms.toFixed(1)} ms)</td>
+										<td><TerminalBrand name={key as BrandName} size="sm" highlight={key === 'witty'} /></td>
+										<td><ClassificationBadge classification={cls} title={t?.skip_reason ?? LINUX_DEFAULT_REASONS[key]} /></td>
+										<td class="num">{fmtWl(w?.dense_ascii)}</td>
+										<td class="num">{fmtWl(w?.sgr_color_flood)}</td>
+										<td class="num">{fmtWl(w?.unicode_grapheme)}</td>
+										<td class="num">{fmtWl(w?.alt_screen_tui)}</td>
 									</tr>
 								);
 							})
@@ -371,13 +544,15 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 			</div>
 
 			<SectionHeading id="linux-memory-table" level={3}>
-				Linux process-tree memory footprint (MiB, smaps_rollup)
+				Linux idle CPU, wakeups, and process-tree memory footprint (MiB, smaps_rollup)
 			</SectionHeading>
 			<div class="table-wrap">
 				<table>
 					<thead>
 						<tr>
 							<th>Terminal</th>
+							<th class="num">Idle CPU %</th>
+							<th class="num">Wakeups/s</th>
 							<th class="num">Idle RSS</th>
 							<th class="num">Idle PSS</th>
 							<th class="num">Post-100k RSS</th>
@@ -387,16 +562,85 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 					</thead>
 					<tbody>
 						{
-							terminalOrder.map((key) => {
-								const m = linux.terminals[key].memory;
+							STANDALONE_TERMINAL_ORDER.map((key) => {
+								const t = linux.terminals?.[key];
+								const m = t?.memory;
+								const ip = t?.idle_power;
+								const ipOk = ip?.status === 'ok' && typeof ip.cpu_pct === 'number';
+								const ipCls = normalizeClassification(ip, 'NOT_RUN');
+								const deltaKb = m?.scrollback_delta_rss_kb;
 								return (
 									<tr class={key === 'witty' ? 'row-highlight' : ''}>
-										<td><TerminalBrand name={key} size="sm" highlight={key === 'witty'} /></td>
-										<td class="num">{m.idle.total_rss_mib.toFixed(3)}</td>
-										<td class="num">{m.idle.total_pss_mib.toFixed(3)}</td>
-										<td class="num"><strong>{m.post_100k_scrollback.total_rss_mib.toFixed(3)}</strong></td>
-										<td class="num">{m.post_100k_scrollback.total_pss_mib.toFixed(3)}</td>
-										<td class="num">+{(m.scrollback_delta_rss_kb / 1024).toFixed(3)}</td>
+										<td><TerminalBrand name={key as BrandName} size="sm" highlight={key === 'witty'} /></td>
+										<td class="num">
+											{ipOk ? `${formatMs(ip!.cpu_pct, 2)}%` : <ClassificationBadge classification={ipCls} />}
+										</td>
+										<td class="num">{ipOk ? formatMs(ip!.wakeups_per_sec, 1) : 'n/a'}</td>
+										<td class="num">{formatMs(m?.idle?.total_rss_mib)}</td>
+										<td class="num">{formatMs(m?.idle?.total_pss_mib)}</td>
+										<td class="num">
+											{typeof m?.post_100k_scrollback?.total_rss_mib === 'number' ? (
+												<strong>{formatMs(m.post_100k_scrollback.total_rss_mib)}</strong>
+											) : (
+												'n/a'
+											)}
+										</td>
+										<td class="num">{formatMs(m?.post_100k_scrollback?.total_pss_mib)}</td>
+										<td class="num">
+											{typeof deltaKb === 'number' ? `+${(deltaKb / 1024).toFixed(3)}` : 'n/a'}
+										</td>
+									</tr>
+								);
+							})
+						}
+					</tbody>
+				</table>
+			</div>
+
+			<SectionHeading id="linux-scrollback-scaling" level={3}>
+				Schema 4.0.0 scrollback scaling tiers (1k to 10M lines)
+			</SectionHeading>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>Terminal</th>
+							<th class="num">1,000 lines RSS</th>
+							<th class="num">100,000 lines RSS</th>
+							<th class="num">1,000,000 lines RSS</th>
+							<th class="num">10,000,000 lines RSS</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							STANDALONE_TERMINAL_ORDER.map((key) => {
+								const t = linux.terminals?.[key];
+								const sb = t?.scrollback_scaling ?? {};
+								return (
+									<tr class={key === 'witty' ? 'row-highlight' : ''}>
+										<td><TerminalBrand name={key as BrandName} size="sm" highlight={key === 'witty'} /></td>
+										{SCROLLBACK_TIERS.map((tier) => {
+											const row = sb[tier];
+											const alacrittyCap = key === 'alacritty' && Number(tier) > 100000;
+											if (row?.status === 'ok' && typeof row.rss_mib === 'number') {
+												return <td class="num"><strong>{row.rss_mib.toFixed(2)} MiB</strong></td>;
+											}
+											const fallbackCls = alacrittyCap ? 'UNSUPPORTED' : 'NOT_RUN';
+											const cls = normalizeClassification(row, fallbackCls);
+											return (
+												<td class="num">
+													<ClassificationBadge
+														classification={cls}
+														title={
+															row?.skip_reason ??
+															(alacrittyCap
+																? 'Alacritty [scrolling] history is capped at 100,000 lines'
+																: 'Awaiting verified Schema 4.0.0 CI run')
+														}
+													/>
+												</td>
+											);
+										})}
 									</tr>
 								);
 							})
@@ -406,17 +650,23 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 			</div>
 
 			<SectionHeading id="linux-internal-bench" level={3}>
-				Linux Witty internal microbenchmarks (witty-bench)
+				Linux headless VT engine microbenchmarks (witty-bench)
 			</SectionHeading>
+			<p class="section-intro">
+				Category: <code>headless_engine</code> / <code>embeddable_engine</code>. Measures Witty's raw VT parser,
+				stream dispatch, SIMD width tables, and screen clone without GUI compositor overhead.
+			</p>
 			<div class="table-wrap">
 				<table>
 					<thead>
 						<tr>
 							<th>Benchmark</th>
+							<th>Classification</th>
 							<th class="num">n</th>
 							<th class="num">min (ms)</th>
 							<th class="num">p50 (ms)</th>
 							<th class="num">p95 (ms)</th>
+							<th class="num">p99 (ms)</th>
 							<th class="num">Throughput (MiB/s)</th>
 						</tr>
 					</thead>
@@ -425,11 +675,13 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 							internalLinuxEntries.map(([name, item]) => (
 								<tr>
 									<td><code>{name}</code></td>
+									<td><ClassificationBadge classification={normalizeClassification(item, 'PASS')} /></td>
 									<td class="num">{item.n}</td>
-									<td class="num">{item.min_ms.toFixed(3)}</td>
-									<td class="num"><strong>{item.p50_ms.toFixed(3)}</strong></td>
-									<td class="num">{item.p95_ms.toFixed(3)}</td>
-									<td class="num">{item.median_mib_per_sec ? item.median_mib_per_sec.toFixed(3) : 'n/a'}</td>
+									<td class="num">{formatMs(item.min_ms)}</td>
+									<td class="num"><strong>{formatMs(item.p50_ms)}</strong></td>
+									<td class="num">{formatMs(item.p95_ms)}</td>
+									<td class="num">{formatMs(item.p99_ms)}</td>
+									<td class="num">{formatMs(item.median_mib_per_sec)}</td>
 								</tr>
 							))
 						}
@@ -441,22 +693,43 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 
 	<section class="page-section compact">
 		<div class="container">
-			<div class="eyebrow">Dataset 03 / macOS (Apple Silicon)</div>
-			<SectionHeading id="runtime-macos">macOS runtime artifacts and witty-bench</SectionHeading>
+			<div class="eyebrow">Dataset 03 / macOS (Apple Silicon Metal)</div>
+			<SectionHeading id="runtime-macos">macOS runtime artifacts, Metal first frame, and witty-bench</SectionHeading>
 			<p class="section-intro">
-				Host: <code>{macos.environment.os} {macos.environment.os_release}</code> ({macos.environment.arch}),
-				<code>{macos.environment.cpu_model}</code> ({macos.environment.cpu_count} cores, {macos.environment.ram_total_mib} MiB RAM),
-				renderer <code>{macos.environment.display.gl_renderer}</code>.
+				Host: <code>{macos.environment?.os ?? 'Darwin'} {macos.environment?.os_release ?? ''}</code> ({macos.environment?.arch ?? 'arm64'}),
+				<code>{macos.environment?.cpu_model ?? 'Apple Silicon'}</code> ({macos.environment?.cpu_count ?? '?'} cores, {macos.environment?.ram_total_mib ?? '?'} MiB RAM),
+				renderer <code>{macos.environment?.display?.gl_renderer ?? 'Apple Metal'}</code>.
 			</p>
 
-			<div class="callout warn">
-				<div class="callout-title">Headless macOS runner scope note</div>
-				<p>
-					GitHub Actions <code>macos-15</code> runners do not provide an interactive WindowServer or
-					NSGL session, so live GUI startup, PTY throughput, and RAM runs are recorded as
-					<code>skipped</code> (never estimated). Artifact bundle sizes and headless
-					<code>witty-bench</code> microbenchmarks execute directly on Apple Silicon.
-				</p>
+			<EnvironmentCategoryBanner
+				category="native_desktop / native_macos"
+				backend={macBackend}
+				renderer={macos.environment?.display?.gl_renderer ?? 'Apple Metal'}
+				softwareGl={Boolean(macos.environment?.display?.software_gl)}
+				cgroupThrottled={false}
+				classification={normalizeClassification(macos, 'PASS')}
+				tone="warn"
+				note="GitHub Actions macos-15 runners do not expose an interactive WindowServer/NSGL session, so live GUI startup, PTY throughput, and RAM runs record BLOCKED or SKIPPED (never estimated). Artifact bundle sizes, Schema 4.0.0 offscreen Metal --screenshot first-frame capture, and headless witty-bench execute natively on Apple Silicon."
+			/>
+
+			<div class="probe-strip">
+				<div class="probe-item">
+					<span class="probe-label">Witty offscreen Metal first frame (<code>--screenshot</code>)</span>
+					{
+						macWittyFirstFrame?.status === 'ok' && typeof macWittyFirstFrame.distribution?.p50_ms === 'number' ? (
+							<strong>{macWittyFirstFrame.distribution.p50_ms.toFixed(2)} ms p50</strong>
+						) : (
+							<ClassificationBadge
+								classification={macFirstFrameCls}
+								title={macWittyFirstFrame?.skip_reason ?? 'Awaiting verified Schema 4.0.0 macOS CI run'}
+							/>
+						)
+					}
+				</div>
+				<div class="probe-item">
+					<span class="probe-label"><TerminalBrand name="foot" size="sm" /> on macOS</span>
+					<ClassificationBadge classification="UNSUPPORTED" title="Foot is Linux Wayland-only" />
+				</div>
 			</div>
 
 			<div class="chart-grid">
@@ -465,7 +738,7 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 					title="macOS installed .app bundle size (lower is smaller)"
 					subtitle="Measured installed bundle bytes on macOS 15 arm64"
 					badge="7.2x smaller than Kitty"
-					maxValue={250}
+					maxValue={Math.max(...macBundleSize.map((i) => i.value), 250)}
 					decimals={2}
 					items={macBundleSize}
 				/>
@@ -479,10 +752,12 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 					<thead>
 						<tr>
 							<th>Benchmark</th>
+							<th>Classification</th>
 							<th class="num">n</th>
 							<th class="num">min (ms)</th>
 							<th class="num">p50 (ms)</th>
 							<th class="num">p95 (ms)</th>
+							<th class="num">p99 (ms)</th>
 							<th class="num">Throughput (MiB/s)</th>
 						</tr>
 					</thead>
@@ -491,11 +766,13 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 							internalMacEntries.map(([name, item]) => (
 								<tr>
 									<td><code>{name}</code></td>
+									<td><ClassificationBadge classification={normalizeClassification(item, 'PASS')} /></td>
 									<td class="num">{item.n}</td>
-									<td class="num">{item.min_ms.toFixed(3)}</td>
-									<td class="num"><strong>{item.p50_ms.toFixed(3)}</strong></td>
-									<td class="num">{item.p95_ms.toFixed(3)}</td>
-									<td class="num">{item.median_mib_per_sec ? item.median_mib_per_sec.toFixed(3) : 'n/a'}</td>
+									<td class="num">{formatMs(item.min_ms)}</td>
+									<td class="num"><strong>{formatMs(item.p50_ms)}</strong></td>
+									<td class="num">{formatMs(item.p95_ms)}</td>
+									<td class="num">{formatMs(item.p99_ms)}</td>
+									<td class="num">{formatMs(item.median_mib_per_sec)}</td>
 								</tr>
 							))
 						}
@@ -504,6 +781,12 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 			</div>
 		</div>
 	</section>
+
+	<WaylandServerClientSection linux={linux} isV4={isV4} />
+
+	<WindowsRuntimeSection windows={windows} isV4={isV4} />
+
+	<AgentWorkloadsSection agentWorkloads={agentWorkloads} hasMeasuredData={hasMeasuredAgentWorkloads} />
 
 	<section class="page-section compact">
 		<div class="container">
@@ -515,14 +798,49 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 
 	<section class="page-section compact">
 		<div class="container">
-			<div class="eyebrow">Audit trail</div>
-			<SectionHeading id="methodology">Deterministic payloads and caveats</SectionHeading>
+			<div class="eyebrow">Audit trail and Schema 4.0.0 contract</div>
+			<SectionHeading id="methodology">Deterministic payloads, experimental design, and classifications</SectionHeading>
 			<p class="section-intro">
-				All four terminals run with an identical <code>{runtimeData.metadata.grid.cols}x{runtimeData.metadata.grid.rows}</code>
+				All standalone terminals run with an identical
+				<code>{report.metadata.grid?.cols ?? 120}x{report.metadata.grid?.rows ?? 40}</code>
 				grid, disabled shell integration, disabled close prompts, and deterministic PRNG payloads
-				(seed <code>{runtimeData.metadata.payload_seed}</code>).
+				(seed <code>{report.metadata.payload_seed ?? 20260401}</code>).
 			</p>
 
+			<div class="probe-strip">
+				<div class="probe-item">
+					<span class="probe-label">Synced JSON schema</span>
+					<code>{report.schema_version}</code>
+				</div>
+				<div class="probe-item">
+					<span class="probe-label">Website parser target</span>
+					<code>4.0.0 (3.0.0 backward-compatible)</code>
+				</div>
+				<div class="probe-item">
+					<span class="probe-label">Trial order design</span>
+					{
+						expDesign?.order_method ? (
+							<code>{expDesign.order_method} (seed {expDesign.order_seed})</code>
+						) : (
+							<ClassificationBadge classification="NOT_RUN" title="Counterbalanced Latin-square metadata activates with Schema 4.0.0 CI runs" />
+						)
+					}
+				</div>
+				<div class="probe-item">
+					<span class="probe-label">Baseline statistical gates</span>
+					{
+						report.comparisons ? (
+							<ClassificationBadge classification="PASS" />
+						) : (
+							<ClassificationBadge classification="NOT_RUN" title="Mann-Whitney U, Welch t-test, and bootstrap CI comparisons activate when a baseline is supplied" />
+						)
+					}
+				</div>
+			</div>
+
+			<SectionHeading id="payload-digests" level={3}>
+				Deterministic VT payloads
+			</SectionHeading>
 			<div class="table-wrap">
 				<table>
 					<thead>
@@ -548,20 +866,49 @@ const payloadEntries = Object.entries(runtimeData.metadata.payloads);
 				</table>
 			</div>
 
+			<SectionHeading id="classification-enum" level={3}>
+				Schema 4.0.0 classification enum (10 values)
+			</SectionHeading>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>Classification</th>
+							<th>Meaning in benchmark reports</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							VALID_CLASSIFICATIONS.map((code) => (
+								<tr>
+									<td><ClassificationBadge classification={code} /></td>
+									<td>{CLASSIFICATION_DESCRIPTIONS[code]}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+
 			<details class="method-drawer">
 				<summary>Full runtime methodology and recorded caveats</summary>
 				<ul>
-					{runtimeData.caveats.map((c) => <li>{c}</li>)}
+					{report.caveats.map((c) => <li>{c}</li>)}
 					<li>
 						Cold startup on Linux calls <code>posix_fadvise(..., POSIX_FADV_DONTNEED)</code> on the target
 						executable and its resolved shared libraries before spawning.
+					</li>
+					<li>
+						Schema 4.0.0 executes interleaved counterbalanced Latin-square trial blocks seeded by
+						<code>order_seed</code>, records <code>p99_ms</code> and 95% Student-t confidence intervals,
+						and flags cgroup-throttled hosts as <code>INVALID_MEASUREMENT</code> against unrestricted baselines.
 					</li>
 					<li>
 						Live-PTY throughput waits for an initial DSR (<code>\033[5n</code> -&gt; <code>\033[0n</code>)
 						readiness handshake and ends with a trailing DSR fence so startup and teardown are excluded.
 					</li>
 					<li>
-						Reproduce locally or inspect raw samples at
+						Reproduce locally in pure V or inspect raw samples at
 						<a href={SITE.benchmarksRepoUrl} target="_blank" rel="noopener noreferrer">
 							witty-terminal/benchmarks
 						</a>.
