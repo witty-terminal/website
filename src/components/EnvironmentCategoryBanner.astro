@@ -1,0 +1,38 @@
+---
+import ClassificationBadge from './ClassificationBadge.astro';
+import type { Classification } from '../data/benchmarks-loader';
+
+interface Props {
+	category: string;
+	backend: string;
+	renderer?: string | null;
+	softwareGl?: boolean;
+	cgroupThrottled?: boolean;
+	classification?: Classification;
+	note: string;
+	tone?: 'info' | 'warn';
+}
+
+const {
+	category,
+	backend,
+	renderer,
+	softwareGl = false,
+	cgroupThrottled = false,
+	classification,
+	note,
+	tone = 'info',
+} = Astro.props;
+---
+
+<div class={`env-banner ${tone === 'warn' ? 'is-warn' : ''}`}>
+	<div class="env-banner-tags">
+		<span class="env-chip"><strong>Category</strong> <code>{category}</code></span>
+		<span class="env-chip"><strong>Backend</strong> <code>{backend}</code></span>
+		{renderer && <span class="env-chip"><strong>Renderer</strong> <code>{renderer}</code></span>}
+		<span class="env-chip"><strong>Software GL</strong> <code>{softwareGl ? 'true' : 'false'}</code></span>
+		<span class="env-chip"><strong>Cgroup throttled</strong> <code>{cgroupThrottled ? 'true' : 'false'}</code></span>
+		{classification && <ClassificationBadge classification={classification} />}
+	</div>
+	<p class="env-banner-note">{note}</p>
+</div>

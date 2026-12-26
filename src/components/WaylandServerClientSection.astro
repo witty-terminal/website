@@ -1,0 +1,196 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import TerminalBrand from './TerminalBrand.astro';
+import ClassificationBadge from './ClassificationBadge.astro';
+import EnvironmentCategoryBanner from './EnvironmentCategoryBanner.astro';
+import {
+	WINDOW_SWEEP_COUNTS,
+	formatMs,
+	normalizeClassification,
+	type PlatformReport,
+} from '../data/benchmarks-loader';
+
+interface Props {
+	linux: PlatformReport;
+	isV4: boolean;
+}
+
+const { linux, isV4 } = Astro.props;
+
+const foot = linux.terminals?.foot;
+const footclient = linux.terminals?.footclient;
+const witty = linux.terminals?.witty;
+
+const wlHook = linux.headless_wayland_hook;
+const wlHookCls = normalizeClassification(wlHook, 'NOT_RUN');
+const footCls = normalizeClassification(foot, 'NOT_RUN');
+const fcSc = footclient?.server_client;
+const fcCls = normalizeClassification(fcSc ?? footclient, 'NOT_RUN');
+const wittySc = witty?.server_client;
+const wittyScCls = normalizeClassification(wittySc, 'NOT_RUN');
+
+const hasFootClientData = Boolean(fcSc && fcSc.status === 'ok');
+const sweep = fcSc?.window_scalability_sweep ?? {};
+const compositors = linux.environment?.display?.wayland_compositors ?? {};
+---
+
+<section class="page-section compact">
+	<div class="container">
+		<div class="eyebrow">Dataset 04 / Wayland native and server-client separation</div>
+		<SectionHeading id="wayland-server-client">Wayland native and server-client benchmarks</SectionHeading>
+		<p class="section-intro">
+			Wayland-only terminals (<TerminalBrand name="foot" size="sm" class="terminal-brand-inline" />) and
+			daemonized server/client architectures (<TerminalBrand name="footclient" size="sm" class="terminal-brand-inline" />
+			backed by <code>foot --server</code>) are reported strictly outside standalone Xvfb/X11 averages.
+			Server cold initialization, first client window, subsequent warm client launches, and daemon plus
+			client RSS are tracked independently alongside <code>1/5/10/25</code> window scalability sweeps.
+		</p>
+
+		<EnvironmentCategoryBanner
+			category="server_client / native_wayland / headless_wayland"
+			backend={wlHook?.status === 'ok' ? 'headless_wayland' : (linux.environment?.display?.wayland_display ? 'native_wayland' : 'xvfb (Wayland absent)')}
+			renderer={wlHook?.compositor ? `compositor: ${wlHook.compositor}` : 'Wayland SHM / compositor hook'}
+			softwareGl={Boolean(linux.environment?.display?.software_gl)}
+			cgroupThrottled={Boolean(linux.environment?.cgroup_throttled)}
+			classification={hasFootClientData ? 'PASS' : (isV4 ? fcCls : 'NOT_RUN')}
+			tone={hasFootClientData ? 'info' : 'warn'}
+			note={
+				hasFootClientData
+					? 'Measured on a live Wayland compositor with strict separation between server cold init, client first window, subsequent windows, and amortized daemon + client RSS.'
+					: isV4
+						? (fcSc?.skip_reason ?? footclient?.skip_reason ?? 'Wayland compositor unavailable on headless Xvfb CI runner; Foot and Foot Client require WAYLAND_DISPLAY or --wayland-backend=weston-headless.')
+						: 'Awaiting verified Schema 4.0.0 CI run. Standalone Xvfb numbers are never mixed with Wayland or server/client measurements.'
+			}
+		/>
+
+		<div class="probe-strip">
+			<div class="probe-item">
+				<span class="probe-label">Headless Wayland hook</span>
+				<ClassificationBadge classification={wlHookCls} />
+			</div>
+			<div class="probe-item">
+				<span class="probe-label"><TerminalBrand name="foot" size="sm" /> standalone</span>
+				<ClassificationBadge classification={footCls} />
+			</div>
+			<div class="probe-item">
+				<span class="probe-label"><TerminalBrand name="footclient" size="sm" /> server/client</span>
+				<ClassificationBadge classification={fcCls} />
+			</div>
+			<div class="probe-item">
+				<span class="probe-label"><TerminalBrand name="witty" size="sm" highlight={true} /> <code>--server</code> probe</span>
+				<ClassificationBadge classification={wittyScCls} />
+			</div>
+			{
+				Object.keys(compositors).length > 0 && (
+					<div class="probe-item">
+						<span class="probe-label">Detected compositors</span>
+						<code>
+							{Object.entries(compositors)
+								.filter(([, p]) => Boolean(p))
+								.map(([name]) => name)
+								.join(', ') || 'none'}
+						</code>
+					</div>
+				)
+			}
+		</div>
+
+		<SectionHeading id="server-client-table" level={3}>
+			Server / client lifecycle and memory breakdown
+		</SectionHeading>
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th>Participant</th>
+						<th>Classification</th>
+						<th class="num">Server cold init (ms)</th>
+						<th class="num">Client 1st window (ms)</th>
+						<th class="num">Client subsequent p50 (ms)</th>
+						<th class="num">Daemon RSS (MiB)</th>
+						<th class="num">Clients RSS (MiB)</th>
+						<th class="num">Total RSS (MiB)</th>
+						<th class="num">Marginal / window (MiB)</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td><TerminalBrand name="footclient" size="sm" /></td>
+						<td>
+							<ClassificationBadge
+								classification={fcCls}
+								title={fcSc?.skip_reason ?? footclient?.skip_reason ?? 'Awaiting verified Schema 4.0.0 CI run'}
+							/>
+						</td>
+						<td class="num">{formatMs(fcSc?.server_cold_init?.p50_ms)}</td>
+						<td class="num">{formatMs(fcSc?.client_first_window?.p50_ms)}</td>
+						<td class="num">{formatMs(fcSc?.client_subsequent_window?.p50_ms)}</td>
+						<td class="num">{formatMs(fcSc?.server_total_rss?.daemon_rss_mib)}</td>
+						<td class="num">{formatMs(fcSc?.server_total_rss?.clients_rss_mib)}</td>
+						<td class="num">{formatMs(fcSc?.server_total_rss?.total_rss_mib)}</td>
+						<td class="num">{formatMs(fcSc?.server_total_rss?.amortized_marginal_rss_mib)}</td>
+					</tr>
+					<tr class="row-highlight">
+						<td><TerminalBrand name="witty" size="sm" highlight={true} /></td>
+						<td>
+							<ClassificationBadge
+								classification={wittyScCls}
+								title={wittySc?.skip_reason ?? 'witty --server daemon mode probe'}
+							/>
+						</td>
+						<td class="num">{formatMs(wittySc?.server_cold_init?.p50_ms)}</td>
+						<td class="num">{formatMs(wittySc?.client_first_window?.p50_ms)}</td>
+						<td class="num">{formatMs(wittySc?.client_subsequent_window?.p50_ms)}</td>
+						<td class="num">{formatMs(wittySc?.server_total_rss?.daemon_rss_mib)}</td>
+						<td class="num">{formatMs(wittySc?.server_total_rss?.clients_rss_mib)}</td>
+						<td class="num">{formatMs(wittySc?.server_total_rss?.total_rss_mib)}</td>
+						<td class="num">{formatMs(wittySc?.server_total_rss?.amortized_marginal_rss_mib)}</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<SectionHeading id="window-scalability-sweep" level={3}>
+			Multi-window scalability sweep (1, 5, 10, 25 windows)
+		</SectionHeading>
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th>Window count</th>
+						<th>Classification</th>
+						<th class="num">Spawn latency p50 (ms)</th>
+						<th class="num">Daemon RSS (MiB)</th>
+						<th class="num">Clients RSS (MiB)</th>
+						<th class="num">Total RSS (MiB)</th>
+						<th class="num">Amortized marginal RSS / window (MiB)</th>
+					</tr>
+				</thead>
+				<tbody>
+					{
+						WINDOW_SWEEP_COUNTS.map((countKey) => {
+							const entry = sweep[countKey];
+							const cls = normalizeClassification(entry, hasFootClientData ? 'SKIPPED' : 'NOT_RUN');
+							return (
+								<tr>
+									<td><code>{countKey} {countKey === '1' ? 'window' : 'windows'}</code></td>
+									<td>
+										<ClassificationBadge
+											classification={cls}
+											title={entry?.skip_reason ?? 'Awaiting verified Schema 4.0.0 CI run'}
+										/>
+									</td>
+									<td class="num">{formatMs(entry?.spawn_latency?.p50_ms)}</td>
+									<td class="num">{formatMs(entry?.server_total_rss?.daemon_rss_mib)}</td>
+									<td class="num">{formatMs(entry?.server_total_rss?.clients_rss_mib)}</td>
+									<td class="num">{formatMs(entry?.server_total_rss?.total_rss_mib)}</td>
+									<td class="num">{formatMs(entry?.server_total_rss?.amortized_marginal_rss_mib)}</td>
+								</tr>
+							);
+						})
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</section>

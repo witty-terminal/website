@@ -98,17 +98,19 @@ make vinix`}
 
 	<SectionHeading id="running-benchmarks">Running reproducible benchmarks</SectionHeading>
 	<p>
-		The head-to-head runtime benchmark suite lives in
-		<a href={SITE.benchmarksRepoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/benchmarks</a>.
-		Run its Python unit tests or execute the full suite against local installs:
+		The head-to-head Schema 4.0.0 runtime benchmark suite lives in
+		<a href={SITE.benchmarksRepoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/benchmarks</a>
+		and is implemented in pure V (<code>.vsh</code> scripts plus <code>benchlib/</code>).
+		Run its V unit tests, probe local environment/cgroup guards, or execute the full suite:
 	</p>
 	<CodeBlock
-		label="Run multi-OS benchmark suite locally"
+		label="Run pure-V Schema 4.0.0 benchmark suite locally"
 		code={`git clone https://github.com/witty-terminal/benchmarks.git
 cd benchmarks
-python3 -m unittest discover -s tests -v
-python3 terminal_bench.py --probe-only --output /tmp/probe.json
-python3 terminal_bench.py --runs 10 --vt-runs 5 --output results/host.json --md-out BENCHMARKS.md`}
+v -stats test benchlib
+v run terminal_bench.vsh --probe-only --output /tmp/probe.json
+v run terminal_bench.vsh --runs 10 --vt-runs 5 --output results/host.json --md-out BENCHMARKS.md
+v run agent_workloads.vsh --output /tmp/agent-workloads.json --markdown /tmp/agent-workloads.md`}
 	/>
 	<p>
 		Review organization engineering standards before opening a pull request in

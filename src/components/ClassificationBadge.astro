@@ -1,0 +1,32 @@
+---
+import { CLASSIFICATION_DESCRIPTIONS, type Classification } from '../data/benchmarks-loader';
+
+interface Props {
+	classification: Classification;
+	label?: string;
+	title?: string;
+}
+
+const { classification, label, title } = Astro.props;
+
+const TONE_MAP: Record<Classification, string> = {
+	PASS: 'cls-pass',
+	IMPROVEMENT: 'cls-improvement',
+	STATISTICALLY_EQUIVALENT: 'cls-neutral',
+	NOT_RUN: 'cls-pending',
+	SKIPPED: 'cls-muted',
+	UNSUPPORTED: 'cls-muted',
+	BLOCKED: 'cls-warn',
+	INVALID_MEASUREMENT: 'cls-warn',
+	REGRESSION: 'cls-fail',
+	FAIL: 'cls-fail',
+};
+
+const tone = TONE_MAP[classification] ?? 'cls-muted';
+const tooltip = title || CLASSIFICATION_DESCRIPTIONS[classification];
+---
+
+<span class={`cls-badge ${tone}`} title={tooltip}>
+	<code>{classification}</code>
+	{label && <span class="cls-badge-sub">{label}</span>}
+</span>

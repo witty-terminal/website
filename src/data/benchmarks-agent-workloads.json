@@ -1,0 +1,21 @@
+{
+  "schema_version": "4.0.0",
+  "benchmark_type": "agent_workloads",
+  "architecture_category": "ai_agent_workload",
+  "status": "not_run",
+  "classification": "NOT_RUN",
+  "reason": "Awaiting verified Schema 4.0.0 CI run",
+  "generated_at": null,
+  "witty_agent_probe": {
+    "binary_found": false,
+    "binary_path": null,
+    "supports_headless": false,
+    "supports_agent_flag": false,
+    "supports_session_cmd": false,
+    "status": "not_run",
+    "classification": "NOT_RUN",
+    "reason": "Awaiting verified Schema 4.0.0 CI run"
+  },
+  "workloads": {},
+  "mode_summaries": {}
+}

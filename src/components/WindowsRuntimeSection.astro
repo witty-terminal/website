@@ -1,0 +1,194 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import TerminalBrand, { type BrandName } from './TerminalBrand.astro';
+import ClassificationBadge from './ClassificationBadge.astro';
+import EnvironmentCategoryBanner from './EnvironmentCategoryBanner.astro';
+import BarChart from './BarChart.astro';
+import {
+	STANDALONE_TERMINAL_ORDER,
+	TERMINAL_LABELS,
+	formatCI95,
+	formatMs,
+	getStandaloneMeasuredIds,
+	normalizeClassification,
+	resolveDisplayBackend,
+	type PlatformReport,
+	type TerminalId,
+} from '../data/benchmarks-loader';
+
+interface Props {
+	windows?: PlatformReport | null;
+	isV4: boolean;
+}
+
+const { windows, isV4 } = Astro.props;
+const winOk = Boolean(windows && windows.status === 'ok');
+const winCls = normalizeClassification(windows, 'NOT_RUN');
+const measuredIds = getStandaloneMeasuredIds(windows);
+const internalEntries = Object.entries(windows?.witty_internal_bench?.benchmarks ?? {});
+const winBackend = resolveDisplayBackend('windows', windows?.environment?.display);
+
+const WIN_PARTICIPANTS: { id: TerminalId; note: string; windowsSupported: boolean }[] = [
+	{ id: 'witty', note: 'Native OpenGL 4.3 + ConPTY (Mesa WGL on CI)', windowsSupported: true },
+	{ id: 'alacritty', note: 'Native OpenGL + ConPTY', windowsSupported: true },
+	{ id: 'wezterm', note: 'Native OpenGL/WebGPU + ConPTY', windowsSupported: true },
+	{ id: 'ghostty', note: 'macOS and Linux only', windowsSupported: false },
+	{ id: 'kitty', note: 'macOS and Linux only', windowsSupported: false },
+	{ id: 'foot', note: 'Linux Wayland-only', windowsSupported: false },
+	{ id: 'xterm', note: 'Requires X11 display server', windowsSupported: false },
+];
+
+const winWarmChart = measuredIds
+	.filter((id) => typeof windows?.terminals?.[id]?.startup_warm?.median_ms === 'number')
+	.map((id) => {
+		const t = windows!.terminals![id]!;
+		const warm = t.startup_warm!;
+		return {
+			name: TERMINAL_LABELS[id],
+			brand: id as BrandName,
+			value: warm.median_ms!,
+			unit: 'ms',
+			highlight: id === 'witty',
+			note: `Cold ${formatMs(t.startup_cold?.median_ms, 1)} ms | p95 ${formatMs(warm.p95_ms, 1)} ms`,
+		};
+	});
+---
+
+<section class="page-section compact">
+	<div class="container">
+		<div class="eyebrow">Dataset 05 / Windows (windows-2022 ConPTY + Mesa WGL)</div>
+		<SectionHeading id="runtime-windows">Windows runtime benchmarks</SectionHeading>
+		<p class="section-intro">
+			Strictly separated from Linux and macOS measurements. Schema 4.0.0 runs Windows benchmarks on
+			<code>windows-2022</code> using ConPTY, Win32 <code>GetProcessMemoryInfo</code> for
+			<code>WorkingSetSize</code> / <code>PrivateUsage</code> RAM accounting, and software Mesa WGL
+			where hardware GPUs are absent on CI runners.
+		</p>
+
+		<EnvironmentCategoryBanner
+			category={windows?.environment?.display?.software_gl ? 'software_rendered' : 'native_desktop'}
+			backend={winBackend}
+			renderer={windows?.environment?.display?.gl_renderer ?? 'Mesa software WGL (CI)'}
+			softwareGl={Boolean(windows?.environment?.display?.software_gl ?? true)}
+			cgroupThrottled={false}
+			classification={winCls}
+			tone={winOk ? 'info' : 'warn'}
+			note={
+				winOk
+					? `Host: ${windows?.environment?.os ?? 'Windows'} ${windows?.environment?.os_release ?? ''} (${windows?.environment?.arch ?? 'x86_64'}), ${windows?.environment?.cpu_model ?? 'CI CPU'} (${windows?.environment?.cpu_count ?? '?'} cores).`
+					: isV4
+						? (windows?.skip_reason ?? 'Windows benchmark artifact was not included in this run.')
+						: 'Awaiting verified Schema 4.0.0 CI run on windows-2022. Zero Windows numbers are fabricated; tables below populate automatically when platforms.windows publishes.'
+			}
+		/>
+
+		{
+			winWarmChart.length > 0 && (
+				<div class="chart-grid">
+					<BarChart
+						id="windows-startup"
+						title="Windows warm startup latency (lower is faster)"
+						subtitle="Median warm launch latency on windows-2022 ConPTY"
+						badge="Windows ConPTY"
+						maxValue={Math.max(...winWarmChart.map((i) => i.value), 100) * 1.15}
+						decimals={1}
+						items={winWarmChart}
+					/>
+				</div>
+			)
+		}
+
+		<SectionHeading id="windows-participants-table" level={3}>
+			Windows participant status and startup distribution (ms)
+		</SectionHeading>
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th>Terminal</th>
+						<th>Classification</th>
+						<th>Version</th>
+						<th class="num">Cold p50</th>
+						<th class="num">Warm p50</th>
+						<th class="num">Warm p95</th>
+						<th class="num">Warm p99</th>
+						<th>Warm 95% CI</th>
+						<th>Notes</th>
+					</tr>
+				</thead>
+				<tbody>
+					{
+						WIN_PARTICIPANTS.map(({ id, note, windowsSupported }) => {
+							const t = windows?.terminals?.[id];
+							const fallbackCls = windowsSupported ? 'NOT_RUN' : 'UNSUPPORTED';
+							const cls = normalizeClassification(t, fallbackCls);
+							const ci = formatCI95(t?.startup_warm);
+							return (
+								<tr class={id === 'witty' ? 'row-highlight' : ''}>
+									<td><TerminalBrand name={id as BrandName} size="sm" highlight={id === 'witty'} /></td>
+									<td>
+										<ClassificationBadge
+											classification={cls}
+											title={t?.skip_reason ?? note}
+										/>
+									</td>
+									<td><code>{t?.version ?? 'n/a'}</code></td>
+									<td class="num">{formatMs(t?.startup_cold?.median_ms)}</td>
+									<td class="num">
+										{typeof t?.startup_warm?.median_ms === 'number' ? (
+											<strong>{formatMs(t.startup_warm.median_ms)}</strong>
+										) : (
+											'n/a'
+										)}
+									</td>
+									<td class="num">{formatMs(t?.startup_warm?.p95_ms)}</td>
+									<td class="num">{formatMs(t?.startup_warm?.p99_ms)}</td>
+									<td class="mono">{ci ?? 'n/a'}</td>
+									<td>{t?.skip_reason ?? note}</td>
+								</tr>
+							);
+						})
+					}
+				</tbody>
+			</table>
+		</div>
+
+		{
+			internalEntries.length > 0 && (
+				<>
+					<SectionHeading id="windows-internal-bench" level={3}>
+						Windows Witty internal microbenchmarks (witty-bench)
+					</SectionHeading>
+					<div class="table-wrap">
+						<table>
+							<thead>
+								<tr>
+									<th>Benchmark</th>
+									<th>Classification</th>
+									<th class="num">n</th>
+									<th class="num">p50 (ms)</th>
+									<th class="num">p95 (ms)</th>
+									<th class="num">p99 (ms)</th>
+									<th class="num">Throughput (MiB/s)</th>
+								</tr>
+							</thead>
+							<tbody>
+								{internalEntries.map(([name, item]) => (
+									<tr>
+										<td><code>{name}</code></td>
+										<td><ClassificationBadge classification={normalizeClassification(item, 'PASS')} /></td>
+										<td class="num">{item.n}</td>
+										<td class="num"><strong>{formatMs(item.p50_ms)}</strong></td>
+										<td class="num">{formatMs(item.p95_ms)}</td>
+										<td class="num">{formatMs(item.p99_ms)}</td>
+										<td class="num">{formatMs(item.median_mib_per_sec)}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</>
+			)
+		}
+	</div>
+</section>
