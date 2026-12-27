@@ -4,6 +4,8 @@
 
 Official website and documentation source for [Witty Terminal](https://witty-terminal.github.io/), built with [Astro](https://astro.build/).
 
+Track active milestones and upcoming work on the [Witty Roadmap](https://github.com/orgs/witty-terminal/projects/1).
+
 ## Deployment Architecture
 
 This repository holds the Astro source, documentation pages, verification script, and benchmark sync tooling. The public site is built and published to `https://witty-terminal.github.io/` by [`witty-terminal/witty-terminal.github.io`](https://github.com/witty-terminal/witty-terminal.github.io) using a token-free public checkout workflow.
