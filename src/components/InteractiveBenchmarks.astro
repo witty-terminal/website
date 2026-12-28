@@ -1,0 +1,96 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import results from '../data/benchmarks-interactive.json';
+
+const labels = { r2: 'radare2 VV', nvim: 'Neovim', vim: 'Vim', less: 'less', htop: 'htop', btop: 'btop' };
+const r2 = results.workloads.r2.terminals;
+const format = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 3 });
+---
+
+<section class="page-section compact">
+	<div class="container">
+		<div class="eyebrow">macOS · Interactive applications</div>
+		<SectionHeading id="r2-performance">radare2 graph scrolling and five more CLI workloads</SectionHeading>
+		<SectionHeading id="live-r2" level={3}>Live graph scrolling</SectionHeading>
+		<p>
+			We scrolled down eight steps and back up eight steps in radare2 6.2.6 graph mode.
+			Witty cut its median reply time by <strong>23%</strong> and its CPU time per update by
+			<strong>51%</strong>. Witty had the lowest median and highest live burst rate in this test.
+			Ghostty used less CPU and had a lower 95th percentile reply time.
+		</p>
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th scope="col">Terminal</th>
+						<th scope="col" class="num">Median (µs)</th>
+						<th scope="col" class="num">P95 (µs)</th>
+						<th scope="col" class="num">CPU (ms/update)</th>
+						<th scope="col" class="num">Live burst (updates/s)</th>
+					</tr>
+				</thead>
+				<tbody>
+					{[
+						['Witty 92885d59', '208', '263', '2.55', '2,394'],
+						['Witty b75b35fb', '161', '236', '1.25', '3,022'],
+						['Ghostty 1.4.0', '169', '219', '1.04', '2,914'],
+					].map(([name, ...metrics]) => (
+						<tr>
+							<th scope="row">{name}</th>
+							{metrics.map(metric => <td class="num">{metric}</td>)}
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+		<p>
+			Four rounds with rotating launch order used identical graph output at 214 × 55 cells.
+			Reply time starts when the relay sends a complete update and ends when the terminal
+			reports the cursor position. Live burst throughput includes r2 generating each update.
+			The tests ran on an Apple M5 Max with macOS 27.2 on 28 December 2026. Each terminal beat the other on median response in two rounds, so the small overall gap can reverse.
+		</p>
+		<SectionHeading id="cli-replay" level={3}>Replay of captured output</SectionHeading>
+		<p>
+			We also captured each application's output once and sent the same bytes to both terminals.
+			For the 16 graph updates, the median time to receive a cursor reply was
+			<strong>{format(r2.Witty.p50_us)} µs for Witty</strong> and {format(r2.Ghostty.p50_us)} µs for Ghostty.
+			The table also covers paging through source code and moving through process lists.
+		</p>
+		<p>
+			Each pair shows <strong>Witty {results.witty_commit.slice(0, 8)}</strong> / Ghostty 1.4.0. Lower times are better for response and CPU.
+			Higher rates are better for burst throughput.
+		</p>
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th scope="col">Application</th>
+						<th scope="col" class="num">Median (µs)</th>
+						<th scope="col" class="num">P95 (µs)</th>
+						<th scope="col" class="num">CPU (ms/update)</th>
+						<th scope="col" class="num">Burst (updates/s)</th>
+					</tr>
+				</thead>
+				<tbody>
+					{Object.entries(results.workloads).map(([key, { terminals }]) => (
+						<tr>
+							<th scope="row">{labels[key as keyof typeof labels]}</th>
+							{(['p50_us', 'p95_us', 'cpu_ms', 'burst_hz'] as const).map(metric => (
+								<td class="num"><strong>{format(terminals.Witty[metric])}</strong> / {format(terminals.Ghostty[metric])}</td>
+							))}
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+		<p>
+			On the same machine at 214 × 55 cells with a 10 pt font, we alternated launch order across
+			{results.rounds} rounds and verified matching input hashes and cursor replies. Each round measured
+			96 responses, 192 updates paced at 60 per second for CPU time, and a burst of 1,024 updates.
+			Response time includes the PTY and terminal processing. Visible frame rate and application execution
+			time are outside this test. Both terminals slowed in the later rounds.
+			We retained every round. These measurements apply to this machine and workload.
+		</p>
+		<a href="https://github.com/witty-terminal/witty/tree/master/tools/bench/interactive">Method, builds and replay scripts</a>
+	</div>
+</section>

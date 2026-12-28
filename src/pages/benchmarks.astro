@@ -7,6 +7,7 @@ import ShowdownMatrix from '../components/ShowdownMatrix.astro';
 import TerminalBrand, { type BrandName } from '../components/TerminalBrand.astro';
 import ClassificationBadge from '../components/ClassificationBadge.astro';
 import EnvironmentCategoryBanner from '../components/EnvironmentCategoryBanner.astro';
+import InteractiveBenchmarks from '../components/InteractiveBenchmarks.astro';
 import WaylandServerClientSection from '../components/WaylandServerClientSection.astro';
 import WindowsRuntimeSection from '../components/WindowsRuntimeSection.astro';
 import AgentWorkloadsSection from '../components/AgentWorkloadsSection.astro';
@@ -236,6 +237,7 @@ const ENVIRONMENT_LANES = [
 				<a class="btn btn-secondary" href="#environment-separation">2. Environments</a>
 				<a class="btn btn-secondary" href="#runtime-linux">3. Linux Xvfb</a>
 				<a class="btn btn-secondary" href="#runtime-macos">4. macOS Metal</a>
+				<a class="btn btn-secondary" href="#r2-performance">4a. radare2 and CLI apps</a>
 				<a class="btn btn-secondary" href="#wayland-server-client">5. Wayland / Server-Client</a>
 				<a class="btn btn-secondary" href="#runtime-windows">6. Windows</a>
 				<a class="btn btn-secondary" href="#agent-workloads">7. AI Agent Workloads</a>
@@ -781,6 +783,8 @@ const ENVIRONMENT_LANES = [
 			</div>
 		</div>
 	</section>
+
+	<InteractiveBenchmarks />
 
 	<WaylandServerClientSection linux={linux} isV4={isV4} />
 
