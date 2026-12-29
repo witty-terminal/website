@@ -671,7 +671,14 @@ kbd,
 	font-size: clamp(17px, 1.5vw, 20px);
 	line-height: 1.5;
 	max-width: 38ch;
-	margin: 20px 0 28px;
+	margin: 20px 0 10px;
+}
+
+.hero-origin {
+	color: var(--ink-secondary);
+	font-size: 16px;
+	line-height: 1.5;
+	margin: 0 0 22px;
 }
 
 .downloads {
