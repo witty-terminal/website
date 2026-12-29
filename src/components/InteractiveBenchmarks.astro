@@ -5,13 +5,10 @@ import results from '../data/benchmarks-interactive.json';
 
 const labels = { r2: 'radare2 VV', nvim: 'Neovim', vim: 'Vim', less: 'less', htop: 'htop', btop: 'btop' };
 const repo = 'https://github.com/witty-terminal/witty';
-const rows = Object.entries(parser.workloads).map(([key, { median_us, samples_us }]) => {
-	const { before, after } = median_us;
-	const saved = Math.round(1000 * (1 - after / before)) / 10;
-	const wins = samples_us.after.filter((time, i) => time < samples_us.before[i]).length;
-	return { key, label: labels[key as keyof typeof labels], before, after, saved, wins };
-});
-const graph = rows.find(row => row.key === 'r2')!;
+const rows = Object.entries(parser.workloads).map(([key, { median_us }]) => ({
+	key, label: labels[key as keyof typeof labels], time: median_us.after,
+}));
+const maxTime = Math.max(...rows.map(row => row.time));
 const r2 = results.workloads.r2.terminals;
 const format = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 3 });
 ---
@@ -22,14 +19,7 @@ const format = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits:
 		<SectionHeading id="r2-performance">radare2 graph scrolling and five more CLI workloads</SectionHeading>
 		<SectionHeading id="parser-cpu" level={3}>CPU time to parse one update</SectionHeading>
 		<p>
-			Witty used <strong>{graph.saved}% less parser CPU time</strong> per radare2 graph update,
-			from {graph.before.toFixed(2)} to {graph.after.toFixed(2)} µs. The new build took less CPU
-			time in {graph.wins} of {parser.rounds} paired rounds. It writes short runs of text together
-			and skips groups of unstyled cells when clearing a row.
-		</p>
-		<p>
-			We replayed the same captured output in Witty
-			<a href={`${repo}/commit/${parser.before}`}><code>{parser.before.slice(0, 8)}</code></a> and
+			We replayed captured output from each application in Witty
 			<a href={`${repo}/commit/${parser.after}`}><code>{parser.after.slice(0, 8)}</code></a>.
 			The timer covers decoding and updating the terminal grid. It excludes the PTY, drawing and display refresh.
 		</p>
@@ -38,43 +28,32 @@ const format = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits:
 				<thead>
 					<tr>
 						<th scope="col">App</th>
-						<th scope="col" class="num">Before (µs)</th>
-						<th scope="col" class="num">After (µs)</th>
-						<th scope="col" class="num">CPU saved</th>
-						<th scope="col" class="num rounds">Faster rounds</th>
+						<th scope="col" class="num">Median CPU time (µs/update)</th>
 					</tr>
 				</thead>
 				<tbody>
-					{rows.map(({ key, label, before, after, saved, wins }) => (
+					{rows.map(({ key, label, time }) => (
 						<tr class:list={[{ 'row-highlight': key === 'r2' }]}>
 							<th scope="row">{label}</th>
-							<td class="num">{before.toFixed(2)}</td>
-							<td class="num">{after.toFixed(2)}</td>
 							<td class="num">
-								<div class="savings">
-									<span class="meter" aria-hidden="true"><span style={`width: ${Math.max(0, saved)}%`} /></span>
-									<strong>{saved.toFixed(1)}%</strong>
+								<div class="parser-time">
+									<span class="meter" aria-hidden="true"><span style={`width: ${100 * time / maxTime}%`} /></span>
+									<strong>{time.toFixed(2)}</strong>
 								</div>
 							</td>
-							<td class="num rounds">{wins} / {parser.rounds}</td>
 						</tr>
 					))}
 				</tbody>
 			</table>
 		</div>
-		<p>
-			Neovim and less improved in every round. Vim was effectively unchanged.
-			The small htop and btop differences varied with background load.
-		</p>
 		<details>
 			<summary>How we measured parser CPU time</summary>
 			<p>
-				On 28 December 2026 we tested both revisions with
+				On 28 December 2026 we built Witty with
 				<a href={`https://github.com/vlang/v/commit/${parser.compiler}`}>V {parser.compiler.slice(0, 8)}</a>
 				on an Apple M5 Max running macOS 27.2. Each process loaded 16 updates for each
 				214 × 55 workload, warmed up once and timed 64 passes through the updates.
-				Each table entry is the median of {parser.rounds} round averages, with launch order reversed each round.
-				The last column counts rounds where the new build used less CPU time.
+				Each table entry is the median of {parser.rounds} round averages.
 			</p>
 			<p>
 				Screen text, cursor position and pending wrap state matched after every warm-up update
@@ -87,8 +66,7 @@ const format = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits:
 		<SectionHeading id="live-r2" level={3}>Live graph scrolling in Witty and Ghostty</SectionHeading>
 		<p>
 			In an earlier full-app test we scrolled down eight steps and back up eight steps in radare2 6.2.6 graph mode.
-			Witty cut its median reply time by <strong>23%</strong> and its CPU time per update by
-			<strong>51%</strong>. Witty had the lowest median and highest live burst rate in this test.
+			Witty had the lower median and higher live burst rate in this test.
 			Ghostty used less CPU and had a lower 95th percentile reply time.
 		</p>
 		<div class="table-wrap">
@@ -104,7 +82,6 @@ const format = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits:
 				</thead>
 				<tbody>
 					{[
-						['Witty 92885d59', '208', '263', '2.55', '2,394'],
 						['Witty b75b35fb', '161', '236', '1.25', '3,022'],
 						['Ghostty 1.4.0', '169', '219', '1.04', '2,914'],
 					].map(([name, ...metrics]) => (
@@ -176,18 +153,14 @@ const format = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits:
 	.interactive summary { color: var(--accent-dark); font-weight: 600; cursor: pointer; }
 	.interactive details[open] summary { margin-bottom: 0.75rem; }
 	.parser-results .row-highlight th { background: var(--accent-row); color: var(--ink); }
-	@media (min-width: 900px) {
-		.parser-results th:nth-child(4) { width: 36%; }
-	}
-	.parser-results .rounds { width: 1%; }
-	.savings {
+	.parser-time {
 		display: flex;
 		align-items: center;
 		justify-content: flex-end;
 		gap: 1rem;
 		color: var(--accent-dark);
 	}
-	.savings strong { min-width: 5ch; }
+	.parser-time strong { min-width: 5ch; }
 	.meter {
 		flex: 1;
 		background: var(--bg-track);
@@ -196,7 +169,6 @@ const format = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits:
 	}
 	.meter span { display: block; height: 9px; background: var(--accent); }
 	@media (max-width: 720px) {
-		.parser-results .rounds, .meter { display: none; }
 		.parser-results th, .parser-results td { padding: 10px 6px; font-size: 0.78rem; }
 		.parser-results thead th { white-space: normal; font-size: 0.68rem; }
 	}

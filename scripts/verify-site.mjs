@@ -143,6 +143,17 @@ function main() {
 		const rel = path.relative(distDir, file);
 		const html = htmlCache.get(file);
 
+		// Each workload can have its own latest measured revision.
+		if (rel === 'benchmarks/index.html') {
+			for (const [table] of html.matchAll(/<table\b[^>]*>[\s\S]*?<\/table>/gi)) {
+				const text = table.replace(/<[^>]+>/g, ' ');
+				const revisions = new Set(Array.from(text.matchAll(/\bWitty\s+([a-f0-9]{7,40})\b/gi), m => m[1]));
+				if (revisions.size > 1) {
+					errors.push(`${rel}: show only the latest measured Witty revision per table (found ${[...revisions].join(', ')})`);
+				}
+			}
+		}
+
 		// Check forbidden typographic dashes in generated HTML
 		if (html.includes('\u2014') || html.includes('&mdash;') || html.includes('&#8212;')) {
 			errors.push(`${rel}: contains forbidden em-dash`);

@@ -1,6 +1,7 @@
 export interface CompileBenchmarkGroup {
 	id: string;
 	title: string;
+	shortTitle: string;
 	subtitle: string;
 	maxSeconds: number;
 	speedup: string;
@@ -25,6 +26,7 @@ export const COMPILE_BENCHMARKS = {
 	groups: [
 		{
 			id: 'compile-dev',
+			shortTitle: 'Clean dev build',
 			title: 'Clean development build',
 			subtitle: 'Debug mode from an empty project build cache, including local installation',
 			maxSeconds: 228.84,
@@ -45,6 +47,7 @@ export const COMPILE_BENCHMARKS = {
 		},
 		{
 			id: 'compile-prod',
+			shortTitle: 'Clean production',
 			title: 'Clean production build',
 			subtitle: 'ReleaseFast optimization with bundled native libraries and local installation',
 			maxSeconds: 228.84,
@@ -65,6 +68,7 @@ export const COMPILE_BENCHMARKS = {
 		},
 		{
 			id: 'compile-rebuild',
+			shortTitle: 'One-line rebuild',
 			title: 'Incremental rebuild after a one-line edit',
 			subtitle: 'Median of 3 runs after modifying one string literal inside a Debug build',
 			maxSeconds: 26.65,
