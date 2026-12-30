@@ -63,7 +63,7 @@ const currentPath = Astro.url.pathname;
 		<a class="skip-link" href="#main-content">Skip to main content</a>
 		<header class="site-header" data-site-header>
 			<div class="container header-inner">
-				<a class="brand-link" href="/">
+				<a class="brand-link" data-reveal-on-scroll={currentPath === "/" || undefined} href="/">
 					<span class="brand-badge" aria-hidden="true">&gt;_</span>
 					<span>Witty</span>
 				</a>
@@ -229,6 +229,14 @@ const currentPath = Astro.url.pathname;
 						}
 					});
 				});
+
+				const brand = document.querySelector('[data-reveal-on-scroll]');
+				if (brand) {
+					const updateBrand = () => brand.classList.toggle('is-visible', window.scrollY > 0);
+					updateBrand();
+					window.addEventListener('scroll', updateBrand, { passive: true });
+					window.addEventListener('pageshow', updateBrand);
+				}
 
 				// Accessible mobile drawer (44px target, Escape & outside click close)
 				const header = document.querySelector('[data-site-header]');

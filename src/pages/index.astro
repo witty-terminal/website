@@ -17,7 +17,7 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 	<section class="hero-band">
 		<div class="container">
 			<div class="hero-grid">
-				<div>
+				<div class="hero-copy">
 					<h1 class="hero-wordmark">Witty</h1>
 					<p class="hero-lead">
 						A native GPU-accelerated terminal emulator written in <a href="https://vlang.io/" target="_blank" rel="noopener noreferrer">V</a>.
@@ -94,14 +94,12 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 					/>
 				</figure>
 
-				<section id="build-times">
-					<h2 class="eyebrow" id="compile-speed">
-						<a href="/benchmarks/#compile-speed">Linux build times →</a>
-					</h2>
-					<div class="chart-grid">
+				<section id="build-times" aria-label="Linux build times">
+					<div class="chart-grid" id="compile-speed">
 						{
 							COMPILE_BENCHMARKS.groups.map((group) => (
 								<BarChart
+									href="/benchmarks/#compile-speed"
 									id={`home-${group.id}`}
 									title={group.shortTitle}
 									badge={group.speedup}
