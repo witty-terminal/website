@@ -46,10 +46,6 @@
 	--cls-muted-bg: #f1f2f9;
 	--cls-muted-border: #d4d7e8;
 	--cls-muted-ink: #4a4f69;
-	--figure-bg:
-		radial-gradient(#ffffff6b 1px, transparent 1.2px) 0 0 / 16px 16px,
-		radial-gradient(ellipse at bottom left, #ffa1dc, transparent 65%),
-		linear-gradient(130deg, #9279ff, #6679f7 55%, #7fe4ff);
 	--stage-bg:
 		radial-gradient(rgba(101, 70, 239, 0.1) 1px, transparent 1.2px) 0 0 / 16px 16px,
 		linear-gradient(135deg, #efeefe 0%, #eef2ff 55%, #edf7ff 100%);
@@ -113,10 +109,6 @@
 	--cls-muted-bg: rgba(148, 163, 184, 0.13);
 	--cls-muted-border: rgba(148, 163, 184, 0.3);
 	--cls-muted-ink: #cbd5e1;
-	--figure-bg:
-		radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1.2px) 0 0 / 16px 16px,
-		radial-gradient(ellipse at bottom left, rgba(226, 102, 212, 0.44), transparent 65%),
-		linear-gradient(130deg, #432e9c, #283f99 55%, #1d6480);
 	--stage-bg:
 		radial-gradient(rgba(132, 107, 255, 0.18) 1px, transparent 1.2px) 0 0 / 16px 16px,
 		linear-gradient(135deg, #161933 0%, #141831 55%, #122036 100%);
@@ -666,18 +658,19 @@ kbd,
 	vertical-align: -0.02em;
 }
 
-.hero-lead {
+.hero-lead,
+.hero-origin {
 	color: var(--ink-secondary);
 	font-size: clamp(17px, 1.5vw, 20px);
 	line-height: 1.5;
+}
+
+.hero-lead {
 	max-width: 38ch;
 	margin: 20px 0 10px;
 }
 
 .hero-origin {
-	color: var(--ink-secondary);
-	font-size: 16px;
-	line-height: 1.5;
 	margin: 0 0 22px;
 }
 
@@ -800,13 +793,8 @@ kbd,
 	margin-left: 2px;
 }
 
-/* Alex's iconic dotted gradient figure frame */
 .hero-figure {
 	margin: 0;
-	padding: 6%;
-	border-radius: var(--radius-figure);
-	overflow: hidden;
-	background: var(--figure-bg);
 }
 
 .hero-figure img {
@@ -814,7 +802,6 @@ kbd,
 	width: 100%;
 	height: auto;
 	border-radius: 10px;
-	box-shadow: 0 14px 32px rgba(20, 12, 54, 0.42);
 }
 
 /* BIG NUMBERS Bento Wall */
@@ -2192,7 +2179,6 @@ details.method-drawer li {
 	}
 	.hero-figure {
 		order: 1;
-		border-radius: 18px;
 	}
 	.ledger-grid,
 	.term-splits {
