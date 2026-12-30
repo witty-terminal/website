@@ -32,6 +32,7 @@ const REQUIRED_ROUTES = [
 	'images/logos/wezterm.svg',
 	'images/logos/foot.svg',
 	'images/logos/xterm.svg',
+	'images/logos/st.svg',
 	'images/logos/vlang.svg',
 	'favicon.svg',
 	'favicon.png',

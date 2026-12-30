@@ -36,11 +36,13 @@ function detectBrand(item: BarItem): BrandName | null {
 		key === 'wezterm' ||
 		key === 'foot' ||
 		key === 'footclient' ||
-		key === 'xterm'
+		key === 'xterm' ||
+		key === 'st'
 	) {
 		return key;
 	}
 	if (key === 'foot client') return 'footclient';
+	if (key === 'suckless st') return 'st';
 	return null;
 }
 
@@ -53,6 +55,7 @@ function barToneClass(name: string, highlight?: boolean): string {
 	if (key === 'wezterm') return 'bar-wezterm';
 	if (key === 'foot' || key === 'footclient' || key === 'foot client') return 'bar-foot';
 	if (key === 'xterm') return 'bar-xterm';
+	if (key === 'st' || key === 'suckless st') return 'bar-st';
 	return 'bar-ghostty';
 }
 ---

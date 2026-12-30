@@ -33,10 +33,10 @@ export const SITE = {
 	orgUrl: 'https://github.com/witty-terminal',
 	repoUrl: 'https://github.com/witty-terminal/witty',
 	releasesUrl: 'https://github.com/witty-terminal/witty/releases',
-	latestReleaseTag: '0.0.9',
+	latestReleaseTag: '0.0.14',
 	benchmarksRepoUrl: 'https://github.com/witty-terminal/benchmarks',
-	benchmarksRunId: '52706538536',
-	benchmarksRunUrl: 'https://github.com/witty-terminal/benchmarks/actions/runs/52706538536',
+	benchmarksRunId: '52788412866',
+	benchmarksRunUrl: 'https://github.com/witty-terminal/benchmarks/actions/runs/52788412866',
 	homebrewRepoUrl: 'https://github.com/witty-terminal/homebrew-tap',
 	aurRepoUrl: 'https://github.com/witty-terminal/aur-package',
 	dotGithubUrl: 'https://github.com/witty-terminal/.github',
@@ -171,7 +171,7 @@ export const INSTALL_CHANNELS: InstallChannel[] = [
 		platform: 'x86_64 and aarch64 tarballs',
 		command:
 			'curl -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-linux-x86_64.tar.gz && tar -xzf witty-linux-x86_64.tar.gz',
-		note: 'OpenGL 4.3 renderer, FreeType plus Fontconfig text shaping, X11 and Wayland clipboard support.',
+		note: 'OpenGL 4.3 and pure Wayland wl_shm software backend, single-instance server/client, FreeType plus Fontconfig shaping.',
 		href: '/install/#linux',
 	},
 	{
@@ -180,7 +180,7 @@ export const INSTALL_CHANNELS: InstallChannel[] = [
 		platform: 'x86_64 and aarch64 ZIP archives',
 		command:
 			'curl -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-windows-x86_64.zip && tar -xf witty-windows-x86_64.zip',
-		note: 'Extract the full archive and launch witty\\bin\\witty.exe. Requires an OpenGL 4.3 driver.',
+		note: 'Extract the full archive and launch witty\\bin\\witty.exe. ConPTY VT passthrough, DirectWrite shaping, and DWM Mica/Acrylic support.',
 		href: '/install/#windows',
 	},
 	{

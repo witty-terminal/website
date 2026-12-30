@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="suckless st logo">
+  <rect x="2" y="2" width="20" height="20" rx="3" fill="#111111" stroke="#525d7d" stroke-width="1.5"/>
+  <text x="12" y="16" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700" fill="#e6eaf2">st</text>
+</svg>
