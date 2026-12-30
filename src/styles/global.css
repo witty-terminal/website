@@ -629,18 +629,18 @@ kbd,
 
 /* Home Hero: Alex's iconic 2-column layout */
 .hero-band {
-	padding: 40px 0 48px;
+	padding: 20px 0 36px;
 }
 
 .hero-grid {
 	display: grid;
 	grid-template-columns: 38% 59%;
 	align-items: center;
-	gap: 24px 3%;
+	gap: 16px 3%;
 }
 
 .hero-wordmark {
-	font-size: clamp(60px, 7.5vw, 104px);
+	font-size: clamp(60px, 6vw, 84px);
 	line-height: 1;
 	letter-spacing: -0.075em;
 	font-weight: 700;
@@ -667,11 +667,11 @@ kbd,
 
 .hero-lead {
 	max-width: 38ch;
-	margin: 20px 0 10px;
+	margin: 10px 0 4px;
 }
 
 .hero-origin {
-	margin: 0 0 22px;
+	margin: 0 0 14px;
 }
 
 .downloads {
@@ -722,39 +722,33 @@ kbd,
 	.downloads small { font-size: 10px; }
 }
 
-.hero-band #build-times { grid-column: 1 / -1; }
+.hero-band .eyebrow { margin-bottom: 8px; }
 .hero-band .eyebrow a { text-decoration: none; }
 .hero-band .chart-grid {
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 12px;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 6px;
 	margin-top: 0;
 }
 
 .hero-band .chart-card {
-	padding: 14px;
+	padding: 7px 12px;
 	border-radius: var(--radius-md);
+	line-height: 1.25;
 }
 
-.hero-band .chart-head h3 { font-size: 15px; gap: 2px; }
+.hero-band .chart-head { margin-bottom: 3px; }
+.hero-band .chart-head h3 { font-size: 14px; gap: 2px; }
 .hero-band .chart-badge { font-size: 11px; padding: 2px 5px; }
-.hero-band .chart-rows { gap: 6px; }
+.hero-band .chart-rows { gap: 2px; }
 .hero-band .chart-row {
 	grid-template-columns: 80px minmax(0, 1fr) 66px;
 	font-size: 13px;
 	gap: 6px;
 }
-.hero-band .chart-track { height: 12px; }
-
-@media (min-width: 801px) and (max-width: 1050px) {
-	.hero-band .chart-head { flex-direction: column; gap: 4px; }
-}
-
-@media (max-width: 800px) {
-	.hero-band .chart-grid { grid-template-columns: 1fr; }
-}
+.hero-band .chart-track { height: 10px; }
 
 .quick-pkg-bar {
-	margin-top: 16px;
+	margin-top: 10px;
 	max-width: 390px;
 	display: flex;
 	flex-wrap: wrap;
@@ -794,6 +788,9 @@ kbd,
 }
 
 .hero-figure {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	align-self: end;
 	margin: 0;
 }
 
@@ -2178,6 +2175,7 @@ details.method-drawer li {
 		max-width: none;
 	}
 	.hero-figure {
+		align-self: stretch;
 		order: 1;
 	}
 	.ledger-grid,
