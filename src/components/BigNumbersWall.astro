@@ -29,11 +29,12 @@ const ramVsKitty = wittyPost100k > 0 && kittyPost100k > 0 ? (kittyPost100k / wit
 const ramVsAlacritty =
 	wittyPost100k > 0 && alacrittyPost100k > 0 ? (alacrittyPost100k / wittyPost100k).toFixed(1) : null;
 
-const macWittyMib = mWitty?.size?.bundle_or_prefix_mib ?? 0;
-const macGhosttyMib = mGhostty?.size?.bundle_or_prefix_mib ?? 0;
-const macKittyMib = mKitty?.size?.bundle_or_prefix_mib ?? 0;
-const macVsGhostty = macWittyMib > 0 && macGhosttyMib > 0 ? (macGhosttyMib / macWittyMib).toFixed(1) : null;
-const macVsKitty = macWittyMib > 0 && macKittyMib > 0 ? (macKittyMib / macWittyMib).toFixed(1) : null;
+const macIsBinary = !(mWitty?.size?.bundle_or_prefix_mib && mWitty.size.bundle_or_prefix_mib > 0);
+const macWittyMib = mWitty?.size?.bundle_or_prefix_mib || mWitty?.size?.binary_mib || 0;
+const macGhosttyMib = mGhostty?.size?.bundle_or_prefix_mib || mGhostty?.size?.binary_mib || 0;
+const macKittyMib = mKitty?.size?.bundle_or_prefix_mib || mKitty?.size?.binary_mib || 0;
+const macVsGhostty = macWittyMib > 0 && macGhosttyMib > macWittyMib ? (macGhosttyMib / macWittyMib).toFixed(1) : null;
+const macVsKitty = macWittyMib > 0 && macKittyMib > macWittyMib ? (macKittyMib / macWittyMib).toFixed(1) : null;
 
 const internalStreamMib =
 	linux.witty_internal_bench?.benchmarks?.['terminal-stream:dense_ascii']?.median_mib_per_sec ?? 0;
@@ -118,11 +119,13 @@ const STATS: BigStat[] = [
 	{
 		id: 'stat-bundle',
 		figure: `${macWittyMib.toFixed(1)} MiB`,
-		unit: 'macOS .app bundle',
+		unit: macIsBinary ? 'macOS binary' : 'macOS .app bundle',
 		badge:
 			macVsGhostty && macVsKitty
 				? `${macVsGhostty}x smaller than Ghostty | ${macVsKitty}x smaller than Kitty`
-				: 'Compact macOS bundle',
+				: macVsGhostty
+					? `${macVsGhostty}x smaller than Ghostty binary`
+					: 'Compact macOS binary',
 		title: 'Compact native Apple Silicon app',
 		comparison: 'Includes Metal renderer, Display P3 support, and precompiled witty.metallib',
 		href: '/benchmarks/#macos-bundle-size',
@@ -136,7 +139,7 @@ const STATS: BigStat[] = [
 		id: 'stat-vt',
 		figure: `${Math.round(internalStreamMib)} MiB/s`,
 		unit: 'internal VT stream',
-		badge: '5.0x live-PTY throughput jump in 0.0.9',
+		badge: 'Verified live-PTY + SIMD VT core',
 		title: 'SIMD VT core and 64 KiB batched PTY',
 		comparison: `${internalStreamMib.toFixed(1)} MiB/s witty-bench dense_ascii and ${livePtyMib.toFixed(1)} MiB/s live PTY under Xvfb`,
 		href: '/benchmarks/#runtime-pty',

@@ -249,7 +249,7 @@ const ENVIRONMENT_LANES = [
 
 	<section class="page-section compact">
 		<div class="container">
-			<div class="eyebrow">0.0.9 highlights</div>
+			<div class="eyebrow">0.0.13 highlights</div>
 			<SectionHeading id="headline-wins">Headline benchmark wins</SectionHeading>
 			<BigNumbersWall />
 		</div>
@@ -394,7 +394,7 @@ const ENVIRONMENT_LANES = [
 					id="runtime-memory-post100k"
 					title="Post-100k scrollback RSS (lower is leaner)"
 					subtitle="Process-tree RSS after retaining 100,000 lines of scrollback"
-					badge="2.4x less than Kitty"
+					badge="2.8x less than Kitty"
 					maxValue={Math.max(...linuxMemoryPost100k.map((i) => i.value), 580)}
 					decimals={1}
 					items={linuxMemoryPost100k}
@@ -406,7 +406,7 @@ const ENVIRONMENT_LANES = [
 					id="runtime-pty"
 					title="Live-PTY dense_ascii throughput (higher is faster)"
 					subtitle="20 MiB printable ASCII streamed through live PTY with DSR readiness fence (Xvfb + llvmpipe)"
-					badge="5.0x jump in 0.0.9"
+					badge="Xvfb + llvmpipe"
 					maxValue={Math.max(...linuxDenseAscii.map((i) => i.value), 120)}
 					decimals={1}
 					items={linuxDenseAscii}
