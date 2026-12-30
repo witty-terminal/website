@@ -28,7 +28,9 @@ const sectionCls = hasMeasuredData ? 'PASS' : normalizeClassification(agentWorkl
 		<div class="eyebrow">Dataset 06 / Schema 4.0.0 AI agent workloads</div>
 		<SectionHeading id="agent-workloads">AI agent observation efficiency (token economy)</SectionHeading>
 		<p class="section-intro">
-			Evaluates 9 terminal observation modes (<code>A_screenshot</code> through <code>I_hybrid</code>)
+			Witty treats autonomous agents as first-class terminal users alongside humans: <code>--headless</code>,
+			<code>--agent</code>, structured screen diffs, and local MCP cut observation overhead without screenshots.
+			This suite evaluates 9 terminal observation modes (<code>A_screenshot</code> through <code>I_hybrid</code>)
 			across 8 deterministic CLI and TUI fixtures using
 			<a href={`${SITE.benchmarksRepoUrl}/blob/main/agent_workloads.vsh`} target="_blank" rel="noopener noreferrer">
 				<code>agent_workloads.vsh</code>

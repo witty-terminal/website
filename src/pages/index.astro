@@ -12,7 +12,7 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 
 <BaseLayout
 	title={SITE.name}
-	description="Witty is a native GPU-accelerated terminal emulator written in V: 13.6x faster dev builds, 88.1 ms warm startup, lowest scrollback RAM, and signed releases across macOS, Linux, Windows, and Vinix."
+	description="Witty is the fast native terminal built for humans and AI agents: Metal, OpenGL 4.3, and pure Wayland wl_shm + wittyclient for humans; --headless, --agent, structured diffs, and local MCP for agents."
 >
 	<section class="hero-band">
 		<div class="container">
@@ -20,7 +20,7 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 				<div class="hero-copy">
 					<h1 class="hero-wordmark">Witty</h1>
 					<p class="hero-lead">
-						A native GPU-accelerated terminal emulator written in <a href="https://vlang.io/" target="_blank" rel="noopener noreferrer">V</a>.
+						The fast native terminal for humans and AI agents, written in <a href="https://vlang.io/" target="_blank" rel="noopener noreferrer">V</a>.
 					</p>
 					<p class="hero-origin">
 						Witty is a heavily modified fork of Ghostty. On Linux, the entire interface uses V UI. No GTK required.
@@ -28,19 +28,19 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 
 					<span class="eyebrow">Download Witty</span>
 					<div class="downloads">
-						<a id="mac" href="https://github.com/witty-terminal/witty/releases/download/0.0.4/witty-macos-universal.tar.gz">
+						<a id="mac" href="https://github.com/witty-terminal/witty/releases/download/0.0.14/witty-macos-arm64.tar.gz">
 							<svg aria-hidden="true" width="22" height="22" viewBox="0 0 384 512"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-25.6 71.9 0 71.9 26.1 2 49.9-11.4 67.9-34.3z" /></svg>
 							<span>macOS</span>
-							<small>Universal</small>
-							<span class="download-size">42.9 MB</span>
+							<small>arm64</small>
+							<span class="download-size">25.7 MB</span>
 						</a>
-						<a href="https://github.com/witty-terminal/witty/releases/download/0.0.9/witty-windows-x86_64.zip">
+						<a href="https://github.com/witty-terminal/witty/releases/download/0.0.14/witty-windows-x86_64.zip">
 							<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M1 4l9-1.3V11H1V4Zm11-1.6L23 1v10H12V2.4ZM1 13h9v8.3L1 20v-7Zm11 0h11v10l-11-1.4V13Z" /></svg>
 							<span>Windows</span>
 							<small>x86-64</small>
-							<span class="download-size">19.3 MB</span>
+							<span class="download-size">20.4 MB</span>
 						</a>
-						<a href="https://github.com/witty-terminal/witty/releases/download/0.0.9/witty-linux-x86_64.tar.gz">
+						<a href="https://github.com/witty-terminal/witty/releases/download/0.0.14/witty-linux-x86_64.tar.gz">
 							<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
 								<path fill-rule="evenodd" d="M12 1c-3.5 0-5 2.6-5 6 0 4-4 6-4 10l2-1c0 4 3 6 7 6s7-2 7-6l2 1c0-4-4-6-4-10 0-3.4-1.5-6-5-6Zm0 10-3-1.5C8 12 7 14 7 16a5 4.5 0 0 0 10 0c0-2-1-4-2-6.5ZM9 8l3 1.6L15 8l-3-1.5ZM8.5 6a1.5 2 0 1 0 3 0 1.5 2 0 1 0-3 0Zm4 0a1.5 2 0 1 0 3 0 1.5 2 0 1 0-3 0Z" />
 								<circle cx="10.4" cy="6" r=".8" />
@@ -49,7 +49,7 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 							</svg>
 							<span>Linux</span>
 							<small>x86-64</small>
-							<span class="download-size">18.8 MB</span>
+							<span class="download-size">19.7 MB</span>
 						</a>
 					</div>
 
@@ -121,14 +121,16 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 
 	<section class="page-section compact" id="big-numbers">
 		<div class="container">
-			<span class="eyebrow">Verified 0.0.9 numbers</span>
-			<SectionHeading id="why-witty-wins">Built to lead on speed, memory, and footprint</SectionHeading>
+			<span class="eyebrow">Verified 0.0.14 numbers</span>
+			<SectionHeading id="why-witty-wins">Built for humans and AI agents on real CI numbers</SectionHeading>
 			<p class="section-intro">
 				Every headline metric below comes from recorded GitHub Actions CI runs comparing
 				<TerminalBrand name="witty" size="sm" highlight={true} class="terminal-brand-inline" /> against
 				<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" />,
-				<TerminalBrand name="kitty" size="sm" class="terminal-brand-inline" />, and
-				<TerminalBrand name="alacritty" size="sm" class="terminal-brand-inline" />.
+				<TerminalBrand name="kitty" size="sm" class="terminal-brand-inline" />,
+				<TerminalBrand name="alacritty" size="sm" class="terminal-brand-inline" />,
+				<TerminalBrand name="foot" size="sm" class="terminal-brand-inline" />, and
+				<TerminalBrand name="st" size="sm" class="terminal-brand-inline" />.
 			</p>
 
 			<BigNumbersWall />
@@ -218,15 +220,17 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 				</div>
 
 				<div class="ledger-item">
-					<div class="ledger-kicker">Signed supply chain and desktop</div>
-					<SectionHeading id="feature-workflow" level={3}>Cosign, SLSA, SIGUSR2, and native packaging</SectionHeading>
+					<div class="ledger-kicker">Humans and AI agents</div>
+					<SectionHeading id="feature-workflow" level={3}>Native desktop UX plus headless agent API</SectionHeading>
 					<p>
-						Every release ships <code>SHA256SUMS</code>, keyless Sigstore Cosign bundles, SLSA provenance,
-						and CycloneDX 1.5 SBOMs, paired with first-class Homebrew, Arch AUR, and HorneroOS
-						<code>SIGUSR2</code> live theme reload.
+						For humans: Metal P3, OpenGL 4.3, pure Wayland <code>wl_shm</code> + <code>wittyclient</code>,
+						and Windows ConPTY with Mica/Acrylic. For autonomous agents: <code>--headless</code>,
+						<code>--agent</code>, structured screen diffs, and opt-in local MCP cut observation token cost
+						without screenshots. Every release ships <code>SHA256SUMS</code>, keyless Sigstore Cosign
+						bundles, SLSA provenance, and CycloneDX 1.5 SBOMs.
 					</p>
 					<div class="ledger-meta">
-						<code>witty +validate-config</code> · <code>kill -USR2</code> · <a href="/docs/security/">Verification</a>
+						<code>witty --server</code> · <code>witty mcp</code> · <a href="/benchmarks/#agent-workloads">Agent token benchmarks</a>
 					</div>
 				</div>
 			</div>

@@ -59,6 +59,7 @@ export const TERMINAL_ORDER = [
 	'foot',
 	'footclient',
 	'xterm',
+	'st',
 ] as const;
 
 export type TerminalId = (typeof TERMINAL_ORDER)[number];
@@ -71,6 +72,7 @@ export const STANDALONE_TERMINAL_ORDER: readonly TerminalId[] = [
 	'wezterm',
 	'foot',
 	'xterm',
+	'st',
 ];
 
 export const TERMINAL_LABELS: Record<TerminalId, string> = {
@@ -82,6 +84,7 @@ export const TERMINAL_LABELS: Record<TerminalId, string> = {
 	foot: 'Foot',
 	footclient: 'Foot Client',
 	xterm: 'XTerm',
+	st: 'suckless st',
 };
 
 export const SCROLLBACK_TIERS = ['1000', '100000', '1000000', '10000000'] as const;

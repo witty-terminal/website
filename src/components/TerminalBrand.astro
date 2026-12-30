@@ -1,5 +1,5 @@
 ---
-export type BrandName = 'witty' | 'ghostty' | 'kitty' | 'alacritty' | 'wezterm' | 'foot' | 'footclient' | 'xterm' | 'vlang';
+export type BrandName = 'witty' | 'ghostty' | 'kitty' | 'alacritty' | 'wezterm' | 'foot' | 'footclient' | 'xterm' | 'st' | 'vlang';
 
 interface Props {
 	name: BrandName;
@@ -49,6 +49,11 @@ const BRANDS: Record<BrandName, { label: string; src: string; alt: string }> = {
 		label: 'XTerm',
 		src: '/images/logos/xterm.svg',
 		alt: 'XTerm logo',
+	},
+	st: {
+		label: 'st',
+		src: '/images/logos/st.svg',
+		alt: 'suckless st logo',
 	},
 	vlang: {
 		label: 'V',

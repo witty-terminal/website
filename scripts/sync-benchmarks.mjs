@@ -7,6 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const TARGET_PATH = path.resolve(__dirname, '..', 'src', 'data', 'benchmarks-runtime.json');
 const AGENT_TARGET_PATH = path.resolve(__dirname, '..', 'src', 'data', 'benchmarks-agent-workloads.json');
+const WAYLAND_TARGET_PATH = path.resolve(__dirname, '..', 'src', 'data', 'benchmarks-wayland.json');
 
 const SOURCE_URL =
 	process.env.WITTY_BENCHMARKS_URL ||
@@ -14,6 +15,9 @@ const SOURCE_URL =
 const AGENT_SOURCE_URL =
 	process.env.WITTY_AGENT_WORKLOADS_URL ||
 	'https://raw.githubusercontent.com/witty-terminal/benchmarks/main/results/agent-workloads.json';
+const WAYLAND_SOURCE_URL =
+	process.env.WITTY_WAYLAND_BENCHMARKS_URL ||
+	'https://raw.githubusercontent.com/witty-terminal/benchmarks/main/results/linux-wayland.json';
 
 function isSupportedSchemaVersion(ver) {
 	return typeof ver === 'string' && (ver.startsWith('3.') || ver.startsWith('4.'));
@@ -86,12 +90,29 @@ async function syncAgentWorkloads() {
 	}
 }
 
+async function syncWaylandBenchmarks() {
+	try {
+		const parsed = await fetchJsonWithTimeout(WAYLAND_SOURCE_URL, 6000);
+		if (isSupportedSchemaVersion(parsed?.schema_version) && parsed?.platforms?.linux) {
+			fs.writeFileSync(WAYLAND_TARGET_PATH, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8');
+			console.log(
+				`Synced benchmarks-wayland.json (schema ${parsed.schema_version}, generated_at ${parsed.generated_at})`,
+			);
+		}
+	} catch {
+		if (fs.existsSync(WAYLAND_TARGET_PATH)) {
+			console.log('Could not refresh results/linux-wayland.json; keeping committed snapshot.');
+		}
+	}
+}
+
 async function main() {
 	if (process.env.SKIP_BENCHMARK_SYNC === '1') {
 		console.log('SKIP_BENCHMARK_SYNC=1 set; using committed benchmark JSON files');
 		return;
 	}
 	await syncMainBenchmarks();
+	await syncWaylandBenchmarks();
 	await syncAgentWorkloads();
 }
 

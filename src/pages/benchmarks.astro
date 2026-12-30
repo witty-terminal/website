@@ -157,6 +157,7 @@ const LINUX_DEFAULT_REASONS: Partial<Record<TerminalId, string>> = {
 	wezterm: 'Awaiting verified Schema 4.0.0 CI run',
 	foot: 'Wayland-only; measured in the Wayland lane (never mixed with Xvfb)',
 	xterm: 'Awaiting verified Schema 4.0.0 CI run',
+	st: 'Vanilla suckless st omits built-in scrollback without patches or tmux',
 };
 
 const ENVIRONMENT_LANES = [
@@ -165,7 +166,7 @@ const ENVIRONMENT_LANES = [
 		title: 'Software OpenGL / Xvfb',
 		category: 'xvfb / software_rendered',
 		status: normalizeClassification(linux, 'PASS'),
-		scope: 'Ubuntu 26.04 headless Xvfb + Mesa llvmpipe (Witty, Ghostty, Kitty, Alacritty, WezTerm, XTerm)',
+		scope: 'Ubuntu 26.04 headless Xvfb + Mesa llvmpipe (Witty, Ghostty, Kitty, Alacritty, WezTerm, XTerm, suckless st)',
 		href: '#runtime-linux',
 	},
 	{
@@ -173,7 +174,7 @@ const ENVIRONMENT_LANES = [
 		title: 'Hardware GPU / Apple Metal',
 		category: 'native_desktop / native_macos',
 		status: internalMacEntries.length > 0 || macBundleSize.length > 0 ? ('PASS' as const) : ('NOT_RUN' as const),
-		scope: 'macOS 15 Apple Silicon bundles, offscreen Metal --screenshot first frame, and witty-bench',
+		scope: 'macOS Apple Silicon bundles, offscreen Metal --screenshot first frame, and witty-bench',
 		href: '#runtime-macos',
 	},
 	{
@@ -181,7 +182,7 @@ const ENVIRONMENT_LANES = [
 		title: 'Wayland and Server-Client',
 		category: 'native_wayland / server_client',
 		status: normalizeClassification(linux.terminals?.footclient?.server_client ?? linux.terminals?.footclient, 'NOT_RUN'),
-		scope: 'Foot standalone, foot --server + footclient lifecycle, and 1/5/10/25 window memory sweeps',
+		scope: 'Witty sw_wayland + wittyclient, Foot standalone, foot --server + footclient, and 1/5/10/25 window sweeps',
 		href: '#wayland-server-client',
 	},
 	{
@@ -213,24 +214,25 @@ const ENVIRONMENT_LANES = [
 
 <BaseLayout
 	title="Benchmarks"
-	description="Verified compile speed and multi-OS runtime benchmarks comparing Witty Terminal against Ghostty, Kitty, Alacritty, WezTerm, Foot, and XTerm with Schema 4.0.0 environment separation and full CI provenance."
+	description="Verified compile speed, human interactive runtime, suckless st and Wayland server/client comparisons, and AI agent token-economy benchmarks for Witty Terminal with Schema 4.0.0 CI provenance."
 >
 	<section class="page-hero">
 		<div class="container">
-			<div class="eyebrow">Reproducible Schema 4.0.0 ready measurements</div>
-			<h1>Compile and runtime benchmarks</h1>
+			<div class="eyebrow">Reproducible Schema 4.0.0 measurements</div>
+			<h1>Benchmarks for humans and AI agents</h1>
 			<p>
-				Every number below comes directly from recorded GitHub Actions CI runs. Compile timings compare
-				<TerminalBrand name="witty" size="sm" highlight={true} class="terminal-brand-inline" />'s FastC pipeline against
+				Every number below comes directly from recorded GitHub Actions CI runs. Witty is built as the fast native terminal for both human developers (native GPU rendering, zero-GL Wayland <code>wl_shm</code> + <code>wittyclient</code>) and autonomous AI agents (<code>--headless</code>, <code>--agent</code>, structured diff API, local MCP).
+				Compile timings compare <TerminalBrand name="witty" size="sm" highlight={true} class="terminal-brand-inline" />'s FastC pipeline against
 				<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" /> on Ubuntu 24.04; runtime benchmarks sync live from
-				<code>witty-terminal/benchmarks</code> (active published JSON: Schema <code>{report.schema_version}</code>, UI ready for Schema <code>4.0.0</code>) comparing
+				<code>witty-terminal/benchmarks</code> (active published JSON: Schema <code>{report.schema_version}</code>) comparing
 				<TerminalBrand name="witty" size="sm" highlight={true} class="terminal-brand-inline" />,
 				<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" />,
 				<TerminalBrand name="kitty" size="sm" class="terminal-brand-inline" />,
 				<TerminalBrand name="alacritty" size="sm" class="terminal-brand-inline" />,
 				<TerminalBrand name="wezterm" size="sm" class="terminal-brand-inline" />,
-				<TerminalBrand name="foot" size="sm" class="terminal-brand-inline" />, and
-				<TerminalBrand name="xterm" size="sm" class="terminal-brand-inline" /> without fabricated numbers or cross-environment averaging.
+				<TerminalBrand name="foot" size="sm" class="terminal-brand-inline" />,
+				<TerminalBrand name="xterm" size="sm" class="terminal-brand-inline" />, and
+				<TerminalBrand name="st" size="sm" class="terminal-brand-inline" /> without fabricated numbers or cross-environment averaging.
 			</p>
 			<div class="btn-row">
 				<a class="btn btn-secondary" href="#compile-speed">1. Compile speed</a>

@@ -9,6 +9,7 @@ import {
 	normalizeClassification,
 	type PlatformReport,
 } from '../data/benchmarks-loader';
+import rawWaylandData from '../data/benchmarks-wayland.json';
 
 interface Props {
 	linux: PlatformReport;
@@ -17,20 +18,25 @@ interface Props {
 
 const { linux, isV4 } = Astro.props;
 
-const foot = linux.terminals?.foot;
-const footclient = linux.terminals?.footclient;
+const wlLinux = (rawWaylandData as { platforms?: { linux?: PlatformReport } }).platforms?.linux;
+const wlWitty = wlLinux?.terminals?.witty;
+const wlWittySc = wlWitty?.server_client;
+const foot = wlLinux?.terminals?.foot ?? linux.terminals?.foot;
+const footclient = wlLinux?.terminals?.footclient ?? linux.terminals?.footclient;
 const witty = linux.terminals?.witty;
 
 const wlHook = linux.headless_wayland_hook;
-const wlHookCls = normalizeClassification(wlHook, 'NOT_RUN');
+const wlHookCls = normalizeClassification(wlWitty ?? foot, normalizeClassification(wlHook, 'NOT_RUN'));
 const footCls = normalizeClassification(foot, 'NOT_RUN');
 const fcSc = footclient?.server_client;
 const fcCls = normalizeClassification(fcSc ?? footclient, 'NOT_RUN');
-const wittySc = witty?.server_client;
+const wittySc = wlWittySc ?? witty?.server_client;
 const wittyScCls = normalizeClassification(wittySc, 'NOT_RUN');
 
 const hasFootClientData = Boolean(fcSc && fcSc.status === 'ok');
+const hasWlWittyData = Boolean(wlWitty && wlWitty.status === 'ok');
 const sweep = fcSc?.window_scalability_sweep ?? {};
+const wittySweep = wlWittySc?.window_scalability_sweep ?? {};
 const compositors = linux.environment?.display?.wayland_compositors ?? {};
 ---
 
@@ -131,11 +137,11 @@ const compositors = linux.environment?.display?.wayland_compositors ?? {};
 						<td class="num">{formatMs(fcSc?.server_total_rss?.amortized_marginal_rss_mib)}</td>
 					</tr>
 					<tr class="row-highlight">
-						<td><TerminalBrand name="witty" size="sm" highlight={true} /></td>
+						<td><TerminalBrand name="witty" size="sm" highlight={true} /> <code>sw_wayland</code> + <code>wittyclient</code></td>
 						<td>
 							<ClassificationBadge
 								classification={wittyScCls}
-								title={wittySc?.skip_reason ?? 'witty --server daemon mode probe'}
+								title={wittySc?.skip_reason ?? 'witty --server daemon mode with wittyclient'}
 							/>
 						</td>
 						<td class="num">{formatMs(wittySc?.server_cold_init?.p50_ms)}</td>
@@ -150,6 +156,51 @@ const compositors = linux.environment?.display?.wayland_compositors ?? {};
 			</table>
 		</div>
 
+		{
+			hasWlWittyData && (
+				<>
+					<SectionHeading id="sw-wayland-standalone" level={3}>
+						Standalone Wayland wl_shm comparison (cage headless)
+					</SectionHeading>
+					<div class="table-wrap">
+						<table>
+							<thead>
+								<tr>
+									<th>Terminal</th>
+									<th class="num">Warm p50 (ms)</th>
+									<th class="num">Idle RSS (MiB)</th>
+									<th class="num">Idle PSS (MiB)</th>
+									<th class="num">Post-100k RSS (MiB)</th>
+									<th class="num">1M scrollback RSS (MiB)</th>
+									<th class="num">dense_ascii (MiB/s)</th>
+									<th class="num">sgr_color_flood (MiB/s)</th>
+									<th class="num">alt_screen_tui (MiB/s)</th>
+								</tr>
+							</thead>
+							<tbody>
+								{[
+									{ id: 'witty' as const, label: 'sw_wayland', t: wlWitty, hi: true },
+									{ id: 'foot' as const, label: 'wl_shm', t: foot, hi: false },
+								].map(({ id, label, t, hi }) => (
+									<tr class={hi ? 'row-highlight' : ''}>
+										<td><TerminalBrand name={id} size="sm" highlight={hi} /> <code>{label}</code></td>
+										<td class="num">{formatMs(t?.startup_warm?.p50_ms)}</td>
+										<td class="num">{formatMs(t?.memory?.idle?.total_rss_mib)}</td>
+										<td class="num">{formatMs(t?.memory?.idle?.total_pss_mib)}</td>
+										<td class="num">{formatMs(t?.memory?.post_100k_scrollback?.total_rss_mib)}</td>
+										<td class="num">{formatMs(t?.scrollback_scaling?.['1000000']?.rss_mib)}</td>
+										<td class="num">{formatMs(t?.vt_throughput?.dense_ascii?.median_mib_per_sec)}</td>
+										<td class="num">{formatMs(t?.vt_throughput?.sgr_color_flood?.median_mib_per_sec)}</td>
+										<td class="num">{formatMs(t?.vt_throughput?.alt_screen_tui?.median_mib_per_sec)}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</>
+			)
+		}
+
 		<SectionHeading id="window-scalability-sweep" level={3}>
 			Multi-window scalability sweep (1, 5, 10, 25 windows)
 		</SectionHeading>
@@ -158,35 +209,42 @@ const compositors = linux.environment?.display?.wayland_compositors ?? {};
 				<thead>
 					<tr>
 						<th>Window count</th>
-						<th>Classification</th>
-						<th class="num">Spawn latency p50 (ms)</th>
+						<th>Participant</th>
 						<th class="num">Daemon RSS (MiB)</th>
 						<th class="num">Clients RSS (MiB)</th>
 						<th class="num">Total RSS (MiB)</th>
-						<th class="num">Amortized marginal RSS / window (MiB)</th>
+						<th class="num">Marginal RSS / window (MiB)</th>
 					</tr>
 				</thead>
 				<tbody>
 					{
-						WINDOW_SWEEP_COUNTS.map((countKey) => {
-							const entry = sweep[countKey];
-							const cls = normalizeClassification(entry, hasFootClientData ? 'SKIPPED' : 'NOT_RUN');
-							return (
+						WINDOW_SWEEP_COUNTS.flatMap((countKey) => {
+							const fEntry = sweep[countKey];
+							const wEntry = wittySweep[countKey];
+							const rows = [];
+							if (wEntry) {
+								rows.push(
+									<tr class="row-highlight">
+										<td><code>{countKey} {countKey === '1' ? 'window' : 'windows'}</code></td>
+										<td><TerminalBrand name="witty" size="sm" highlight={true} /> <code>wittyclient</code></td>
+										<td class="num">{formatMs(wEntry?.server_total_rss?.daemon_rss_mib)}</td>
+										<td class="num">{formatMs(wEntry?.server_total_rss?.clients_rss_mib)}</td>
+										<td class="num">{formatMs(wEntry?.server_total_rss?.total_rss_mib)}</td>
+										<td class="num">{formatMs(wEntry?.server_total_rss?.amortized_marginal_rss_mib)}</td>
+									</tr>,
+								);
+							}
+							rows.push(
 								<tr>
 									<td><code>{countKey} {countKey === '1' ? 'window' : 'windows'}</code></td>
-									<td>
-										<ClassificationBadge
-											classification={cls}
-											title={entry?.skip_reason ?? 'Awaiting verified Schema 4.0.0 CI run'}
-										/>
-									</td>
-									<td class="num">{formatMs(entry?.spawn_latency?.p50_ms)}</td>
-									<td class="num">{formatMs(entry?.server_total_rss?.daemon_rss_mib)}</td>
-									<td class="num">{formatMs(entry?.server_total_rss?.clients_rss_mib)}</td>
-									<td class="num">{formatMs(entry?.server_total_rss?.total_rss_mib)}</td>
-									<td class="num">{formatMs(entry?.server_total_rss?.amortized_marginal_rss_mib)}</td>
-								</tr>
+									<td><TerminalBrand name="footclient" size="sm" /></td>
+									<td class="num">{formatMs(fEntry?.server_total_rss?.daemon_rss_mib)}</td>
+									<td class="num">{formatMs(fEntry?.server_total_rss?.clients_rss_mib)}</td>
+									<td class="num">{formatMs(fEntry?.server_total_rss?.total_rss_mib)}</td>
+									<td class="num">{formatMs(fEntry?.server_total_rss?.amortized_marginal_rss_mib)}</td>
+								</tr>,
 							);
+							return rows;
 						})
 					}
 				</tbody>

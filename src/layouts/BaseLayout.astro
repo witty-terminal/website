@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { title, description, canonicalPath = Astro.url.pathname } = Astro.props;
-const fullTitle = title === SITE.name ? 'Witty | The modern GPU terminal written in V' : `${title} | ${SITE.name}`;
+const fullTitle = title === SITE.name ? 'Witty | The fast native terminal for humans and AI agents' : `${title} | ${SITE.name}`;
 const normalizedPath = canonicalPath.endsWith('/') ? canonicalPath : `${canonicalPath}/`;
 const canonicalUrl = new URL(normalizedPath, SITE.url).toString();
 const currentPath = Astro.url.pathname;
