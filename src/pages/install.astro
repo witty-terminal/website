@@ -8,45 +8,221 @@ import { SITE } from '../data/site';
 
 <BaseLayout
 	title="Install"
-	description="Download and install Witty Terminal on macOS, Linux, Windows, Arch AUR, Homebrew, HorneroOS, or compile from source with V and FastC."
+	description="Install and update Witty Terminal on Linux, macOS, Windows, NixOS, Arch AUR, HorneroOS, Homebrew, Winget, Scoop, and AI coding agents via MCP."
 >
 	<section class="page-hero">
 		<div class="container">
 			<div class="eyebrow">Download and install</div>
 			<h1>Install Witty Terminal</h1>
 			<p>
-				Prebuilt archives are published on GitHub Releases for macOS, Linux, and Windows, alongside
-				official Homebrew, Arch Linux AUR, and HorneroOS channels.
+				Use the official SHA-256 verified one-line installer on Linux, macOS, or Windows, install
+				through your platform package manager, or grab signed archives from GitHub Releases.
 			</p>
-			<div style="margin-top: 24px; max-width: 780px;">
+			<div style="margin-top: 24px; max-width: 820px;">
 				<InstallTabs compact={true} />
 			</div>
+			<nav class="install-jump-nav" aria-label="Jump to platform guide">
+				<a href="#one-liner">One-liner</a>
+				<a href="#linux">Ubuntu / Linux</a>
+				<a href="#arch">Arch / HorneroOS</a>
+				<a href="#macos">macOS</a>
+				<a href="#windows">Windows</a>
+				<a href="#nixos">NixOS</a>
+				<a href="#mcp-registry">AI Agents (MCP)</a>
+				<a href="#quick-start">Quick start</a>
+				<a href="#source">Source</a>
+				<a href="#verify-downloads">Verify</a>
+			</nav>
 		</div>
 	</section>
 
 	<section class="page-section compact">
 		<div class="container">
-			<SectionHeading id="macos">macOS (Apple Silicon and Homebrew)</SectionHeading>
+			<SectionHeading id="one-liner">One-line installer and updater (Linux and macOS)</SectionHeading>
+			<p class="section-intro">
+				The official installer script detects your OS and CPU architecture, downloads the matching
+				GitHub Release archive, verifies its SHA-256 checksum against <code>SHA256SUMS</code>, and
+				sets up Witty cleanly. Re-run the exact same command anytime to update.
+			</p>
+
+			<CodeBlock
+				label="Linux and macOS (curl or wget)"
+				code={`# Using curl
+curl -fsSL https://witty-terminal.github.io/install.sh | sh
+
+# Using wget
+wget -qO- https://witty-terminal.github.io/install.sh | sh`}
+			/>
+
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>Flag</th>
+							<th>What it does</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>--user</code></td>
+							<td>Install into <code>~/.local</code> without <code>sudo</code>.</td>
+						</tr>
+						<tr>
+							<td><code>--prefix &lt;dir&gt;</code></td>
+							<td>Custom install prefix (default: <code>/usr/local</code> on Linux).</td>
+						</tr>
+						<tr>
+							<td><code>--version &lt;tag&gt;</code></td>
+							<td>Install a specific release tag such as <code>0.0.16</code> (default: <code>latest</code>).</td>
+						</tr>
+						<tr>
+							<td><code>--set-default</code></td>
+							<td>Register Witty as the default terminal on Debian/Ubuntu/GNOME desktops.</td>
+						</tr>
+						<tr>
+							<td><code>--uninstall</code></td>
+							<td>Remove installed Witty binaries and desktop integration while preserving <code>~/.config/witty</code>.</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<CodeBlock
+				label="Common installer flags"
+				code={`# User-local install without sudo
+curl -fsSL https://witty-terminal.github.io/install.sh | sh -s -- --user
+
+# Install and set as default terminal on Ubuntu / GNOME
+curl -fsSL https://witty-terminal.github.io/install.sh | sh -s -- --set-default
+
+# Update an existing installation (idempotent)
+curl -fsSL https://witty-terminal.github.io/install.sh | sh
+
+# Uninstall cleanly (keeps ~/.config/witty/config.witty intact)
+curl -fsSL https://witty-terminal.github.io/install.sh | sh -s -- --uninstall`}
+			/>
+
+			<ul class="install-bullets">
+				<li>Verifies downloaded release archives against <code>SHA256SUMS</code> before extracting.</li>
+				<li>Prebuilt Linux binaries require <code>glibc &gt;= 2.38</code>; on musl or older systems, use <a href="#nixos">Nix</a> or <a href="#source">build from source</a>.</li>
+				<li>Installs the <code>witty</code> binary, <code>wittyclient</code>, desktop entry, icons, and <code>xterm-witty</code> terminfo.</li>
+				<li>On Apple Silicon macOS, delegates to Homebrew when available (unless <code>--user</code>, <code>--prefix</code>, or <code>--version</code> is specified).</li>
+				<li>Idempotent updates: running the command again replaces binaries in place without overwriting your config.</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="linux">Ubuntu, Debian, Fedora, and generic Linux</SectionHeading>
+			<p class="section-intro">
+				Linux builds support OpenGL 4.3, a pure Wayland <code>wl_shm</code> software backend,
+				single-instance server/client windows, FreeType plus Fontconfig/HarfBuzz shaping, and
+				register the <code>com.witty_terminal.witty</code> desktop identity.
+			</p>
+
+			<SectionHeading id="linux-recommended" level={3} class="install-subheading">Option 1: One-line installer (recommended)</SectionHeading>
+			<p style="margin-top: 10px;">
+				Fastest path on Ubuntu, Debian, Fedora, Pop!_OS, and generic Linux (<code>x86_64</code> and
+				<code>aarch64</code>):
+			</p>
+			<CodeBlock
+				label="Ubuntu / Debian / Fedora / Generic Linux"
+				code={`curl -fsSL https://witty-terminal.github.io/install.sh | sh`}
+			/>
+
+			<SectionHeading id="pacstall" level={3} class="install-subheading">Option 2: Pacstall (Ubuntu and Debian)</SectionHeading>
+			<CodeBlock
+				label="Pacstall"
+				code={`pacstall -I witty-bin`}
+			/>
+
+			<SectionHeading id="linux-tarball" level={3} class="install-subheading">Option 3: Manual release tarball</SectionHeading>
+			<p style="margin-top: 10px;">
+				Prefer manual control? Release <code>0.0.16+</code> ships relocatable
+				<code>Exec=witty</code> desktop entries so extracting into <code>~/.local</code> or
+				<code>/usr/local</code> works cleanly without hardcoded build paths.
+			</p>
+			<CodeBlock
+				label="Linux x86_64 or aarch64 manual install"
+				code={`# Download (replace x86_64 with aarch64 on ARM64)
+curl -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-linux-x86_64.tar.gz
+tar -xzf witty-linux-x86_64.tar.gz
+
+# Copy binary and shared resources into ~/.local
+mkdir -p ~/.local
+cp -a witty/bin witty/share ~/.local/
+
+# Refresh desktop database and verify
+update-desktop-database ~/.local/share/applications 2>/dev/null || true
+witty --version`}
+			/>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="arch">Arch Linux, HorneroOS, and CachyOS</SectionHeading>
+			<p class="section-intro">
+				Arch-based distributions can install directly from the official AUR recipes maintained in
+				<a href={SITE.aurRepoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/aur-package</a>.
+				Both packages provide <code>witty</code> and conflict with each other; choose one.
+			</p>
+
+			<SectionHeading id="aur" level={3} class="install-subheading">AUR (yay or paru)</SectionHeading>
+			<CodeBlock
+				label="Arch Linux / CachyOS / EndeavourOS"
+				code={`# Prebuilt release binary (recommended)
+yay -S witty-bin
+# or with paru
+paru -S witty-bin
+
+# Compile from source against pinned V, vc, and vlang/ui commits
+yay -S witty`}
+			/>
+
+			<SectionHeading id="horneroos" level={3} class="install-subheading">HorneroOS native terminal option</SectionHeading>
+			<p style="margin-top: 10px;">
+				HorneroOS ships Witty integration out of the box through <code>witty-bin</code>, seeds
+				<code>/etc/skel/.config/witty/config.witty</code> with <code>theme = Hornero Dynamic</code>,
+				and pushes live Signal palette updates via <code>SIGUSR2</code>.
+			</p>
+			<CodeBlock
+				label="HorneroOS default terminal switch"
+				code={`horneroctl config default-apps set terminal witty --dry-run
+horneroctl config default-apps set terminal witty --yes`}
+			/>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="macos">macOS (Apple Silicon)</SectionHeading>
 			<p class="section-intro">
 				Witty on macOS ships as <code>Witty.app</code> using the native AppKit runtime, CoreText text
 				shaping, Display P3 color output, and a precompiled Metal shader library
 				(<code>witty.metallib</code>).
 			</p>
 
-			<SectionHeading id="homebrew" level={3} class="mt-top">Install with Homebrew</SectionHeading>
+			<SectionHeading id="homebrew" level={3} class="install-subheading">Install with Homebrew (recommended)</SectionHeading>
 			<p style="margin-top: 10px;">
-				The official <a href={SITE.homebrewRepoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/homebrew-tap</a>
+				The official
+				<a href={SITE.homebrewRepoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/homebrew-tap</a>
 				installs <code>Witty.app</code> and links the <code>witty</code> CLI on Apple Silicon macOS
 				and Linux <code>x86_64</code>.
 			</p>
 			<CodeBlock
-				label="Homebrew (macOS arm64 and Linux x86_64)"
-				code={`brew tap witty-terminal/tap
-brew install witty
+				label="Homebrew"
+				code={`brew install witty-terminal/tap/witty
 witty --version`}
 			/>
 
-			<SectionHeading id="macos-tarball" level={3}>Direct macOS release archive</SectionHeading>
+			<SectionHeading id="macos-tarball" level={3} class="install-subheading">Direct macOS release archive</SectionHeading>
+			<p style="margin-top: 10px;">
+				Release <code>{SITE.latestReleaseTag}</code> distributes Apple Silicon builds as
+				<code>witty-macos-arm64.tar.gz</code> (with Sigstore bundle and <code>SHA256SUMS</code>
+				checksum). Extract and move <code>Witty.app</code> into <code>/Applications</code>:
+			</p>
 			<CodeBlock
 				label="macOS arm64 tar.gz"
 				code={`curl -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-macos-arm64.tar.gz
@@ -64,72 +240,33 @@ mv Witty.app /Applications/
 
 	<section class="page-section compact">
 		<div class="container">
-			<SectionHeading id="linux">Linux (x86_64, aarch64, AUR, and HorneroOS)</SectionHeading>
-			<p class="section-intro">
-				Linux builds use OpenGL 4.3, FreeType, Fontconfig, HarfBuzz, X11 and Wayland clipboard fallback
-				(<code>wl-copy</code> / <code>wl-paste</code>), and register the
-				<code>com.witty_terminal.witty</code> desktop identity.
-			</p>
-
-			<SectionHeading id="aur" level={3}>Arch Linux AUR</SectionHeading>
-			<p style="margin-top: 10px;">
-				Official recipes live in
-				<a href={SITE.aurRepoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/aur-package</a>.
-				Both packages provide <code>witty</code> and conflict with each other; choose one.
-			</p>
-			<CodeBlock
-				label="Arch Linux (yay or paru)"
-				code={`# Prebuilt release binary (fast install, x86_64 and aarch64 when published)
-yay -S witty-bin
-
-# Compile from source against pinned V, vc, and vlang/ui commits
-yay -S witty`}
-			/>
-
-			<SectionHeading id="horneroos" level={3}>HorneroOS native terminal option</SectionHeading>
-			<p style="margin-top: 10px;">
-				HorneroOS ships Witty integration out of the box through <code>witty-bin</code>, seeds
-				<code>/etc/skel/.config/witty/config.witty</code> with <code>theme = Hornero Dynamic</code>,
-				and pushes live Signal palette updates via <code>SIGUSR2</code>.
-			</p>
-			<CodeBlock
-				label="HorneroOS default terminal switch"
-				code={`horneroctl config default-apps set terminal witty --dry-run
-horneroctl config default-apps set terminal witty --yes`}
-			/>
-
-			<SectionHeading id="linux-tarball" level={3}>Generic Linux tarballs (x86_64 and aarch64)</SectionHeading>
-			<CodeBlock
-				label="Linux x86_64 or aarch64"
-				code={`# For x86_64
-curl -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-linux-x86_64.tar.gz
-tar -xzf witty-linux-x86_64.tar.gz
-
-# For aarch64 (published on signed releases)
-curl -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-linux-aarch64.tar.gz
-tar -xzf witty-linux-aarch64.tar.gz`}
-			/>
-		</div>
-	</section>
-
-	<section class="page-section compact">
-		<div class="container">
 			<SectionHeading id="windows">Windows (x86_64 and aarch64)</SectionHeading>
 			<p class="section-intro">
-				Windows releases ship complete ZIP archives for the desktop terminal plus separate
-				<code>libwitty-vt.dll</code> archives for embedders. An OpenGL 4.3 graphics driver is required.
+				Windows releases use ConPTY VT passthrough, DirectWrite shaping, and DWM Mica/Acrylic
+				support. An OpenGL 4.3 graphics driver is required.
 			</p>
+
+			<SectionHeading id="windows-pkg" level={3} class="install-subheading">Winget, Scoop, and PowerShell one-liner</SectionHeading>
 			<CodeBlock
-				label="PowerShell (Windows package managers)"
+				label="PowerShell (Winget, Scoop, or one-liner)"
 				code={`# Winget
 winget install WittyTerminal.Witty
 
 # Scoop
 scoop bucket add witty https://github.com/witty-terminal/scoop-bucket
-scoop install witty`}
+scoop install witty/witty
+
+# Official PowerShell one-line installer (SHA-256 verified, adds to user PATH)
+irm https://witty-terminal.github.io/install.ps1 | iex
+
+# Pin a specific version or uninstall (preserves user config)
+& ([scriptblock]::Create((irm https://witty-terminal.github.io/install.ps1))) -Version 0.0.16
+& ([scriptblock]::Create((irm https://witty-terminal.github.io/install.ps1))) -Uninstall`}
 			/>
+
+			<SectionHeading id="windows-zip" level={3} class="install-subheading">Portable ZIP archive</SectionHeading>
 			<CodeBlock
-				label="PowerShell (Windows x86_64 archive)"
+				label="PowerShell (Windows x86_64 portable archive)"
 				code={`curl.exe -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-windows-x86_64.zip
 Expand-Archive -Path witty-windows-x86_64.zip -DestinationPath .\\witty-release
 .\\witty-release\\witty\\bin\\witty.exe --version`}
@@ -138,7 +275,7 @@ Expand-Archive -Path witty-windows-x86_64.zip -DestinationPath .\\witty-release
 				Extract the entire ZIP archive before running <code>witty\bin\witty.exe</code> so bundled
 				resources, shaders, and runtime libraries remain relative to the binary. Separate
 				<code>witty-vt-windows-x86_64.zip</code> and <code>witty-vt-windows-aarch64.zip</code>
-				archives are published alongside desktop builds on
+				embedding archives ship on
 				<a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 			</p>
 		</div>
@@ -146,19 +283,163 @@ Expand-Archive -Path witty-windows-x86_64.zip -DestinationPath .\\witty-release
 
 	<section class="page-section compact">
 		<div class="container">
-			<SectionHeading id="mcp-registry">AI Agents &amp; Official MCP Registry</SectionHeading>
+			<SectionHeading id="nixos">NixOS and Nix flakes</SectionHeading>
+			<p class="section-intro">
+				The repository includes a <code>flake.nix</code> for <code>x86_64-linux</code> and
+				<code>aarch64-linux</code> with pinned V 0.5.3, <code>vc</code>, and <code>vlang/ui</code>
+				inputs, exporting <code>packages.default</code>, <code>apps.default</code>,
+				<code>overlays.default</code>, and <code>devShells.default</code>.
+			</p>
+			<CodeBlock
+				label="Run directly with Nix"
+				code={`nix run github:witty-terminal/witty`}
+			/>
+			<CodeBlock
+				label="flake.nix overlay snippet"
+				code={`{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    witty.url = "github:witty-terminal/witty";
+  };
+
+  outputs = { nixpkgs, witty, ... }: {
+    nixosConfigurations.my-host = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        {
+          nixpkgs.overlays = [ witty.overlays.default ];
+          environment.systemPackages = [ pkgs.witty ];
+        }
+      ];
+    };
+  };
+}`}
+			/>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="mcp-registry">AI coding agents (MCP)</SectionHeading>
 			<p class="section-intro">
 				Witty ships an opt-in local stdio MCP server (<code>io.github.witty-terminal/witty-mcp</code>)
 				for headless terminal sessions, screen snapshots, incremental diffs, and waits.
 			</p>
 			<CodeBlock
-				label="MCP Registry identifier & signed .mcpb release bundles"
-				code={`# Official MCP Registry server name
+				label="Official MCP Registry, signed .mcpb bundles, and CLI"
+				code={`# Official MCP Registry identifier
 io.github.witty-terminal/witty-mcp
 
-# Example signed .mcpb bundle (Linux x86_64, 0.0.16)
+# Start the local stdio MCP server from an installed binary
+witty mcp
+
+# Download a signed .mcpb bundle (example: Linux x86_64, 0.0.16)
 curl -fsSLO https://github.com/witty-terminal/witty/releases/download/0.0.16/witty-mcp-linux-x86_64.mcpb`}
 			/>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="quick-start">Post-install quick start</SectionHeading>
+			<p class="section-intro">
+				Everything you need right after installing Witty: generate a starter config, explore themes
+				and fonts, reload live, zoom cleanly, handle remote SSH hosts, and remember window geometry.
+			</p>
+
+			<div class="ledger-grid">
+				<div class="ledger-item">
+					<div class="ledger-kicker">Starter config</div>
+					<SectionHeading id="starter-config" level={3}>Generate config.witty</SectionHeading>
+					<p>
+						Create a commented starter configuration at <code>~/.config/witty/config.witty</code>
+						without overwriting an existing file.
+					</p>
+					<CodeBlock
+						label="Starter configuration"
+						code={`witty +init-config`}
+					/>
+				</div>
+
+				<div class="ledger-item">
+					<div class="ledger-kicker">Discovery and checks</div>
+					<SectionHeading id="themes-fonts-config" level={3}>Themes, fonts, and validation</SectionHeading>
+					<p>
+						Browse bundled themes and system fonts, validate edits before reloading, or inspect
+						every documented default option.
+					</p>
+					<CodeBlock
+						label="Inspect options"
+						code={`witty +list-themes
+witty +list-fonts
+witty +validate-config
+witty +show-config --default --docs`}
+					/>
+				</div>
+
+				<div class="ledger-item">
+					<div class="ledger-kicker">Shortcuts</div>
+					<SectionHeading id="shortcuts-reload" level={3}>Live reload and font zoom</SectionHeading>
+					<p>
+						Apply changes to <code>config.witty</code> immediately without restarting your session,
+						and resize text on the fly:
+					</p>
+					<ul class="install-bullets">
+						<li>Reload configuration: <code>Ctrl+Shift+,</code></li>
+						<li>Zoom in: <code>Ctrl+=</code> or <code>Ctrl++</code></li>
+						<li>Zoom out: <code>Ctrl+-</code></li>
+						<li>Reset font size: <code>Ctrl+0</code></li>
+					</ul>
+				</div>
+
+				<div class="ledger-item">
+					<div class="ledger-kicker">Remote SSH</div>
+					<SectionHeading id="remote-ssh" level={3}>Automatic terminfo for SSH</SectionHeading>
+					<p>
+						Use <code>witty +ssh</code> to connect to remote hosts cleanly: it checks a local cache
+						and installs <code>xterm-witty</code> terminfo automatically on first connection.
+					</p>
+					<CodeBlock
+						label="Remote SSH with auto-cached terminfo"
+						code={`witty +ssh user@host`}
+					/>
+					<p style="margin-bottom: 0; font-size: 0.9rem;">
+						Fallback for locked-down hosts where terminfo installation is unavailable: set
+						<code>term = xterm-256color</code> in <code>~/.config/witty/config.witty</code>.
+					</p>
+				</div>
+
+				<div class="ledger-item">
+					<div class="ledger-kicker">Window geometry</div>
+					<SectionHeading id="window-state" level={3}>Remember window size and position</SectionHeading>
+					<p>
+						Persist your preferred window dimensions and placement across restarts in
+						<code>~/.config/witty/config.witty</code>:
+					</p>
+					<CodeBlock
+						label="~/.config/witty/config.witty"
+						code={`window-save-state = always`}
+					/>
+				</div>
+
+				<div class="ledger-item">
+					<div class="ledger-kicker">Lifecycle</div>
+					<SectionHeading id="update-uninstall" level={3}>Updating and uninstalling</SectionHeading>
+					<p>
+						Re-run the one-line installer or your package manager to upgrade cleanly. Your
+						configuration under <code>~/.config/witty</code> is preserved on both updates and
+						uninstalls.
+					</p>
+					<CodeBlock
+						label="Update or remove"
+						code={`# Update (one-liner)
+curl -fsSL https://witty-terminal.github.io/install.sh | sh
+
+# Uninstall (keeps config)
+curl -fsSL https://witty-terminal.github.io/install.sh | sh -s -- --uninstall`}
+					/>
+				</div>
+			</div>
 		</div>
 	</section>
 

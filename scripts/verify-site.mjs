@@ -36,6 +36,8 @@ const REQUIRED_ROUTES = [
 	'images/logos/vlang.svg',
 	'favicon.svg',
 	'favicon.png',
+	'install.sh',
+	'install.ps1',
 	'.nojekyll',
 	'sitemap-index.xml',
 ];
