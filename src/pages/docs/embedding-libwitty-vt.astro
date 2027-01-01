@@ -1,0 +1,152 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+const toc = [
+	{ id: 'overview', label: 'C11 ABI overview' },
+	{ id: 'headers', label: 'Header modules' },
+	{ id: 'linking-c', label: 'Linking from C and C++' },
+	{ id: 'linking-other', label: 'Rust, Go, and Zig' },
+	{ id: 'wasm', label: 'wasm32_emscripten zero-GC build' },
+	{ id: 'roadmap', label: 'Roadmap and stability' },
+];
+---
+
+<DocsLayout
+	title="Embedding libwitty-vt"
+	description="Embed Witty's VT parser and terminal engine via the C11 ABI (include/witty/vt.h), shared/static libraries, wasm32_emscripten zero-GC build, and C/C++/Rust/Go/Zig."
+	toc={toc}
+>
+	<SectionHeading id="overview">C11 ABI overview</SectionHeading>
+	<p>
+		<code>libwitty-vt</code> exposes Witty's VT parser, key encoder, SGR/OSC parsers, paste safety
+		checks, terminal state, and scrollback over a C11 ABI defined in
+		<code>include/witty/vt.h</code> (implemented in <code>cmd/libwitty_vt/lib_vt_c.v</code>).
+	</p>
+	<p>
+		Prebuilt Windows archives (<code>witty-vt-windows-x86_64.zip</code> and
+		<code>witty-vt-windows-aarch64.zip</code>) ship on every signed GitHub Release alongside the
+		desktop binary. On Linux and macOS, <code>libwitty-vt.so</code> / <code>libwitty-vt.dylib</code>
+		and headers install under <code>lib/</code> and <code>include/witty/</code>.
+	</p>
+	<div class="callout warn">
+		<div class="callout-title">API stability notice</div>
+		<p>
+			<code>include/witty/vt.h</code> is actively evolving. Pin exact release tags when embedding
+			in production applications.
+		</p>
+	</div>
+
+	<SectionHeading id="headers">Header modules</SectionHeading>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>Header</th>
+					<th>Functionality</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><code>witty/vt/version.h</code>, <code>result.h</code>, <code>allocator.h</code></td>
+					<td>ABI version queries (<code>witty_vt_abi_version</code>, <code>witty_vt_version_string</code>), status codes, custom allocators</td>
+				</tr>
+				<tr>
+					<td><code>witty/vt/osc.h</code>, <code>sgr.h</code>, <code>color.h</code></td>
+					<td>OSC command parser, SGR styling attributes, and color types</td>
+				</tr>
+				<tr>
+					<td><code>witty/vt/key.h</code>, <code>paste.h</code></td>
+					<td>Kitty keyboard protocol encoder and paste safety validation</td>
+				</tr>
+				<tr>
+					<td><code>witty/vt/terminal.h</code>, <code>render.h</code>, <code>snapshot.h</code>, <code>formatter.h</code></td>
+					<td>Terminal state machine, render snapshots, and formatted output</td>
+				</tr>
+				<tr>
+					<td><code>witty/vt/search.h</code>, <code>selection.h</code>, <code>grid_ref.h</code>, <code>kitty_graphics.h</code></td>
+					<td>Search, selection, grid references, and Kitty graphics headers</td>
+				</tr>
+				<tr>
+					<td><code>witty/vt/wasm.h</code></td>
+					<td>WebAssembly convenience helpers</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<SectionHeading id="linking-c">Linking from C and C++</SectionHeading>
+	<CodeBlock
+		label="minimal.c"
+		code={`#include <stdio.h>
+#include <witty/vt.h>
+
+int main(void) {
+    printf("libwitty-vt %s (abi=%u)\\n",
+           witty_vt_version_string(),
+           witty_vt_abi_version());
+    return 0;
+}`}
+	/>
+	<CodeBlock
+		label="Compile and link with pkg-config or direct flags"
+		code={`# Using pkg-config (Linux prefix install)
+cc minimal.c $(pkg-config --cflags --libs libwitty-vt) -o minimal
+
+# Or explicit paths
+cc minimal.c -I/usr/local/include -L/usr/local/lib -lwitty-vt -Wl,-rpath,/usr/local/lib -o minimal`}
+	/>
+	<p>
+		<code>include/witty/vt.h</code> wraps declarations in <code>extern "C"</code> for direct use
+		from C++.
+	</p>
+
+	<SectionHeading id="linking-other">Rust, Go, and Zig</SectionHeading>
+	<CodeBlock
+		label="Rust FFI declaration"
+		code={`#[link(name = "witty-vt")]
+extern "C" {
+    fn witty_vt_abi_version() -> u32;
+    fn witty_vt_version_string() -> *const std::ffi::c_char;
+}`}
+	/>
+	<CodeBlock
+		label="Go cgo"
+		code={`/*
+#cgo pkg-config: libwitty-vt
+#include <witty/vt.h>
+*/
+import "C"
+import "fmt"
+
+func main() {
+    fmt.Println(C.GoString(C.witty_vt_version_string()), C.witty_vt_abi_version())
+}`}
+	/>
+	<CodeBlock
+		label="Zig build.zig snippet"
+		code={`exe.addIncludePath(.{ .cwd_relative = "/usr/local/include" });
+exe.addLibraryPath(.{ .cwd_relative = "/usr/local/lib" });
+exe.linkSystemLibrary("witty-vt");
+exe.linkLibC();`}
+	/>
+
+	<SectionHeading id="wasm">wasm32_emscripten zero-GC build</SectionHeading>
+	<p>
+		Witty targets <code>wasm32_emscripten</code> in CI with a zero-GC custom allocator
+		(<code>cmd/libwitty_vt/lib_allocator_wasm32.v</code>) and WebAssembly helpers declared in
+		<code>include/witty/vt/wasm.h</code>, enabling browser-based VT parsing and terminal widgets
+		without shipping a garbage collector runtime.
+	</p>
+
+	<SectionHeading id="roadmap">Roadmap and stability</SectionHeading>
+	<p>
+		Upcoming expansion of runtime C11 exports (search, selection, tracked pins, Kitty graphics,
+		<code>begin</code>/<code>end_update</code>) and language SDKs (WASM, Rust, Python, Node) is
+		tracked in
+		<a href="https://github.com/witty-terminal/witty/blob/master/ROADMAP.md" target="_blank" rel="noopener noreferrer">
+			ROADMAP.md
+		</a>.
+	</p>
+</DocsLayout>

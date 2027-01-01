@@ -1,0 +1,128 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+const toc = [
+	{ id: 'install-macos', label: 'Install on Apple Silicon' },
+	{ id: 'feature-mapping', label: 'iTerm2 features in Witty' },
+	{ id: 'quick-terminal-visor', label: 'Quick Terminal (visor dropdown)' },
+	{ id: 'tmux-cc', label: 'tmux -CC control mode' },
+	{ id: 'macos-config', label: 'Option-as-Alt, themes, and state' },
+];
+---
+
+<DocsLayout
+	title="Switching from iTerm2"
+	description="Migrate from iTerm2 to Witty on macOS Apple Silicon: Homebrew install, 26.7 MiB Metal + Display P3 binary, Quick Terminal visor, tmux -CC, Option-as-Alt, and OSC 52."
+	toc={toc}
+>
+	<SectionHeading id="install-macos">Install on Apple Silicon</SectionHeading>
+	<p>
+		Witty on macOS targets Apple Silicon (<code>arm64</code>) using native AppKit, CoreText text
+		shaping, Display P3 rendering, and a precompiled Metal shader library (<code>witty.metallib</code>)
+		in a self-contained <strong>26.7 MiB</strong> binary.
+	</p>
+	<CodeBlock
+		label="Install with Homebrew (or one-line installer)"
+		code={`brew install witty-terminal/tap/witty
+# or
+curl -fsSL https://witty-terminal.github.io/install.sh | sh
+
+# Generate starter config
+witty +init-config`}
+	/>
+
+	<SectionHeading id="feature-mapping">iTerm2 features in Witty</SectionHeading>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>iTerm2 feature</th>
+					<th>Witty equivalent</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Hotkey Window (Visor)</td>
+					<td><code>toggle_quick_terminal</code> with global hotkey</td>
+				</tr>
+				<tr>
+					<td><code>tmux -CC</code> integration</td>
+					<td>Built-in <code>tmux -CC</code> control mode (native tabs &amp; splits)</td>
+				</tr>
+				<tr>
+					<td>Split panes</td>
+					<td><code>Cmd+D</code> (right), <code>Cmd+Shift+D</code> (down), <code>Cmd+Shift+Enter</code> (zoom)</td>
+				</tr>
+				<tr>
+					<td>Broadcast input to all panes</td>
+					<td><code>toggle_broadcast_input</code></td>
+				</tr>
+				<tr>
+					<td>Left/Right Option key as Esc+</td>
+					<td><code>macos-option-as-alt = true</code> (or <code>left</code> / <code>right</code>)</td>
+				</tr>
+				<tr>
+					<td>Shell Integration</td>
+					<td>Built-in Bash, Zsh, Fish, Elvish, Nushell, and PowerShell scripts</td>
+				</tr>
+				<tr>
+					<td>Remember window frames</td>
+					<td><code>window-save-state = always</code></td>
+				</tr>
+				<tr>
+					<td>OSC 52 clipboard access</td>
+					<td><code>clipboard-read = ask</code> and <code>clipboard-write = allow</code></td>
+				</tr>
+				<tr>
+					<td>Copy mode / Vim selection</td>
+					<td><code>toggle_vi_mode</code></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<SectionHeading id="quick-terminal-visor">Quick Terminal (visor dropdown)</SectionHeading>
+	<p>
+		Bind a global shortcut so Witty slides down over any active macOS app while keeping your shell
+		session persistent across toggles:
+	</p>
+	<CodeBlock
+		label="~/.config/witty/config.witty (or ~/Library/Application Support/com.witty_terminal.witty/config.witty)"
+		code={`keybind = global:cmd+backquote=toggle_quick_terminal
+quick-terminal-position = top
+quick-terminal-size = 45%
+quick-terminal-autohide = true`}
+	/>
+
+	<SectionHeading id="tmux-cc">tmux -CC control mode</SectionHeading>
+	<p>
+		Connect to remote hosts with automatic <code>xterm-witty</code> terminfo setup and open tmux
+		windows directly as native Witty tabs and splits:
+	</p>
+	<CodeBlock
+		label="Remote tmux control mode"
+		code={`witty +ssh user@host
+tmux -CC new-session -A -s dev`}
+	/>
+
+	<SectionHeading id="macos-config">Option-as-Alt, themes, and state</SectionHeading>
+	<CodeBlock
+		label="Recommended macOS starter config"
+		code={`font-family = JetBrains Mono
+font-size = 13
+theme = Witty Night
+macos-option-as-alt = left
+window-save-state = always
+window-inherit-working-directory = true
+confirm-close-surface = false
+clipboard-read = ask
+clipboard-write = allow
+
+# Reload live with Cmd+Shift+,
+keybind = cmd+shift+space=toggle_vi_mode
+keybind = cmd+shift+u=activate_hints:url
+keybind = cmd+shift+b=toggle_broadcast_input`}
+	/>
+</DocsLayout>

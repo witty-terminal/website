@@ -1,0 +1,230 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+const toc = [
+	{ id: 'default-shortcuts', label: 'Default shortcuts' },
+	{ id: 'custom-syntax', label: 'Custom keybind syntax and chords' },
+	{ id: 'vi-copy-mode', label: 'Vi copy mode' },
+	{ id: 'keyboard-hints', label: 'Keyboard hints mode' },
+	{ id: 'scrollback-search', label: 'Scrollback search and pager' },
+	{ id: 'broadcast-input', label: 'Split broadcast input' },
+	{ id: 'quick-terminal', label: 'Quick Terminal dropdown' },
+];
+---
+
+<DocsLayout
+	title="Keybindings and modes"
+	description="Master Witty shortcuts, custom keybind chords, Vi copy mode, keyboard hints for URLs/paths/hashes, regex scrollback search, split broadcast input, and Quick Terminal."
+	toc={toc}
+>
+	<SectionHeading id="default-shortcuts">Default shortcuts</SectionHeading>
+	<p>
+		Run <code>witty +list-keybinds --default</code> to print every built-in binding for your OS, or
+		<code>witty +list-actions --docs</code> to inspect all available action names. Common defaults:
+	</p>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>Action</th>
+					<th>Linux / Windows</th>
+					<th>macOS</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Copy / Paste</td>
+					<td><code>Ctrl+Shift+C</code> / <code>Ctrl+Shift+V</code></td>
+					<td><code>Cmd+C</code> / <code>Cmd+V</code></td>
+				</tr>
+				<tr>
+					<td>Reload config</td>
+					<td><code>Ctrl+Shift+,</code></td>
+					<td><code>Cmd+Shift+,</code></td>
+				</tr>
+				<tr>
+					<td>Zoom in / out / reset</td>
+					<td><code>Ctrl+=</code> (<code>Ctrl++</code>) / <code>Ctrl+-</code> / <code>Ctrl+0</code></td>
+					<td><code>Cmd+=</code> / <code>Cmd+-</code> / <code>Cmd+0</code></td>
+				</tr>
+				<tr>
+					<td>New tab / window</td>
+					<td><code>Ctrl+Shift+T</code> / <code>Ctrl+Shift+N</code></td>
+					<td><code>Cmd+T</code> / <code>Cmd+N</code></td>
+				</tr>
+				<tr>
+					<td>Split right / down</td>
+					<td><code>Ctrl+Shift+O</code> / <code>Ctrl+Shift+E</code></td>
+					<td><code>Cmd+D</code> / <code>Cmd+Shift+D</code></td>
+				</tr>
+				<tr>
+					<td>Zoom active split</td>
+					<td><code>Ctrl+Shift+Enter</code></td>
+					<td><code>Cmd+Shift+Enter</code></td>
+				</tr>
+				<tr>
+					<td>Close surface</td>
+					<td><code>Ctrl+Shift+W</code></td>
+					<td><code>Cmd+W</code></td>
+				</tr>
+				<tr>
+					<td>Terminal inspector</td>
+					<td><code>Ctrl+Shift+I</code></td>
+					<td><code>Cmd+Option+I</code></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<SectionHeading id="custom-syntax">Custom keybind syntax and chords</SectionHeading>
+	<p>
+		Use <code>keybind = trigger=action</code> in <code>config.witty</code>. Chain keys with
+		<code>&gt;</code> for tmux-style leader chords. After <code>multi-key-hint-delay</code> (default
+		<code>500ms</code>), Witty shows continuation hints for all valid follow-up keys.
+	</p>
+	<CodeBlock
+		label="Chords, key tables, and unbinding"
+		code={`# Replace an existing binding or clear it
+keybind = ctrl+shift+f=unbind
+keybind = ctrl+shift+f=start_search
+
+# Multi-key leader sequence with continuation hints
+multi-key-hint-delay = 350ms
+keybind = ctrl+a>c=new_tab
+keybind = ctrl+a>v=new_split:right
+keybind = ctrl+a>s=new_split:down
+keybind = ctrl+a>z=toggle_split_zoom
+keybind = ctrl+a>escape=end_key_sequence
+
+# Jump between OSC 133 shell prompts
+keybind = ctrl+shift+up=jump_to_prompt:-1
+keybind = ctrl+shift+down=jump_to_prompt:1`}
+	/>
+
+	<SectionHeading id="vi-copy-mode">Vi copy mode</SectionHeading>
+	<p>
+		Navigate and yank from scrollback without touching the mouse using
+		<code>toggle_vi_mode</code>:
+	</p>
+	<CodeBlock
+		label="Enable Vi copy mode"
+		code={`keybind = ctrl+shift+space=toggle_vi_mode`}
+	/>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>Keys</th>
+					<th>Behavior</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><code>h / j / k / l</code></td>
+					<td>Move cursor by cell</td>
+				</tr>
+				<tr>
+					<td><code>w / b / e</code> and <code>W / B / E</code></td>
+					<td>Jump by word or WORD</td>
+				</tr>
+				<tr>
+					<td><code>0 / ^ / $</code></td>
+					<td>Line start, first non-blank, line end</td>
+				</tr>
+				<tr>
+					<td><code>gg / G</code> and <code>H / M / L</code></td>
+					<td>Top/bottom of scrollback, top/middle/bottom of viewport</td>
+				</tr>
+				<tr>
+					<td><code>Ctrl+u / Ctrl+d</code> and <code>Ctrl+b / Ctrl+f</code></td>
+					<td>Half-page and full-page scroll</td>
+				</tr>
+				<tr>
+					<td><code>[ / ]</code></td>
+					<td>Jump to previous or next shell prompt (OSC 133)</td>
+				</tr>
+				<tr>
+					<td><code>/</code>, <code>?</code>, <code>n</code>, <code>N</code></td>
+					<td>Search forward/backward and repeat match</td>
+				</tr>
+				<tr>
+					<td><code>v / V / Ctrl+v</code></td>
+					<td>Character, line, or rectangular block selection</td>
+				</tr>
+				<tr>
+					<td><code>y</code>, <code>q</code>, <code>Escape</code></td>
+					<td>Yank selection to clipboard or exit Vi mode</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<SectionHeading id="keyboard-hints">Keyboard hints mode</SectionHeading>
+	<p>
+		Label visible matches directly in the viewport and act on them with 1-2 keystrokes using
+		<code>activate_hints</code>. Built-in matchers: <code>url</code>, <code>path</code>,
+		<code>line</code> (file with line number), <code>hash</code>, and <code>custom</code> (uses
+		<code>hint-pattern</code>). Append <code>:open</code>, <code>:copy</code>, or
+		<code>:insert</code> to choose the action (URLs default to open; others default to copy).
+	</p>
+	<CodeBlock
+		label="Keyboard hints configuration"
+		code={`keybind = ctrl+shift+u=activate_hints:url
+keybind = ctrl+shift+p=activate_hints:path:insert
+keybind = ctrl+shift+l=activate_hints:line:copy
+keybind = ctrl+shift+h=activate_hints:hash:copy
+
+# Custom regex hint matcher
+hint-pattern = ISSUE-[0-9]+
+keybind = ctrl+shift+k=activate_hints:custom:copy`}
+	/>
+	<p>
+		While hints are active, type the label characters to trigger the match, press
+		<code>Backspace</code> to edit a prefix, or press <code>Escape</code> to cancel.
+	</p>
+
+	<SectionHeading id="scrollback-search">Scrollback search and pager</SectionHeading>
+	<p>
+		Witty supports live scrollback search (with regex and case-sensitive search plus scrollbar match
+		ticks landed on <code>master</code> for <code>0.0.17</code>) and exporting the scrollback,
+		screen, or selection to a temporary file or external pager via <code>scrollback-pager</code>:
+	</p>
+	<CodeBlock
+		label="Search and scrollback export bindings"
+		code={`keybind = ctrl+shift+f=start_search
+keybind = escape=end_search
+keybind = ctrl+shift+g=write_scrollback_file:open
+
+# Optional external pager (master / 0.0.17+)
+scrollback-pager = less -R`}
+	/>
+
+	<SectionHeading id="broadcast-input">Split broadcast input</SectionHeading>
+	<p>
+		Send keystrokes and pastes to every split pane in the active tab simultaneously using
+		<code>toggle_broadcast_input</code>. A visible badge displays the exact recipient count; toggle
+		again to return input strictly to the focused pane.
+	</p>
+	<CodeBlock
+		label="Bind split broadcast input"
+		code={`keybind = ctrl+shift+b=toggle_broadcast_input`}
+	/>
+
+	<SectionHeading id="quick-terminal">Quick Terminal dropdown</SectionHeading>
+	<p>
+		The Quick Terminal reuses a single persistent shell session across show/hide toggles:
+	</p>
+	<ul>
+		<li><strong>macOS:</strong> bind <code>keybind = global:cmd+backquote=toggle_quick_terminal</code>.</li>
+		<li><strong>Linux (Wayland):</strong> bind your compositor shortcut (Hyprland, Niri, Sway) to <code>witty +toggle-quick-terminal</code> (requires <code>zwlr_layer_shell_v1</code> v4+). Use <code>--class=NAME</code> or <code>--socket=PATH</code> for a second independent dropdown.</li>
+		<li><strong>Windows:</strong> bind <code>keybind = global:ctrl+alt+backquote=toggle_quick_terminal</code>.</li>
+	</ul>
+	<CodeBlock
+		label="Quick Terminal geometry"
+		code={`quick-terminal-position = top
+quick-terminal-size = 45%
+quick-terminal-autohide = true`}
+	/>
+</DocsLayout>

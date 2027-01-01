@@ -5,63 +5,107 @@ import CodeBlock from '../../components/CodeBlock.astro';
 
 const toc = [
 	{ id: 'install-witty', label: 'Install Witty' },
-	{ id: 'first-run', label: 'First run and sanity check' },
+	{ id: 'starter-config', label: 'Generate starter config' },
+	{ id: 'first-checks', label: 'Themes, fonts, and checks' },
+	{ id: 'reload-zoom', label: 'Hot-reload and font zoom' },
+	{ id: 'remote-ssh', label: 'Remote SSH setup' },
 	{ id: 'shell-integration', label: 'Shell integration' },
-	{ id: 'cli-flags', label: 'CLI flags and actions' },
-	{ id: 'screenshot-capture', label: 'Headless screenshot capture' },
+	{ id: 'next-steps', label: 'Next steps' },
 ];
 ---
 
 <DocsLayout
 	title="Getting started"
-	description="Install Witty Terminal, verify your build and font setup, enable shell integration, and learn the core CLI flags."
+	description="Install Witty with the one-line installer, generate config.witty, hot-reload live, browse themes and fonts, and connect over SSH with automatic terminfo."
 	toc={toc}
 >
 	<SectionHeading id="install-witty">Install Witty</SectionHeading>
 	<p>
-		Choose your platform package manager or grab a prebuilt archive from the
-		<a href="/install/">Install page</a>. Homebrew and AUR handle binary placement and desktop entries
-		automatically.
+		The fastest path on Linux and macOS is the SHA-256 verified one-line installer. Re-run the exact
+		same command anytime to update while keeping <code>~/.config/witty</code> intact. See the
+		<a href="/install/">Install page</a> for NixOS, Pacstall, Windows ZIP, and signed release verification.
 	</p>
 	<CodeBlock
-		label="Quick install examples"
-		code={`# macOS (Apple Silicon) and Linux x86_64 via Homebrew
-brew tap witty-terminal/tap && brew install witty
+		label="Quick install across platforms"
+		code={`# Linux and macOS (one-line installer and updater)
+curl -fsSL https://witty-terminal.github.io/install.sh | sh
 
-# Arch Linux via AUR
-yay -S witty-bin`}
+# User-local install without sudo
+curl -fsSL https://witty-terminal.github.io/install.sh | sh -s -- --user
+
+# Arch Linux / HorneroOS / CachyOS
+yay -S witty-bin
+
+# macOS Apple Silicon (Homebrew)
+brew install witty-terminal/tap/witty
+
+# Windows (PowerShell, Winget, or Scoop)
+irm https://witty-terminal.github.io/install.ps1 | iex
+winget install WittyTerminal.Witty
+scoop bucket add witty https://github.com/witty-terminal/scoop-bucket && scoop install witty/witty`}
 	/>
 
-	<SectionHeading id="first-run">First run and sanity check</SectionHeading>
+	<SectionHeading id="starter-config">Generate starter config</SectionHeading>
 	<p>
-		Before customizing your configuration, confirm that Witty sees your GPU renderer, font engine,
-		and bundled themes directory:
+		Create a commented starter configuration at <code>~/.config/witty/config.witty</code> (or
+		<code>~/Library/Application Support/com.witty_terminal.witty/config.witty</code> on macOS).
+		Existing files are never overwritten unless you pass <code>--force</code>.
 	</p>
 	<CodeBlock
-		label="Verify installation"
+		label="Create and validate config.witty"
+		code={`witty +init-config
+witty +validate-config`}
+	/>
+	<p>
+		Use <code>witty +init-config --stdout</code> to preview the template without creating files, or
+		<code>witty +edit-config</code> to open your config in <code>$VISUAL</code> / <code>$EDITOR</code>.
+	</p>
+
+	<SectionHeading id="first-checks">Themes, fonts, and checks</SectionHeading>
+	<p>
+		Inspect your installation, discover built-in color palettes, confirm font matching order, and
+		explore documented defaults directly from the CLI:
+	</p>
+	<CodeBlock
+		label="Inspect version, themes, fonts, and options"
 		code={`witty --version
-witty +validate-config
-witty +list-themes --plain | head -n 10
-witty +list-fonts --family "JetBrains Mono"`}
+witty +list-themes
+witty +list-themes --plain --color=dark | head -n 10
+witty +list-fonts --family "JetBrains Mono"
+witty +show-face --string "-> == != <= >="
+witty +show-config font-size background
+witty +show-config --default --docs | less`}
+	/>
+
+	<SectionHeading id="reload-zoom">Hot-reload and font zoom</SectionHeading>
+	<ul>
+		<li><strong>Reload configuration live:</strong> <code>Ctrl+Shift+,</code> (Linux/Windows) or <code>Cmd+Shift+,</code> (macOS), or <code>kill -USR2 $(pidof witty)</code> on Linux.</li>
+		<li><strong>Zoom in / out / reset:</strong> <code>Ctrl+=</code> or <code>Ctrl++</code>, <code>Ctrl+-</code>, and <code>Ctrl+0</code>.</li>
+		<li><strong>Remember window size and position:</strong> add <code>window-save-state = always</code> to <code>~/.config/witty/config.witty</code>.</li>
+	</ul>
+
+	<SectionHeading id="remote-ssh">Remote SSH setup</SectionHeading>
+	<p>
+		Connect to remote servers with <code>witty +ssh</code> instead of plain <code>ssh</code>. On
+		first connection it compiles and installs <code>xterm-witty</code> terminfo remotely and caches
+		the host in <code>+ssh-cache</code> so future logins are instant:
+	</p>
+	<CodeBlock
+		label="Connect over SSH with automatic terminfo"
+		code={`witty +ssh user@host`}
 	/>
 	<p>
-		On Linux, Witty expects an OpenGL 4.3 capable driver (Mesa, NVIDIA, or AMD). On macOS Apple
-		Silicon, Witty renders with Metal and Display P3 out of the box. On Windows, extract the entire
-		ZIP archive so <code>witty\bin\witty.exe</code> can locate its bundled runtime resources.
+		On locked-down hosts where installing terminfo is blocked, set
+		<code>term = xterm-256color</code> in <code>config.witty</code>. See the full
+		<a href="/docs/ssh-and-shell-integration/">SSH and shell integration guide</a>.
 	</p>
 
 	<SectionHeading id="shell-integration">Shell integration</SectionHeading>
 	<p>
-		Witty ships shell integration scripts for <strong>Bash</strong>, <strong>Zsh</strong>,
-		<strong>Fish</strong>, <strong>Elvish</strong>, and <strong>Nushell</strong> inside its
-		installed resources directory (<code>share/witty/shell-integration</code> on Linux or
-		<code>Witty.app/Contents/Resources/witty/shell-integration</code> on macOS).
-	</p>
-	<p>
-		Shell integration enables semantic prompt markers (OSC 133), current working directory reporting
-		(OSC 7) so new splits and tabs inherit your path, and safe cursor-shape resets across editors.
-		Automatic injection runs by default unless you configure <code>shell-integration = none</code>
-		or select specific features in <code>config.witty</code>:
+		Witty ships automatic shell integration scripts for <strong>Bash</strong>, <strong>Zsh</strong>,
+		<strong>Fish</strong>, <strong>Elvish</strong>, <strong>Nushell</strong>, and
+		<strong>PowerShell (<code>pwsh</code>)</strong>. Shell integration enables OSC 133 prompt
+		jumping, working directory reporting (OSC 7) for new splits and tabs, and safe cursor-shape resets.
 	</p>
 	<CodeBlock
 		label="~/.config/witty/config.witty"
@@ -69,42 +113,10 @@ witty +list-fonts --family "JetBrains Mono"`}
 shell-integration-features = cursor,sudo,title`}
 	/>
 
-	<SectionHeading id="cli-flags">CLI flags and actions</SectionHeading>
-	<p>
-		Witty distinguishes runtime flags (prefixed with <code>--</code> or <code>-</code>) from utility
-		actions (prefixed with <code>+</code>). Pass <code>--help</code> after any action to view its
-		specific options.
-	</p>
-	<CodeBlock
-		label="Common CLI invocations"
-		code={`# Launch a specific command inside Witty
-witty -e /bin/zsh -l
-
-# Override a configuration option for a single window
-witty --font-size=14 --theme="Solarized Dark"
-
-# Validate an alternate config file
-witty +validate-config --config-file=/tmp/test.witty
-
-# Open a new window via IPC (Linux)
-witty +new-window
-
-# Inspect default keybindings in plain machine-readable format
-witty +list-keybinds --default --plain`}
-	/>
-
-	<SectionHeading id="screenshot-capture">Headless screenshot capture</SectionHeading>
-	<p>
-		Witty can render a terminal command and save a backing-pixel PNG directly with
-		<code>--screenshot</code>. On macOS this writes a Display P3 PNG without prompting for Screen
-		Recording permissions. On Linux you can run it on an active desktop or inside <code>xvfb-run</code>:
-	</p>
-	<CodeBlock
-		label="Capture terminal output to PNG"
-		code={`# macOS
-./Witty.app/Contents/MacOS/witty --screenshot=/tmp/witty.png -e /bin/ls -G
-
-# Linux headless CI / automation
-SCREENSHOT_SETTLE_SECONDS=2 xvfb-run -a witty --screenshot=/tmp/witty.png -e /bin/ls --color=always`}
-	/>
+	<SectionHeading id="next-steps">Next steps</SectionHeading>
+	<ul>
+		<li><a href="/docs/cli-and-recipes/">CLI and recipes</a>: Hyprland, Niri, Sway, HorneroOS, GNOME, and <code>wittyclient</code> daemon setup.</li>
+		<li><a href="/docs/keybindings-and-modes/">Keybindings and modes</a>: Vi copy mode, keyboard hints, regex search, broadcast input, and Quick Terminal.</li>
+		<li><a href="/docs/ai-agents/">AI agents and MCP</a>: connect Claude Code, Codex, OpenCode, Cursor, or Windsurf over local stdio MCP.</li>
+	</ul>
 </DocsLayout>

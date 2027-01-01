@@ -1,0 +1,119 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import TerminalBrand from '../../components/TerminalBrand.astro';
+
+const toc = [
+	{ id: 'why-switch', label: 'Plain config, native speed' },
+	{ id: 'config-mapping', label: 'wezterm.lua to config.witty' },
+	{ id: 'ssh-graphics', label: 'SSH, graphics, and state' },
+	{ id: 'cross-platform', label: 'Cross-platform parity' },
+];
+---
+
+<DocsLayout
+	title="Switching from WezTerm"
+	description="Translate wezterm.lua to plain config.witty with native splits, tabs, window-save-state, witty +ssh, Sixel, Kitty Graphics, and cross-platform parity."
+	toc={toc}
+>
+	<SectionHeading id="why-switch">Plain config, native speed</SectionHeading>
+	<p>
+		Witty replaces Lua runtime scripting with a fast, validated <code>key = value</code> config
+		file (<code>config.witty</code>) while keeping built-in splits, tabs, SSH terminfo bootstrapping,
+		Quick Terminal, Sixel, and Kitty Graphics across Linux, macOS, and Windows.
+	</p>
+	<p>
+		Note on benchmarks: <TerminalBrand name="wezterm" size="sm" class="terminal-brand-inline" /> was
+		skipped in the <code>0.0.16</code> automated CI run, so we do not list side-by-side WezTerm
+		numbers until a verified Schema 4.0.0 CI run publishes them. Witty's verified <code>0.0.16</code>
+		footprint is <strong>26.7 MiB</strong> (macOS native binary), <strong>24.7 MiB RSS / 17.3 MiB PSS</strong>
+		idle on Wayland, and <strong>33.1 MiB RSS</strong> after 1M scrollback lines.
+	</p>
+
+	<SectionHeading id="config-mapping">wezterm.lua to config.witty</SectionHeading>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th><code>wezterm.lua</code></th>
+					<th><code>~/.config/witty/config.witty</code></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><code>config.font = wezterm.font("JetBrains Mono")</code></td>
+					<td><code>font-family = JetBrains Mono</code></td>
+				</tr>
+				<tr>
+					<td><code>config.font_size = 13.0</code></td>
+					<td><code>font-size = 13</code></td>
+				</tr>
+				<tr>
+					<td><code>config.color_scheme = "Solarized Dark"</code></td>
+					<td><code>theme = Solarized Dark</code></td>
+				</tr>
+				<tr>
+					<td><code>config.window_background_opacity = 0.92</code></td>
+					<td><code>background-opacity = 0.92</code></td>
+				</tr>
+				<tr>
+					<td><code>{"config.window_padding = { left = 12, top = 10 }"}</code></td>
+					<td><code>window-padding-x = 12</code> and <code>window-padding-y = 10</code></td>
+				</tr>
+				<tr>
+					<td><code>config.scrollback_lines = 100000</code></td>
+					<td><code>scrollback-limit-lines = 100000</code> (0.0.17+) or <code>scrollback-limit</code></td>
+				</tr>
+				<tr>
+					<td><code>config.default_cursor_style = "SteadyBlock"</code></td>
+					<td><code>cursor-style = block</code> and <code>cursor-style-blink = false</code></td>
+				</tr>
+				<tr>
+					<td><code>wezterm.action.SplitHorizontal</code></td>
+					<td><code>keybind = ctrl+shift+d=new_split:right</code></td>
+				</tr>
+				<tr>
+					<td><code>wezterm.action.SplitVertical</code></td>
+					<td><code>keybind = ctrl+shift+e=new_split:down</code></td>
+				</tr>
+				<tr>
+					<td><code>wezterm.action.QuickSelect</code></td>
+					<td><code>keybind = ctrl+shift+u=activate_hints:url</code></td>
+				</tr>
+				<tr>
+					<td><code>wezterm.action.ActivateCopyMode</code></td>
+					<td><code>keybind = ctrl+shift+space=toggle_vi_mode</code></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<SectionHeading id="ssh-graphics">SSH, graphics, and state</SectionHeading>
+	<CodeBlock
+		label="Common WezTerm workflows in Witty"
+		code={`# Connect over SSH with automatic xterm-witty terminfo caching
+witty +ssh user@host
+
+# Remember window size and position across restarts
+window-save-state = always
+
+# Inherit cwd for new splits and tabs
+window-inherit-working-directory = true
+
+# Validate config before reloading
+witty +validate-config`}
+	/>
+	<p>
+		Both <strong>Sixel</strong> (<code>DCS q</code>) and the <strong>Kitty Graphics Protocol</strong>
+		work out of the box, and <code>tmux -CC</code> provides native tab/split synchronization for
+		persistent remote sessions.
+	</p>
+
+	<SectionHeading id="cross-platform">Cross-platform parity</SectionHeading>
+	<ul>
+		<li><strong>macOS Apple Silicon:</strong> Metal + Display P3 + CoreText in a <code>26.7 MiB</code> binary.</li>
+		<li><strong>Linux:</strong> OpenGL 4.3, native Wayland <code>wl_shm</code> + <code>wittyclient</code> daemon, and optional Vulkan foundation.</li>
+		<li><strong>Windows:</strong> ConPTY VT passthrough, DirectWrite shaping, DWM Mica/Acrylic, Winget, Scoop, and PowerShell installer.</li>
+	</ul>
+</DocsLayout>

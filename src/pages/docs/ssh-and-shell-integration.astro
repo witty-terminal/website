@@ -1,0 +1,123 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+const toc = [
+	{ id: 'witty-ssh', label: 'witty +ssh terminfo bootstrap' },
+	{ id: 'ssh-cache', label: 'Managing +ssh-cache' },
+	{ id: 'shell-integration', label: 'Shell integration (6 shells)' },
+	{ id: 'osc-133-cwd', label: 'OSC 133 prompts and cwd' },
+	{ id: 'tmux-control', label: 'tmux -CC control mode' },
+	{ id: 'wayland-daemon', label: 'Wayland client/server mode' },
+];
+---
+
+<DocsLayout
+	title="SSH and shell integration"
+	description="Fix remote terminfo errors automatically with witty +ssh, enable shell integration across Bash/Zsh/Fish/Elvish/Nushell/pwsh, use tmux -CC, and run wittyclient."
+	toc={toc}
+>
+	<SectionHeading id="witty-ssh">witty +ssh terminfo bootstrap</SectionHeading>
+	<p>
+		Remote hosts often lack the <code>xterm-witty</code> terminfo entry, causing errors like
+		<code>Error opening terminal: xterm-witty</code> in Vim, tmux, or htop. Use
+		<code>witty +ssh</code> to install <code>xterm-witty</code> automatically via
+		<code>tic -x -</code> on first login and cache the host locally.
+	</p>
+	<CodeBlock
+		label="Using witty +ssh"
+		code={`# Basic connection (auto-installs terminfo once and forwards COLORTERM/TERM_PROGRAM)
+witty +ssh user@host
+
+# Pass arbitrary ssh flags cleanly after --
+witty +ssh -- -p 2222 -i ~/.ssh/id_ed25519 user@host
+
+# Useful Witty wrapper flags
+witty +ssh --verbose user@host
+witty +ssh --terminfo=false user@host
+witty +ssh --forward-env=false user@host
+witty +ssh --cache=false user@host
+
+# Optional shell alias
+alias ssh='witty +ssh'`}
+	/>
+	<p>
+		If a locked-down server blocks <code>tic</code> or remote writes, add
+		<code>term = xterm-256color</code> to <code>~/.config/witty/config.witty</code> as a fallback.
+	</p>
+
+	<SectionHeading id="ssh-cache">Managing +ssh-cache</SectionHeading>
+	<p>
+		Inspect, seed, remove, or clear cached hosts recorded by <code>witty +ssh</code> and
+		<code>shell-integration-features = ssh-terminfo</code>:
+	</p>
+	<CodeBlock
+		label="SSH terminfo cache commands"
+		code={`witty +ssh-cache                        # List cached hosts
+witty +ssh-cache --host=example.com     # Check if a host is cached
+witty +ssh-cache --add=user@example.com # Manually mark host as installed
+witty +ssh-cache --remove=example.com   # Force re-install on next connect
+witty +ssh-cache --clear                # Clear entire cache
+witty +ssh-cache --expire-days=30       # Prune entries older than 30 days`}
+	/>
+
+	<SectionHeading id="shell-integration">Shell integration (6 shells)</SectionHeading>
+	<p>
+		Witty bundles integration scripts under <code>share/witty/shell-integration/</code> (Linux) or
+		<code>Witty.app/Contents/Resources/witty/shell-integration/</code> (macOS) for six shells:
+		<strong>Bash</strong>, <strong>Zsh</strong>, <strong>Fish</strong>, <strong>Elvish</strong>,
+		<strong>Nushell</strong>, and <strong>PowerShell (<code>pwsh</code>)</strong>.
+	</p>
+	<CodeBlock
+		label="~/.config/witty/config.witty"
+		code={`shell-integration = detect
+shell-integration-features = cursor,sudo,title,ssh-env`}
+	/>
+	<p>
+		Disable automatic injection with <code>shell-integration = none</code> if you prefer sourcing
+		scripts manually inside your shell rc file. On Windows with PowerShell 7+, Witty automatically
+		enables prompt markers, cwd reporting, and safe cursor shape restoration via the bundled
+		<code>pwsh</code> integration module.
+	</p>
+
+	<SectionHeading id="osc-133-cwd">OSC 133 prompts and cwd</SectionHeading>
+	<p>
+		Shell integration emits OSC 133 semantic prompt markers (<code>A/B/C/D</code>) and OSC 7
+		current working directory sequences:
+	</p>
+	<ul>
+		<li><strong>Prompt jumping:</strong> bind <code>jump_to_prompt:-1</code> and <code>jump_to_prompt:1</code>, or press <code>[</code> / <code>]</code> in Vi copy mode.</li>
+		<li><strong>Working directory inheritance:</strong> with <code>window-inherit-working-directory = true</code>, new tabs and splits open directly in your active directory.</li>
+		<li><strong>AI agent command tracking:</strong> headless sessions and MCP use OSC 133 marks to return structured command blocks via <code>session_blocks</code>.</li>
+	</ul>
+
+	<SectionHeading id="tmux-control">tmux -CC control mode</SectionHeading>
+	<p>
+		Witty supports <code>tmux -CC</code> control mode (shipped in <code>0.0.16</code>), mapping
+		remote tmux windows and panes directly into native tabs and splits while keeping your session
+		alive on the server if you disconnect:
+	</p>
+	<CodeBlock
+		label="Attach to a tmux session with native tab and split sync"
+		code={`witty +ssh user@host
+tmux -CC new-session -A -s work`}
+	/>
+	<p>
+		Witty's <code>xterm-witty</code> terminfo also includes tmux capability entries so truecolor,
+		undercurls, and Kitty keyboard sequences pass through cleanly.
+	</p>
+
+	<SectionHeading id="wayland-daemon">Wayland client/server mode</SectionHeading>
+	<p>
+		On Linux Wayland, running <code>wittyclient</code> connects to a background
+		<code>witty-server.service</code> daemon over a private Unix socket. In <code>0.0.16</code>
+		Wayland benchmarks, subsequent client windows open in <strong>6.99 ms</strong> median (first
+		client window <strong>11.92 ms</strong>, server total RSS <strong>28.4 MiB</strong>).
+	</p>
+	<CodeBlock
+		label="Enable Wayland client/server daemon"
+		code={`systemctl --user enable --now witty-server.socket
+wittyclient --working-directory=/path/to/repo`}
+	/>
+</DocsLayout>

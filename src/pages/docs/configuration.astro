@@ -4,25 +4,27 @@ import SectionHeading from '../../components/SectionHeading.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 
 const toc = [
-	{ id: 'config-paths', label: 'Configuration file paths' },
+	{ id: 'config-paths', label: 'Config paths and includes' },
 	{ id: 'fonts-ligatures', label: 'Fonts and ligatures' },
-	{ id: 'themes-sigusr2', label: 'Themes and SIGUSR2 live reload' },
-	{ id: 'keybindings-splits', label: 'Keybindings, splits, and quick terminal' },
-	{ id: 'scrollbar-ime', label: 'Scrollbar, links, and IME' },
+	{ id: 'themes-sigusr2', label: 'Themes and SIGUSR2 reload' },
+	{ id: 'window-scrollback', label: 'Window state and scrollback' },
+	{ id: 'graphics-security', label: 'Graphics and clipboard security' },
+	{ id: 'keybindings-splits', label: 'Keybindings and quick terminal' },
 	{ id: 'complete-example', label: 'Complete starter config' },
 ];
 ---
 
 <DocsLayout
 	title="Configuration"
-	description="Configure fonts, ligatures, themes, SIGUSR2 live reload, keybindings, splits, quick terminal, interactive scrollbar, and IME in Witty."
+	description="Complete guide to config.witty syntax, config-file includes, fonts, themes, SIGUSR2 reload, window-save-state, scrollback limits, and security options."
 	toc={toc}
 >
-	<SectionHeading id="config-paths">Configuration file paths</SectionHeading>
+	<SectionHeading id="config-paths">Config paths and includes</SectionHeading>
 	<p>
-		Witty uses a clean, plain <code>key = value</code> configuration syntax that stays compatible with
-		existing Ghostty configs. Comments start with <code>#</code> and options can be overridden per
-		launch via CLI flags.
+		Witty uses plain <code>key = value</code> files compatible with Ghostty configs. Comments start
+		with <code>#</code>, repeatable keys append in order, and any option can be overridden at launch
+		with <code>--&lt;key&gt;=&lt;value&gt;</code>. Run <code>witty +init-config</code> to create a
+		commented starter file.
 	</p>
 	<div class="table-wrap">
 		<table>
@@ -41,29 +43,37 @@ const toc = [
 				</tr>
 				<tr>
 					<td>macOS</td>
-					<td><code>~/.config/witty/config.witty</code> or <code>~/Library/Application Support/com.mitchellh.ghostty/config</code></td>
+					<td><code>~/Library/Application Support/com.witty_terminal.witty/config.witty</code> or <code>~/.config/witty/config.witty</code></td>
 					<td><code>~/.config/witty/themes/</code></td>
 				</tr>
 				<tr>
-					<td>System themes</td>
+					<td>System resources</td>
 					<td><code>share/witty/themes</code> (Linux) or <code>Witty.app/Contents/Resources/witty/themes</code> (macOS)</td>
-					<td>Override with <code>GHOSTTY_RESOURCES_DIR</code></td>
+					<td>Override with <code>WITTY_RESOURCES_DIR</code> (legacy <code>GHOSTTY_RESOURCES_DIR</code> works too)</td>
 				</tr>
 			</tbody>
 		</table>
 	</div>
-	<p style="margin-top: 14px;">
-		Always run <code>witty +validate-config</code> after editing to verify option names and syntax.
+	<CodeBlock
+		label="Split configuration with config-file includes"
+		code={`# Prefix with ? to make an include optional
+config-file = ?~/.config/witty/local.witty
+config-file = ?~/.config/witty/keybinds.witty`}
+	/>
+	<p>
+		Validate changes with <code>witty +validate-config</code> and inspect resolved values with
+		<code>witty +show-config</code> or <code>witty +show-config font-size theme</code>.
 	</p>
 
 	<SectionHeading id="fonts-ligatures">Fonts and ligatures</SectionHeading>
 	<p>
-		Witty shapes text with CoreText on macOS and FreeType + Fontconfig + HarfBuzz on Linux. Specify
-		a primary family, optional fallback families, explicit font sizes, and OpenType features:
+		Witty uses CoreText on macOS, DirectWrite on Windows, and FreeType + Fontconfig + HarfBuzz on
+		Linux. Repeat <code>font-family</code> to define ordered fallback families:
 	</p>
 	<CodeBlock
 		label="Fonts and OpenType features"
 		code={`font-family = JetBrains Mono
+font-family = Symbols Nerd Font Mono
 font-size = 13
 font-feature = +calt
 font-feature = +liga
@@ -71,70 +81,105 @@ font-feature = +zero
 adjust-cell-height = 6%`}
 	/>
 	<p>
-		Use <code>witty +list-fonts --family "JetBrains Mono"</code> to check exact font matching priority,
-		or <code>witty +show-face</code> to inspect which fallback face renders a specific glyph.
+		Use <code>witty +list-fonts --family "JetBrains Mono"</code> to verify font discovery priority,
+		or <code>witty +show-face --cp=0x2713</code> to confirm which fallback font supplies a glyph.
 	</p>
 
-	<SectionHeading id="themes-sigusr2">Themes and SIGUSR2 live reload</SectionHeading>
+	<SectionHeading id="themes-sigusr2">Themes and SIGUSR2 reload</SectionHeading>
 	<p>
-		Witty bundles hundreds of built-in themes and searches <code>~/.config/witty/themes</code> first
-		so user themes override system palettes. Run <code>witty +list-themes</code> in a TTY for an
-		interactive preview (press <code>F1</code> for preview help and <code>ESC</code> to exit).
+		Witty searches <code>~/.config/witty/themes</code> before bundled themes so custom palettes can
+		override built-ins. Preview themes interactively with <code>witty +list-themes</code>, or filter
+		in scripts with <code>--plain --color=dark</code>.
 	</p>
 	<CodeBlock
 		label="Theme selection and live SIGUSR2 reload"
-		code={`# In ~/.config/witty/config.witty
-theme = Hornero Dynamic
-background-opacity = 0.92`}
+		code={`theme = Witty Night
+background-opacity = 0.94`}
 	/>
-	<p>
-		Witty installs an async-signal-safe POSIX <code>SIGUSR2</code> wakeup handler in its UI runtime.
-		Desktop theme switchers (including HorneroOS Signal) rewrite the theme palette file and signal
-		running Witty windows to reload live without closing your shell or PTY:
-	</p>
 	<CodeBlock
-		label="Reload all running Witty instances"
-		code={`kill -USR2 $(pidof witty)`}
+		label="Reload running Witty windows without restarting shells"
+		code={`# Keybind inside Witty: Ctrl+Shift+, (Linux/Windows) or Cmd+Shift+, (macOS)
+# Or signal all running processes on Linux:
+kill -USR2 $(pidof witty)`}
 	/>
 
-	<SectionHeading id="keybindings-splits">Keybindings, splits, and quick terminal</SectionHeading>
+	<SectionHeading id="window-scrollback">Window state and scrollback</SectionHeading>
 	<p>
-		Keybindings follow the <code>keybind = trigger=action</code> format. You can split panes
-		horizontally or vertically, focus directional splits, zoom the active pane, toggle the terminal
-		inspector, and bind a global quick terminal on macOS:
+		Control geometry persistence, scrollback bounds (in bytes or lines), external scrollback paging,
+		and fractional smooth scrolling (OSC 2254):
 	</p>
 	<CodeBlock
-		label="Splits, inspector, and quick terminal bindings"
+		label="Window and scrollback options"
+		code={`window-save-state = always
+window-inherit-working-directory = true
+window-padding-x = 12
+window-padding-y = 10
+cursor-style = block
+cursor-style-blink = false
+
+# Scrollback limit in bytes (default) and optional line cap (master / 0.0.17+)
+scrollback-limit = 10000000
+scrollback-limit-lines = 1000000
+
+# External pager for scrollback search/inspection (master / 0.0.17+)
+scrollback-pager = less -R
+
+# Smooth fractional scrollback (default: true)
+smooth-scrollback = true`}
+	/>
+	<p>
+		Note: <code>scrollback-limit-lines</code> and <code>scrollback-pager</code> landed on
+		<code>master</code> right after <code>0.0.16</code> for the upcoming <code>0.0.17</code> release.
+	</p>
+
+	<SectionHeading id="graphics-security">Graphics and clipboard security</SectionHeading>
+	<p>
+		Witty supports Kitty Graphics (<code>t=f/t/s/d/F/T/S</code> with Zstd), bounded Sixel
+		(<code>DCS q</code>), and OSC 52 clipboard access. Nested untrusted <code>config-file</code>
+		includes cannot silently weaken clipboard policies or inject startup PTY input.
+	</p>
+	<CodeBlock
+		label="Hardening graphics and clipboard access"
+		code={`# Restrict risky Kitty Graphics file/shm transfer modes
+harden-graphics-protocol = true
+
+# Cap decoded image storage budget in bytes
+image-storage-limit = 320000000
+
+# Clipboard policy: allow | ask | deny
+clipboard-read = ask
+clipboard-write = allow
+copy-on-select = clipboard
+confirm-close-surface = true`}
+	/>
+
+	<SectionHeading id="keybindings-splits">Keybindings and quick terminal</SectionHeading>
+	<CodeBlock
+		label="Splits, modes, hints, and Quick Terminal"
 		code={`keybind = ctrl+shift+d=new_split:right
 keybind = ctrl+shift+e=new_split:down
 keybind = ctrl+shift+w=close_surface
 keybind = ctrl+shift+z=toggle_split_zoom
-keybind = ctrl+shift+i=toggle_inspector
-keybind = global:ctrl+grave_accent=toggle_quick_terminal
+keybind = ctrl+shift+i=inspector:toggle
+keybind = ctrl+shift+space=toggle_vi_mode
+keybind = ctrl+shift+u=activate_hints:url
+keybind = ctrl+shift+b=toggle_broadcast_input
 
+# Custom hint regexes (repeatable)
+hint-pattern = ISSUE-[0-9]+
+
+# Delay before showing multi-key chord continuation hints (default: 500ms)
+multi-key-hint-delay = 500ms
+
+# Quick Terminal dropdown
 quick-terminal-position = top
-quick-terminal-animation-duration = 0.12`}
+quick-terminal-size = 45%
+quick-terminal-autohide = true`}
 	/>
 	<p>
-		Run <code>witty +list-keybinds --default</code> to see every built-in binding and action name.
+		See <a href="/docs/keybindings-and-modes/">Keybindings and modes</a> for Vi navigation keys,
+		chord syntax, and platform-specific Quick Terminal bindings.
 	</p>
-
-	<SectionHeading id="scrollbar-ime">Scrollbar, links, and IME</SectionHeading>
-	<p>
-		The desktop UI runtime wires interactive scrollbar dragging with pointer cursor feedback, OSC 8
-		hyperlink hover cursors, precision scroll modifier forwarding, and native IME preedit callbacks
-		for CJK and accented character composition.
-	</p>
-	<CodeBlock
-		label="Window padding, cursor, and clipboard behavior"
-		code={`window-padding-x = 12
-window-padding-y = 10
-cursor-style = block
-cursor-style-blink = false
-scrollback-limit = 10000000
-copy-on-select = clipboard
-mouse-hide-while-typing = true`}
-	/>
 
 	<SectionHeading id="complete-example">Complete starter config</SectionHeading>
 	<CodeBlock
@@ -150,17 +195,23 @@ theme = Witty Night
 background-opacity = 0.96
 window-padding-x = 12
 window-padding-y = 10
+window-save-state = always
 cursor-style = block
 cursor-style-blink = false
 
-# Behavior
+# Behavior and scrollback
 scrollback-limit = 10000000
+smooth-scrollback = true
 shell-integration = detect
 confirm-close-surface = false
+clipboard-read = ask
+clipboard-write = allow
 
-# Splits and Inspector
+# Splits, modes, and inspector
 keybind = ctrl+shift+d=new_split:right
 keybind = ctrl+shift+e=new_split:down
-keybind = ctrl+shift+i=toggle_inspector`}
+keybind = ctrl+shift+i=inspector:toggle
+keybind = ctrl+shift+space=toggle_vi_mode
+keybind = ctrl+shift+u=activate_hints:url`}
 	/>
 </DocsLayout>

@@ -3,71 +3,69 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import { DOC_PAGES, SITE } from '../../data/site';
 
+const groups = [
+	{ id: 'start-here', key: 'Start Here', label: 'Start Here' },
+	{ id: 'core-guides', key: 'Core Guides', label: 'Core Guides' },
+	{ id: 'migration-guides', key: 'Migration Guides', label: 'Migration Guides' },
+	{ id: 'engineering', key: 'Engineering', label: 'Engineering' },
+] as const;
+
 const toc = [
-	{ id: 'guides', label: 'Guides' },
-	{ id: 'reference', label: 'Reference' },
-	{ id: 'project', label: 'Project' },
+	...groups.map((g) => ({ id: g.id, label: g.label })),
 	{ id: 'cli-quick-ref', label: 'CLI quick reference' },
 ];
 ---
 
 <DocsLayout
 	title="Documentation"
-	description="Technical guides and architecture references for installing, configuring, verifying, and building Witty Terminal."
+	description="Guides, recipes, migration tables, AI agent MCP setup, and engineering references grounded in Witty Terminal 0.0.16."
 	toc={toc}
 >
-	<SectionHeading id="guides">Guides</SectionHeading>
-	<div class="directory-grid">
-		{
-			DOC_PAGES.filter((p) => p.group === 'Guides').map((page) => (
-				<a class="directory-card" href={page.href}>
-					<div class="directory-meta">
-						<span>Guide</span>
-						<span>Docs</span>
-					</div>
-					<h3 data-no-anchor>{page.title}</h3>
-					<p>{page.description}</p>
-				</a>
-			))
-		}
-	</div>
+	<div data-docs-hub>
+		<div class="docs-hub-search">
+			<input
+				type="search"
+				class="docs-search-input"
+				placeholder="Search guides, migrations, CLI flags, MCP, config keys... (press /)"
+				aria-label="Search documentation hub"
+				data-docs-filter="hub"
+			/>
+		</div>
 
-	<SectionHeading id="reference">Reference</SectionHeading>
-	<div class="directory-grid">
 		{
-			DOC_PAGES.filter((p) => p.group === 'Reference').map((page) => (
-				<a class="directory-card" href={page.href}>
-					<div class="directory-meta">
-						<span>Reference</span>
-						<span>Docs</span>
+			groups.map((group) => (
+				<section data-hub-section>
+					<SectionHeading id={group.id}>{group.label}</SectionHeading>
+					<div class="directory-grid">
+						{DOC_PAGES.filter((p) => p.group === group.key).map((page) => (
+							<a
+								class="directory-card"
+								href={page.href}
+								data-hub-card
+								data-hub-text={`${page.title} ${page.description} ${page.keywords ?? ''}`.toLowerCase()}
+							>
+								<div class="directory-meta">
+									<span>{group.label}</span>
+									<span>Docs</span>
+								</div>
+								<h3 data-no-anchor>{page.title}</h3>
+								<p>{page.description}</p>
+							</a>
+						))}
 					</div>
-					<h3 data-no-anchor>{page.title}</h3>
-					<p>{page.description}</p>
-				</a>
+				</section>
 			))
 		}
-	</div>
-
-	<SectionHeading id="project">Project</SectionHeading>
-	<div class="directory-grid">
-		{
-			DOC_PAGES.filter((p) => p.group === 'Project').map((page) => (
-				<a class="directory-card" href={page.href}>
-					<div class="directory-meta">
-						<span>Project</span>
-						<span>Docs</span>
-					</div>
-					<h3 data-no-anchor>{page.title}</h3>
-					<p>{page.description}</p>
-				</a>
-			))
-		}
+		<p class="docs-filter-empty" hidden data-hub-empty>
+			No guides matched your filter. Clear the search box to show all 16 documentation pages.
+		</p>
 	</div>
 
 	<SectionHeading id="cli-quick-ref">CLI quick reference</SectionHeading>
 	<p>
-		Witty provides <code>+action</code> CLI subcommands for inspecting themes, fonts,
-		configuration, and keybindings without opening a GUI window.
+		Witty ships <code>+action</code> helper subcommands and headless automation commands alongside
+		the desktop terminal. See <a href="/docs/cli-and-recipes/">CLI and recipes</a> for full flags and
+		desktop integration snippets.
 	</p>
 	<div class="table-wrap">
 		<table>
@@ -80,15 +78,19 @@ const toc = [
 			<tbody>
 				<tr>
 					<td><code>witty --version</code></td>
-					<td>Print build version, V version, runtime, font engine, renderer, and libxev backend</td>
+					<td>Print build version, V version, runtime, font engine, renderer, and event loop</td>
+				</tr>
+				<tr>
+					<td><code>witty +init-config</code></td>
+					<td>Generate a commented starter <code>~/.config/witty/config.witty</code></td>
 				</tr>
 				<tr>
 					<td><code>witty +validate-config</code></td>
-					<td>Parse and validate <code>config.witty</code> before reloading or restarting</td>
+					<td>Parse and validate <code>config.witty</code> before reloading</td>
 				</tr>
 				<tr>
-					<td><code>witty +show-config</code></td>
-					<td>Dump active configuration values resolved from defaults and user files</td>
+					<td><code>witty +show-config --default --docs</code></td>
+					<td>Print all documented defaults (or filter by key name)</td>
 				</tr>
 				<tr>
 					<td><code>witty +list-themes</code></td>
@@ -96,25 +98,23 @@ const toc = [
 				</tr>
 				<tr>
 					<td><code>witty +list-fonts</code></td>
-					<td>List system fonts in the exact priority order Witty uses for font discovery</td>
+					<td>List system fonts in the exact priority order Witty uses</td>
 				</tr>
 				<tr>
-					<td><code>witty +list-keybinds</code></td>
-					<td>Inspect active or <code>--default</code> keybindings</td>
+					<td><code>witty +ssh user@host</code></td>
+					<td>SSH wrapper with automatic <code>xterm-witty</code> terminfo setup and env forwarding</td>
 				</tr>
 				<tr>
-					<td><code>witty +show-face</code></td>
-					<td>Inspect which font face resolves a specific Unicode codepoint</td>
-				</tr>
-				<tr>
-					<td><code>witty --screenshot=out.png</code></td>
-					<td>Capture the rendered terminal viewport at backing-pixel resolution and exit</td>
+					<td><code>witty mcp [--allow-input]</code></td>
+					<td>Start the opt-in local stdio MCP server for AI coding agents</td>
 				</tr>
 			</tbody>
 		</table>
 	</div>
 
 	<p style="margin-top: 20px;">
-		Source repository: <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/witty</a>.
+		Source repository: <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">witty-terminal/witty</a>
+		{' · '}
+		<a href="https://github.com/witty-terminal/witty/blob/master/ROADMAP.md" target="_blank" rel="noopener noreferrer">ROADMAP.md</a>.
 	</p>
 </DocsLayout>
