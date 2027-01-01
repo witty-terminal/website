@@ -214,28 +214,27 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 
 				<div class="ledger-item">
 					<div class="ledger-kicker">VT and PTY core</div>
-					<SectionHeading id="feature-pty" level={3}>376 MiB/s VT core and batched PTY I/O</SectionHeading>
+					<SectionHeading id="feature-pty" level={3}>247 MiB/s live PTY and SIMD VT core</SectionHeading>
 					<p>
 						POSIX PTY reads batch through reusable 64 KiB read and 256 KiB staging buffers while
 						preserving the 1-byte inspector path. Bulk printable ASCII dispatches through
 						<code>Terminal.print_ascii_run</code> alongside Highway and <code>simdutf</code>.
 					</p>
 					<div class="ledger-meta">
-						376.0 MiB/s internal stream · 88.1 ms warm startup · <a href="/docs/architecture/">Architecture</a>
+						247.2 MiB/s live PTY (Wayland) · 11.2 ms warm startup · <a href="/docs/architecture/">Architecture</a>
 					</div>
 				</div>
 
 				<div class="ledger-item">
 					<div class="ledger-kicker">Native GPU renderers</div>
-					<SectionHeading id="feature-renderers" level={3}>Metal P3 and OpenGL 4.3 in 33.9 MiB</SectionHeading>
+					<SectionHeading id="feature-renderers" level={3}>Metal P3 and OpenGL 4.3 in 26.7 MiB</SectionHeading>
 					<p>
-						macOS ships a native AppKit runtime with CoreText shaping, Display P3 rendering, and a
-						precompiled <code>witty.metallib</code> in 33.9 MiB (1.9x smaller than
-						<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" />, 7.2x smaller than
-						<TerminalBrand name="kitty" size="sm" class="terminal-brand-inline" />).
+						macOS ships a self-contained native AppKit binary with CoreText shaping, Display P3 rendering, and a
+						precompiled <code>witty.metallib</code> in 26.7 MiB (1.6x smaller than
+						<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" />'s 43.1 MiB binary).
 					</p>
 					<div class="ledger-meta">
-						Metal + OpenGL 4.3 · Native V UI inspector · <a href="/docs/architecture/#gpu-renderers">Renderers</a>
+						Metal + OpenGL 4.3 + Wayland wl_shm · Native V UI inspector · <a href="/docs/architecture/#gpu-renderers">Renderers</a>
 					</div>
 				</div>
 

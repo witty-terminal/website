@@ -124,27 +124,78 @@ const linuxSgrFlood = linuxMeasuredIds
 
 const linuxBundleSize = getSizedTerminalIds(linux).map((key) => {
 	const t = linux.terminals![key]!;
+	const isKittyStub = key === 'kitty' && (t.size?.binary_mib ?? 0) < 1;
 	return {
 		name: TERMINAL_LABELS[key],
 		brand: key as BrandName,
 		value: t.size!.bundle_or_prefix_mib!,
 		unit: 'MiB',
 		highlight: key === 'witty',
-		note: `Binary ${formatMs(t.size?.binary_mib, 2)} MiB`,
+		note: isKittyStub
+			? `Binary ${formatMs(t.size?.binary_mib, 2)} MiB thin Python launcher stub (excludes Python runtime)`
+			: `Binary ${formatMs(t.size?.binary_mib, 2)} MiB`,
 	};
 });
 
-const macBundleSize = macSizedIds.map((key) => {
+const macBundleHasPrefixes = macSizedIds.some((key) => (macos.terminals?.[key]?.size?.bundle_or_prefix_mib ?? 0) > 0);
+const macStandaloneIds = STANDALONE_TERMINAL_ORDER.filter((key) => {
+	const sz = macos.terminals?.[key]?.size;
+	const val = macBundleHasPrefixes ? sz?.bundle_or_prefix_mib : sz?.binary_mib;
+	return typeof val === 'number' && Number.isFinite(val) && val > 0;
+});
+const macBundleSize = macStandaloneIds.map((key) => {
 	const t = macos.terminals![key]!;
+	const val = (macBundleHasPrefixes ? t.size?.bundle_or_prefix_mib : t.size?.binary_mib) ?? 0;
+	const isKittyStub = key === 'kitty' && !macBundleHasPrefixes && val < 1;
 	return {
 		name: TERMINAL_LABELS[key],
 		brand: key as BrandName,
-		value: t.size!.bundle_or_prefix_mib!,
+		value: val,
 		unit: 'MiB',
 		highlight: key === 'witty',
-		note: `Binary ${formatMs(t.size?.binary_mib, 2)} MiB`,
+		note: isKittyStub
+			? 'Thin Python launcher stub; excludes Python runtime and Frameworks bundle'
+			: macBundleHasPrefixes
+				? `Binary ${formatMs(t.size?.binary_mib, 2)} MiB`
+				: 'Self-contained native binary',
 	};
 });
+const macWittyBin = macos.terminals?.witty?.size?.binary_mib ?? 0;
+const macGhosttyBin = macos.terminals?.ghostty?.size?.binary_mib ?? 0;
+const macSizeBadge =
+	macWittyBin > 0 && macGhosttyBin > macWittyBin
+		? `${(macGhosttyBin / macWittyBin).toFixed(1)}x smaller than Ghostty binary`
+		: 'Self-contained native binaries';
+
+const linuxWittyWarm = linux.terminals?.witty?.startup_warm?.median_ms ?? 0;
+const linuxGhosttyWarm = linux.terminals?.ghostty?.startup_warm?.median_ms ?? 0;
+const linuxWarmBadge =
+	linuxWittyWarm > 0 && linuxGhosttyWarm > 0
+		? `${(linuxGhosttyWarm / linuxWittyWarm).toFixed(1)}x faster than Ghostty`
+		: 'Xvfb warm startup';
+
+const linuxWittyIdle = linux.terminals?.witty?.memory?.idle?.total_rss_mib ?? 0;
+const linuxGhosttyIdle = linux.terminals?.ghostty?.memory?.idle?.total_rss_mib ?? 0;
+const linuxIdleBadge =
+	linuxWittyIdle > 0 && linuxGhosttyIdle > linuxWittyIdle
+		? `${Math.round(linuxGhosttyIdle - linuxWittyIdle)} MiB leaner than Ghostty`
+		: 'Idle RSS';
+
+const linuxWittyPost100k = linux.terminals?.witty?.memory?.post_100k_scrollback?.total_rss_mib ?? 0;
+const linuxKittyPost100k = linux.terminals?.kitty?.memory?.post_100k_scrollback?.total_rss_mib ?? 0;
+const linuxPost100kBadge =
+	linuxWittyPost100k > 0 && linuxKittyPost100k > 0
+		? `${(linuxKittyPost100k / linuxWittyPost100k).toFixed(1)}x less than Kitty`
+		: 'Post-100k RSS';
+
+const linuxWittyBinSize = linux.terminals?.witty?.size?.binary_mib ?? 0;
+const linuxWittyPrefixSize = linux.terminals?.witty?.size?.bundle_or_prefix_mib ?? 0;
+const linuxSizeBadge =
+	linuxWittyPrefixSize > 0
+		? `${linuxWittyPrefixSize.toFixed(2)} MiB prefix`
+		: linuxWittyBinSize > 0
+			? `${linuxWittyBinSize.toFixed(2)} MiB binary`
+			: 'Installed size';
 
 const internalLinuxEntries = Object.entries(linux.witty_internal_bench?.benchmarks ?? {});
 const internalMacEntries = Object.entries(macos.witty_internal_bench?.benchmarks ?? {});
@@ -378,7 +429,7 @@ const ENVIRONMENT_LANES = [
 					id="runtime-startup"
 					title="Warm startup latency (lower is faster)"
 					subtitle="Median of 10 warm standalone launches to shell ready sentinel (120x40 grid)"
-					badge="3.3x faster than Ghostty"
+					badge={linuxWarmBadge}
 					maxValue={Math.max(...linuxWarmStartup.map((i) => i.value), 620)}
 					decimals={1}
 					items={linuxWarmStartup}
@@ -387,7 +438,7 @@ const ENVIRONMENT_LANES = [
 					id="runtime-memory"
 					title="Idle RAM footprint (lower is leaner)"
 					subtitle="Process-tree RSS at idle via /proc/<pid>/smaps_rollup"
-					badge="46 MiB leaner than Ghostty"
+					badge={linuxIdleBadge}
 					maxValue={Math.max(...linuxMemoryIdle.map((i) => i.value), 270)}
 					decimals={1}
 					items={linuxMemoryIdle}
@@ -396,7 +447,7 @@ const ENVIRONMENT_LANES = [
 					id="runtime-memory-post100k"
 					title="Post-100k scrollback RSS (lower is leaner)"
 					subtitle="Process-tree RSS after retaining 100,000 lines of scrollback"
-					badge="2.8x less than Kitty"
+					badge={linuxPost100kBadge}
 					maxValue={Math.max(...linuxMemoryPost100k.map((i) => i.value), 580)}
 					decimals={1}
 					items={linuxMemoryPost100k}
@@ -426,7 +477,7 @@ const ENVIRONMENT_LANES = [
 					id="runtime-size"
 					title="Linux installed prefix size (lower is smaller)"
 					subtitle="Total installed binary plus resources directory size on Ubuntu 26.04"
-					badge="28.47 MiB prefix"
+					badge={linuxSizeBadge}
 					maxValue={Math.max(...linuxBundleSize.map((i) => i.value), 36)}
 					decimals={2}
 					items={linuxBundleSize}
@@ -739,10 +790,14 @@ const ENVIRONMENT_LANES = [
 			<div class="chart-grid">
 				<BarChart
 					id="macos-bundle-size"
-					title="macOS installed .app bundle size (lower is smaller)"
-					subtitle="Measured installed bundle bytes on macOS 15 arm64"
-					badge="7.2x smaller than Kitty"
-					maxValue={Math.max(...macBundleSize.map((i) => i.value), 250)}
+					title={macBundleHasPrefixes ? 'macOS installed .app bundle size (lower is smaller)' : 'macOS native binary size (standalone vs stub)'}
+					subtitle={
+						macBundleHasPrefixes
+							? 'Measured installed bundle bytes on macOS arm64'
+							: 'Measured Mach-O executable bytes on macOS arm64. Kitty 0.45 MiB is a thin Python launcher stub excluding Python runtime and Frameworks.'
+					}
+					badge={macSizeBadge}
+					maxValue={Math.max(...macBundleSize.map((i) => i.value), 50)}
 					decimals={2}
 					items={macBundleSize}
 				/>
