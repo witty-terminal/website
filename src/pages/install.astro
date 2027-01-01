@@ -120,7 +120,16 @@ tar -xzf witty-linux-aarch64.tar.gz`}
 				<code>libwitty-vt.dll</code> archives for embedders. An OpenGL 4.3 graphics driver is required.
 			</p>
 			<CodeBlock
-				label="PowerShell (Windows x86_64)"
+				label="PowerShell (Windows package managers)"
+				code={`# Winget
+winget install WittyTerminal.Witty
+
+# Scoop
+scoop bucket add witty https://github.com/witty-terminal/scoop-bucket
+scoop install witty`}
+			/>
+			<CodeBlock
+				label="PowerShell (Windows x86_64 archive)"
 				code={`curl.exe -fsSLO https://github.com/witty-terminal/witty/releases/latest/download/witty-windows-x86_64.zip
 Expand-Archive -Path witty-windows-x86_64.zip -DestinationPath .\\witty-release
 .\\witty-release\\witty\\bin\\witty.exe --version`}
@@ -132,6 +141,24 @@ Expand-Archive -Path witty-windows-x86_64.zip -DestinationPath .\\witty-release
 				archives are published alongside desktop builds on
 				<a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">GitHub Releases</a>.
 			</p>
+		</div>
+	</section>
+
+	<section class="page-section compact">
+		<div class="container">
+			<SectionHeading id="mcp-registry">AI Agents &amp; Official MCP Registry</SectionHeading>
+			<p class="section-intro">
+				Witty ships an opt-in local stdio MCP server (<code>io.github.witty-terminal/witty-mcp</code>)
+				for headless terminal sessions, screen snapshots, incremental diffs, and waits.
+			</p>
+			<CodeBlock
+				label="MCP Registry identifier & signed .mcpb release bundles"
+				code={`# Official MCP Registry server name
+io.github.witty-terminal/witty-mcp
+
+# Example signed .mcpb bundle (Linux x86_64, 0.0.16)
+curl -fsSLO https://github.com/witty-terminal/witty/releases/download/0.0.16/witty-mcp-linux-x86_64.mcpb`}
+			/>
 		</div>
 	</section>
 
