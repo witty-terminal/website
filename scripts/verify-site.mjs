@@ -48,6 +48,20 @@ const REQUIRED_ROUTES = [
 	'favicon.png',
 	'install.sh',
 	'install.ps1',
+	'llms.txt',
+	'llms-full.txt',
+	'index.md',
+	'install.md',
+	'benchmarks.md',
+	'ecosystem.md',
+	'docs.md',
+	'docs/ai-agents.md',
+	'docs/migrating-from-kitty.md',
+	'og/home.png',
+	'og/docs.png',
+	'og/install.png',
+	'og/benchmarks.png',
+	'og/docs-ai-agents.png',
 	'.nojekyll',
 	'sitemap-index.xml',
 ];
@@ -145,6 +159,7 @@ function main() {
 	const htmlFiles = collectFiles(distDir, (name) => name.endsWith('.html'));
 	const idCache = new Map();
 	const htmlCache = new Map();
+	const seenOgImages = new Set();
 
 	for (const file of htmlFiles) {
 		const content = fs.readFileSync(file, 'utf8');
@@ -189,6 +204,41 @@ function main() {
 			errors.push(`${rel}: missing or invalid canonical link`);
 		}
 
+		// OG / Twitter / theme-color / unique 1200x630 PNG checks on content pages
+		if (!REDIRECT_ONLY_FILES.has(rel)) {
+			const themeColor = html.match(/<meta\s+name="theme-color"\s+content="#6366f1"/i);
+			if (!themeColor) {
+				errors.push(`${rel}: missing theme-color meta tag`);
+			}
+			const ogImgMatch = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i);
+			const twImgMatch = html.match(/<meta\s+name="twitter:image"\s+content="([^"]+)"/i);
+			const ogW = html.match(/<meta\s+property="og:image:width"\s+content="1200"/i);
+			const ogH = html.match(/<meta\s+property="og:image:height"\s+content="630"/i);
+			if (!ogImgMatch || !ogImgMatch[1].startsWith('https://witty-terminal.github.io/og/') || !ogImgMatch[1].endsWith('.png')) {
+				errors.push(`${rel}: missing or invalid bespoke og:image (${ogImgMatch?.[1] ?? 'none'})`);
+			} else {
+				const ogUrl = ogImgMatch[1];
+				if (seenOgImages.has(ogUrl)) {
+					errors.push(`${rel}: duplicate og:image (${ogUrl})`);
+				}
+				seenOgImages.add(ogUrl);
+				const ogRel = ogUrl.replace('https://witty-terminal.github.io/', '');
+				const ogFile = path.join(distDir, ogRel);
+				if (!fs.existsSync(ogFile)) {
+					errors.push(`${rel}: og:image file missing in dist (${ogRel})`);
+				}
+				if (twImgMatch?.[1] !== ogUrl) {
+					errors.push(`${rel}: twitter:image does not match og:image`);
+				}
+			}
+			if (!ogW || !ogH) {
+				errors.push(`${rel}: missing og:image:width=1200 or og:image:height=630`);
+			}
+			if (ogImgMatch?.[1]?.includes('witty-macos.png') || descMatch?.[1]?.includes('1.3.0-master')) {
+				errors.push(`${rel}: references stale og:image or 1.3.0-master metadata`);
+			}
+		}
+
 		// Check h2/h3 headings on content pages have id attributes for deep linking
 		if (!REDIRECT_ONLY_FILES.has(rel)) {
 			const headingRe = /<(h2|h3)(\s[^>]*)?>/gi;
@@ -220,6 +270,27 @@ function main() {
 					);
 				}
 			}
+		}
+	}
+
+	// Verify generated llms.txt, llms-full.txt, and Markdown mirrors
+	const mdFiles = [
+		path.join(distDir, 'llms.txt'),
+		path.join(distDir, 'llms-full.txt'),
+		...collectFiles(distDir, (name) => name.endsWith('.md')),
+	];
+	for (const file of mdFiles) {
+		const rel = path.relative(distDir, file);
+		if (!fs.existsSync(file)) {
+			errors.push(`Missing LLM markdown artifact: ${rel}`);
+			continue;
+		}
+		const content = fs.readFileSync(file, 'utf8');
+		if (content.trim().length < 20) {
+			errors.push(`${rel}: markdown artifact is unexpectedly empty`);
+		}
+		if (content.includes('\u2014') || content.includes('\u2013')) {
+			errors.push(`${rel}: markdown artifact contains forbidden em-dash or en-dash`);
 		}
 	}
 

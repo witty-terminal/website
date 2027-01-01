@@ -6,9 +6,11 @@
   "description": "Official website and documentation source for Witty Terminal",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/generate-llms.mjs",
     "preview": "astro preview",
     "sync:benchmarks": "node scripts/sync-benchmarks.mjs",
+    "generate:og": "node scripts/generate-og.mjs",
+    "generate:llms": "node scripts/generate-llms.mjs",
     "verify": "node scripts/verify-site.mjs dist"
   },
   "dependencies": {
