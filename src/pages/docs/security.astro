@@ -10,6 +10,7 @@ const toc = [
 	{ id: 'verify-cosign', label: 'Verify Sigstore Cosign bundles' },
 	{ id: 'verify-slsa', label: 'Verify SLSA build provenance' },
 	{ id: 'sbom-inspection', label: 'CycloneDX 1.5 SBOM' },
+	{ id: 'runtime-hardening', label: 'Runtime hardening' },
 	{ id: 'reporting', label: 'Reporting a vulnerability' },
 ];
 ---
@@ -94,8 +95,16 @@ cosign verify-blob \\
 	</p>
 	<CodeBlock
 		label="Inspect SBOM components with jq"
-		code={`jq '.components[] | {name, version, purl}' witty-0.0.9-sbom.cdx.json`}
+		code={`jq '.components[] | {name, version, purl}' witty-0.0.16-sbom.cdx.json`}
 	/>
+
+	<SectionHeading id="runtime-hardening">Runtime hardening</SectionHeading>
+	<ul>
+		<li><strong>Graphics protocol hardening:</strong> set <code>harden-graphics-protocol = true</code> in <code>config.witty</code> to restrict risky Kitty Graphics file/shared-memory transfer modes, and bound memory with <code>image-storage-limit</code>.</li>
+		<li><strong>Clipboard and paste protection:</strong> configure <code>clipboard-read = ask</code> (or <code>deny</code>) and <code>clipboard-write = allow</code>; <code>sw_wayland</code> prompts before sensitive paste/OSC 52 operations.</li>
+		<li><strong>Untrusted config trust gate:</strong> nested <code>config-file</code> includes from untrusted directories cannot silently relax clipboard policies or inject startup PTY input.</li>
+		<li><strong>MCP read-only default:</strong> <code>witty mcp</code> binds only to local stdio and disables PTY input unless <code>--allow-input</code> is explicitly passed.</li>
+	</ul>
 
 	<SectionHeading id="reporting">Reporting a vulnerability</SectionHeading>
 	<p>

@@ -1,0 +1,242 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+const toc = [
+	{ id: 'why-witty-agents', label: 'Why Witty for humans and agents' },
+	{ id: 'token-economy', label: 'Verified 0.0.16 token savings' },
+	{ id: 'mcp-registry', label: 'Official MCP Registry and tools' },
+	{ id: 'agent-configs', label: 'Claude Code, Codex, OpenCode, Cursor, Windsurf' },
+	{ id: 'headless-cli', label: 'Headless sessions, screenshots, and .cast' },
+	{ id: 'security-controls', label: 'Security guardrails' },
+];
+---
+
+<DocsLayout
+	title="AI agents and MCP"
+	description="Witty for humans and AI agents: Official MCP Registry io.github.witty-terminal/witty-mcp, IDE configs, 11.5x fewer tokens via diffs, .cast recording, and guardrails."
+	toc={toc}
+>
+	<SectionHeading id="why-witty-agents">Why Witty for humans and agents</SectionHeading>
+	<p>
+		Most terminals treat automation as an afterthought, forcing AI coding agents to rely on
+		expensive GUI screenshots or fragile PTY scraping. Witty is built as a single native codebase
+		serving both audiences:
+	</p>
+	<ul>
+		<li><strong>For humans:</strong> Metal (macOS), OpenGL 4.3 (Linux/Windows), Wayland <code>wl_shm</code> (<code>11.2 ms</code> startup, <code>17.3 MiB</code> idle PSS, <code>33.1 MiB</code> after 1M lines), Kitty Graphics, Sixel, Vi mode, and hints.</li>
+		<li><strong>For AI agents:</strong> <code>--headless</code> (zero display server), <code>--agent</code> JSON output, multi-session daemon pooling, OSC 133 command blocks, event-driven screen diffs, display-free PNG screenshots, asciinema <code>.cast</code> v2/v3 replay, and an opt-in local stdio MCP server.</li>
+	</ul>
+
+	<SectionHeading id="token-economy">Verified 0.0.16 token savings</SectionHeading>
+	<p>
+		Recorded across 8 deterministic CLI/TUI workloads in <code>witty-terminal/benchmarks</code>
+		(Schema 4.0.0, run <code>53180790275</code>), Witty's incremental text diff mode cuts context
+		consumption by <strong>11.5x</strong> compared to vision screenshot capture:
+	</p>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>Observation mode</th>
+					<th class="num">Image tokens (est.)</th>
+					<th class="num">Text tokens (measured)</th>
+					<th class="num">Total</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr class="row-highlight">
+					<td><strong>G: Incremental text diff</strong></td>
+					<td class="num">0</td>
+					<td class="num"><strong>530</strong></td>
+					<td class="num"><strong>530</strong> (11.5x less)</td>
+				</tr>
+				<tr>
+					<td>D: Direct shell (no TUI)</td>
+					<td class="num">0</td>
+					<td class="num">1,373</td>
+					<td class="num">1,373</td>
+				</tr>
+				<tr>
+					<td>H: Event-driven structured</td>
+					<td class="num">0</td>
+					<td class="num">1,522</td>
+					<td class="num">1,522</td>
+				</tr>
+				<tr>
+					<td>E: Full plain-text snapshot</td>
+					<td class="num">0</td>
+					<td class="num">1,604</td>
+					<td class="num">1,604</td>
+				</tr>
+				<tr>
+					<td>C: Raw PTY stream</td>
+					<td class="num">0</td>
+					<td class="num">2,230</td>
+					<td class="num">2,230</td>
+				</tr>
+				<tr>
+					<td>F: Structured JSON snapshot</td>
+					<td class="num">0</td>
+					<td class="num">3,424</td>
+					<td class="num">3,424</td>
+				</tr>
+				<tr>
+					<td>A: Screenshot (vision tile model)</td>
+					<td class="num">6,120</td>
+					<td class="num">0</td>
+					<td class="num">6,120</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<p>
+		See the full breakdown on the <a href="/benchmarks/#agent-workloads">AI Agent Workloads benchmark page</a>.
+	</p>
+
+	<SectionHeading id="mcp-registry">Official MCP Registry and tools</SectionHeading>
+	<p>
+		Witty publishes its local stdio MCP server in the Official MCP Registry as
+		<code>io.github.witty-terminal/witty-mcp</code>, and attaches signed <code>.mcpb</code> bundles
+		for Linux, macOS, and Windows to every GitHub Release.
+	</p>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>Tool name</th>
+					<th>Requires <code>--allow-input</code></th>
+					<th>Purpose</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><code>session_list</code></td>
+					<td>No</td>
+					<td>List active local headless sessions</td>
+				</tr>
+				<tr>
+					<td><code>session_create</code></td>
+					<td>No</td>
+					<td>Spawn a new headless PTY session</td>
+				</tr>
+				<tr>
+					<td><code>session_inspect</code></td>
+					<td>No</td>
+					<td>Inspect session metadata, dimensions, and status</td>
+				</tr>
+				<tr>
+					<td><code>terminal_screen</code></td>
+					<td>No</td>
+					<td>Read plain text, JSON snapshot, or incremental diff</td>
+				</tr>
+				<tr>
+					<td><code>terminal_screenshot</code></td>
+					<td>No</td>
+					<td>Render a display-free PNG capture of the session</td>
+				</tr>
+				<tr>
+					<td><code>session_blocks</code></td>
+					<td>No</td>
+					<td>Return structured OSC 133 command execution blocks</td>
+				</tr>
+				<tr>
+					<td><code>session_resize</code></td>
+					<td>No</td>
+					<td>Resize the PTY grid</td>
+				</tr>
+				<tr>
+					<td><code>session_wait</code></td>
+					<td>No</td>
+					<td>Wait for output patterns, idle state, or exit</td>
+				</tr>
+				<tr>
+					<td><code>session_close</code></td>
+					<td>No</td>
+					<td>Terminate a headless session cleanly</td>
+				</tr>
+				<tr>
+					<td><code>session_send</code></td>
+					<td><strong>Yes</strong></td>
+					<td>Write text to the PTY stdin</td>
+				</tr>
+				<tr>
+					<td><code>session_send_key</code></td>
+					<td><strong>Yes</strong></td>
+					<td>Send structured key events with modifiers (e.g. Ctrl+C)</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<SectionHeading id="agent-configs">Claude Code, Codex, OpenCode, Cursor, Windsurf</SectionHeading>
+	<p>
+		Omit <code>--allow-input</code> for read-only observation mode. Include it only when you want
+		the agent to type into the PTY.
+	</p>
+	<CodeBlock
+		label="Claude Code (CLI)"
+		code={`# Read-only mode
+claude mcp add witty -- witty mcp
+
+# Interactive mode (allows session_send and session_send_key)
+claude mcp add witty -- witty mcp --allow-input`}
+	/>
+	<CodeBlock
+		label="Cursor / Windsurf (.cursor/mcp.json or mcp_config.json)"
+		code={`{
+  "mcpServers": {
+    "witty": {
+      "command": "witty",
+      "args": ["mcp", "--allow-input"]
+    }
+  }
+}`}
+	/>
+	<CodeBlock
+		label="Codex (~/.codex/config.toml)"
+		code={`[mcp_servers.witty]
+command = "witty"
+args = ["mcp", "--allow-input"]`}
+	/>
+	<CodeBlock
+		label="OpenCode (opencode.json)"
+		code={`{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "witty": {
+      "type": "local",
+      "command": ["witty", "mcp", "--allow-input"]
+    }
+  }
+}`}
+	/>
+
+	<SectionHeading id="headless-cli">Headless sessions, screenshots, and .cast</SectionHeading>
+	<CodeBlock
+		label="Direct headless CLI workflow"
+		code={`# Run a command headlessly with JSON output
+witty --headless --agent -e /bin/sh -c 'echo ready'
+
+# Manage sessions directly
+witty session create --cols=120 --rows=40
+witty session list --json
+witty screen --diff --session=<id>
+witty screenshot --output=/tmp/session.png --session=<id>
+witty session close --session=<id>`}
+	/>
+	<p>
+		Witty's internal agent engine (<code>modules/agent/cast.v</code>) also supports encoding and
+		deterministic replay of <strong>asciinema v2 and v3 (<code>.cast</code>)</strong> recordings
+		for reproducing interactive TUI sessions and CI regression checks.
+	</p>
+
+	<SectionHeading id="security-controls">Security guardrails</SectionHeading>
+	<ul>
+		<li><strong>Explicit opt-in input:</strong> <code>witty mcp</code> runs read-only by default; <code>session_send</code> and <code>session_send_key</code> are not exposed unless <code>--allow-input</code> is passed.</li>
+		<li><strong>Local stdio transport:</strong> no network listener or exposed TCP port is opened by <code>witty mcp</code>.</li>
+		<li><strong>Graphics and clipboard isolation:</strong> set <code>harden-graphics-protocol = true</code> and <code>clipboard-read = ask</code> (or <code>deny</code>) when running untrusted commands or remote agents.</li>
+		<li><strong>Untrusted config trust gate:</strong> nested <code>config-file</code> includes from untrusted directories cannot silently relax clipboard policies or inject startup PTY input.</li>
+	</ul>
+</DocsLayout>

@@ -2004,6 +2004,84 @@ details.method-drawer li {
 .docs-toc {
 	position: sticky;
 	top: calc(var(--header-h) + 20px);
+	max-height: calc(100svh - var(--header-h) - 36px);
+	overflow-y: auto;
+	scrollbar-width: thin;
+}
+
+.docs-sidebar-disclosure {
+	border: none;
+	background: transparent;
+	padding: 0;
+}
+
+.docs-sidebar-toggle {
+	display: none;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	list-style: none;
+	cursor: pointer;
+	min-height: 44px;
+	padding: 10px 14px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--bg-surface);
+	font-weight: 600;
+	font-size: 0.92rem;
+	color: var(--ink);
+}
+
+.docs-sidebar-toggle::-webkit-details-marker {
+	display: none;
+}
+
+.docs-sidebar-current {
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
+	color: var(--accent-dark);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.docs-search-wrap {
+	margin-bottom: 14px;
+}
+
+.docs-search-input {
+	width: 100%;
+	min-height: 38px;
+	padding: 7px 11px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: var(--bg-surface);
+	color: var(--ink);
+	font-family: var(--font-sans);
+	font-size: 0.88rem;
+}
+
+.docs-search-input:focus {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+	border-color: var(--accent);
+}
+
+.docs-hub-search {
+	margin: 22px 0 8px;
+}
+
+.docs-hub-search .docs-search-input {
+	min-height: 44px;
+	padding: 10px 14px;
+	font-size: 0.96rem;
+	border-radius: var(--radius-md);
+}
+
+.docs-filter-empty {
+	margin: 12px 0 0;
+	font-size: 0.88rem;
+	color: var(--ink-muted);
 }
 
 .docs-group-label {
@@ -2013,10 +2091,11 @@ details.method-drawer li {
 	text-transform: uppercase;
 	letter-spacing: 0.1em;
 	color: var(--accent-dark);
-	margin: 20px 0 8px;
+	margin: 18px 0 8px;
 }
 
-.docs-group-label:first-child {
+.docs-toc > .docs-group-label:first-child,
+.docs-sidebar-body > .docs-group-label:first-of-type {
 	margin-top: 0;
 }
 
@@ -2318,8 +2397,18 @@ details.method-drawer li {
 	}
 	.docs-sidebar {
 		position: static;
-		padding-bottom: 16px;
-		border-bottom: 1px solid var(--border);
+		padding-bottom: 8px;
+		border-bottom: none;
+	}
+	.docs-sidebar-toggle {
+		display: flex;
+	}
+	.docs-sidebar-disclosure[open] .docs-sidebar-body {
+		margin-top: 12px;
+		padding: 14px;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		background: var(--bg-surface);
 	}
 	.atelier-stage {
 		padding: 12px;

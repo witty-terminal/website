@@ -1,0 +1,233 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+const toc = [
+	{ id: 'cli-actions', label: 'CLI +action subcommands' },
+	{ id: 'launch-flags', label: 'Launch and automation flags' },
+	{ id: 'compositor-rules', label: 'Hyprland, Niri, and Sway' },
+	{ id: 'distro-defaults', label: 'HorneroOS, Omarchy, and GNOME' },
+	{ id: 'daemon-recipes', label: 'wittyclient and systemd daemon' },
+	{ id: 'workflow-recipes', label: 'Everyday config recipes' },
+];
+---
+
+<DocsLayout
+	title="CLI and recipes"
+	description="Complete reference for Witty +action subcommands, launch flags, compositor configs (Hyprland, Niri, Sway, HorneroOS, GNOME), and practical copy-paste recipes."
+	toc={toc}
+>
+	<SectionHeading id="cli-actions">CLI +action subcommands</SectionHeading>
+	<p>
+		Utility actions start with <code>+</code> and can be combined with <code>--help</code> to print
+		action-specific options. Every action name below matches <code>witty --help</code>.
+	</p>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>Action</th>
+					<th>What it does</th>
+					<th>Key flags</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><code>+init-config</code></td>
+					<td>Write a commented starter <code>config.witty</code></td>
+					<td><code>--force</code>, <code>--path=&lt;file&gt;</code>, <code>--stdout</code></td>
+				</tr>
+				<tr>
+					<td><code>+edit-config</code></td>
+					<td>Open <code>config.witty</code> in <code>$VISUAL</code> or <code>$EDITOR</code></td>
+					<td>Uses default user config path</td>
+				</tr>
+				<tr>
+					<td><code>+validate-config</code></td>
+					<td>Validate syntax and option names</td>
+					<td><code>--config-file=&lt;file&gt;</code></td>
+				</tr>
+				<tr>
+					<td><code>+show-config</code></td>
+					<td>Show active or default options; filter by positional key names</td>
+					<td><code>--default</code>, <code>--changes-only</code>, <code>--docs</code></td>
+				</tr>
+				<tr>
+					<td><code>+list-themes</code></td>
+					<td>TUI theme previewer or plain list</td>
+					<td><code>--plain</code>, <code>--path</code>, <code>--color=dark|light|all</code></td>
+				</tr>
+				<tr>
+					<td><code>+list-fonts</code></td>
+					<td>List available fonts in discovery priority order</td>
+					<td><code>--family</code>, <code>--style</code>, <code>--bold</code>, <code>--italic</code></td>
+				</tr>
+				<tr>
+					<td><code>+list-colors</code></td>
+					<td>List named RGB color values</td>
+					<td><code>--plain</code></td>
+				</tr>
+				<tr>
+					<td><code>+list-actions</code></td>
+					<td>List all keybind actions (distinct from CLI actions)</td>
+					<td><code>--docs</code></td>
+				</tr>
+				<tr>
+					<td><code>+list-keybinds</code></td>
+					<td>Print active or default keybindings</td>
+					<td><code>--default</code>, <code>--plain</code>, <code>--docs</code></td>
+				</tr>
+				<tr>
+					<td><code>+show-face</code></td>
+					<td>Inspect which font face renders a codepoint or string</td>
+					<td><code>--cp</code>, <code>--string</code>, <code>--style</code>, <code>--presentation</code></td>
+				</tr>
+				<tr>
+					<td><code>+ssh</code></td>
+					<td>Wrap <code>ssh</code> with auto-cached <code>xterm-witty</code> terminfo and env forwarding</td>
+					<td><code>--forward-env</code>, <code>--terminfo</code>, <code>--cache</code>, <code>--ssh</code>, <code>--verbose</code></td>
+				</tr>
+				<tr>
+					<td><code>+ssh-cache</code></td>
+					<td>Manage cached SSH hosts for terminfo setup</td>
+					<td><code>--host</code>, <code>--add</code>, <code>--remove</code>, <code>--clear</code>, <code>--expire-days</code></td>
+				</tr>
+				<tr>
+					<td><code>+new-window</code></td>
+					<td>Open a new window on Linux via IPC</td>
+					<td><code>--class=&lt;name&gt;</code>, <code>-e &lt;cmd&gt;</code></td>
+				</tr>
+				<tr>
+					<td><code>+toggle-quick-terminal</code></td>
+					<td>Toggle the Wayland Quick Terminal dropdown</td>
+					<td><code>--class=&lt;name&gt;</code>, <code>--socket=&lt;path&gt;</code></td>
+				</tr>
+				<tr>
+					<td><code>+version</code></td>
+					<td>Display build metadata (same as <code>--version</code>)</td>
+					<td>None</td>
+				</tr>
+				<tr>
+					<td><code>+crash-report</code></td>
+					<td>List stored crash reports</td>
+					<td>None</td>
+				</tr>
+				<tr>
+					<td><code>+boo</code></td>
+					<td>Play the Witty terminal animation</td>
+					<td>None</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<SectionHeading id="launch-flags">Launch and automation flags</SectionHeading>
+	<p>
+		Every configuration key can also be passed at launch as <code>--&lt;key&gt;=&lt;value&gt;</code>.
+		Common launch and headless flags:
+	</p>
+	<CodeBlock
+		label="Common CLI launch invocations"
+		code={`# Run a command directly inside Witty
+witty -e /bin/zsh -l
+
+# Override working directory, window class/app-id, and title
+witty --working-directory=/path/to/project --class=dev.witty --title="Build Logs"
+
+# Override config options for one window
+witty --font-size=14 --theme="Solarized Dark"
+
+# Save a backing-pixel PNG screenshot and exit
+witty --screenshot=/tmp/witty.png -e /bin/ls --color=always
+
+# Headless / agent / MCP commands
+witty --headless --agent -e /bin/sh -c 'echo ready'
+witty session list --json
+witty screen --json --diff
+witty screenshot --output=/tmp/out.png
+witty mcp --allow-input`}
+	/>
+
+	<SectionHeading id="compositor-rules">Hyprland, Niri, and Sway</SectionHeading>
+	<p>
+		Use Witty's desktop class <code>com.witty_terminal.witty</code> for compositor rules and bind
+		<code>witty +toggle-quick-terminal</code> for instant Wayland dropdown access (requires
+		<code>zwlr_layer_shell_v1</code> v4+):
+	</p>
+	<CodeBlock
+		label="Hyprland (~/.config/hypr/hyprland.conf)"
+		code={`$terminal = witty
+bind = SUPER, Return, exec, $terminal
+bind = SUPER, grave, exec, witty +toggle-quick-terminal
+
+# Optional floating scratchpad window
+windowrulev2 = float, class:^(dev\\.witty\\.scratch)$
+windowrulev2 = size 75% 65%, class:^(dev\\.witty\\.scratch)$
+windowrulev2 = center, class:^(dev\\.witty\\.scratch)$`}
+	/>
+	<CodeBlock
+		label="Niri (~/.config/niri/config.kdl)"
+		code={`binds {
+    Mod+Return { spawn "witty"; }
+    Mod+Grave  { spawn "witty" "+toggle-quick-terminal"; }
+}
+
+window-rule {
+    match app-id="^com\\.witty_terminal\\.witty$"
+    draw-border-with-background false
+}`}
+	/>
+	<CodeBlock
+		label="Sway (~/.config/sway/config)"
+		code={`set $term witty
+bindsym $mod+Return exec $term
+bindsym $mod+grave exec witty +toggle-quick-terminal`}
+	/>
+
+	<SectionHeading id="distro-defaults">HorneroOS, Omarchy, and GNOME</SectionHeading>
+	<CodeBlock
+		label="Set Witty as default terminal"
+		code={`# HorneroOS
+horneroctl config default-apps set terminal witty --yes
+
+# Ubuntu / Debian / GNOME (via official installer flag)
+curl -fsSL https://witty-terminal.github.io/install.sh | sh -s -- --set-default
+
+# xdg-terminal-exec (~/.config/xdg-terminals.list, used by Omarchy & XDG desktops)
+echo "com.witty_terminal.witty.desktop" > ~/.config/xdg-terminals.list`}
+	/>
+
+	<SectionHeading id="daemon-recipes">wittyclient and systemd daemon</SectionHeading>
+	<p>
+		On Linux Wayland, <code>witty</code> ships a single-instance daemon mode with
+		<code>wittyclient</code> and systemd user units (<code>witty-server.service</code> and
+		<code>witty-server.socket</code>). Opening subsequent windows via <code>wittyclient</code>
+		measures <strong>6.99 ms</strong> median in 0.0.16 Wayland benchmarks (server RSS
+		<strong>28.4 MiB</strong>).
+	</p>
+	<CodeBlock
+		label="Enable user daemon and spawn lightweight client windows"
+		code={`systemctl --user enable --now witty-server.socket
+wittyclient
+wittyclient -e htop`}
+	/>
+
+	<SectionHeading id="workflow-recipes">Everyday config recipes</SectionHeading>
+	<CodeBlock
+		label="Window geometry, smooth scrolling, and theme switching"
+		code={`# Remember window size and position across restarts
+window-save-state = always
+
+# Inherit cwd for new splits and tabs
+window-inherit-working-directory = true
+
+# Fractional smooth scrollback (enabled by default; OSC 2254 supported)
+smooth-scrollback = true
+
+# BiDi / RTL text (Arabic, Hebrew) works automatically via UAX #9 with zero-cost LTR fast path
+
+# Switch theme live without closing running shells
+witty +list-themes --plain | fzf | xargs -I{} sh -c 'sed -i "s/^theme = .*/theme = {}/" ~/.config/witty/config.witty && kill -USR2 $(pidof witty)'`}
+	/>
+</DocsLayout>

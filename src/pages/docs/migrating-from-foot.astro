@@ -1,0 +1,153 @@
+---
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import TerminalBrand from '../../components/TerminalBrand.astro';
+
+const toc = [
+	{ id: 'benchmarks', label: 'Verified 0.0.16 Wayland benchmarks' },
+	{ id: 'config-mapping', label: 'foot.ini to config.witty' },
+	{ id: 'daemon-setup', label: 'wittyclient and witty-server.service' },
+	{ id: 'compositors', label: 'Hyprland, Sway, and Niri' },
+	{ id: 'graphics-search', label: 'Sixel, Kitty Graphics, and search' },
+];
+---
+
+<DocsLayout
+	title="Switching from Foot"
+	description="Move from foot.ini to Witty on Wayland with sw_wayland, wittyclient daemon (6.99 ms window), 33.1 MiB 1M scrollback, 247.2 MiB/s live PTY, Sixel, and Kitty Graphics."
+	toc={toc}
+>
+	<SectionHeading id="benchmarks">Verified 0.0.16 Wayland benchmarks</SectionHeading>
+	<p>
+		Witty's native Wayland <code>sw_wayland</code> backend runs with zero OpenGL dependency using a
+		multithreaded SIMD <code>wl_shm</code> rasterizer and zero-copy sparse <code>memfd</code> scrollback.
+		Honest <code>0.0.16</code> comparison on Ubuntu 26.04 headless Wayland:
+	</p>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>Metric</th>
+					<th><TerminalBrand name="foot" size="sm" /></th>
+					<th><TerminalBrand name="witty" size="sm" highlight={true} /> (<code>sw_wayland</code>)</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Idle memory (Wayland)</td>
+					<td><strong>22.1 MiB RSS / 15.2 MiB PSS</strong></td>
+					<td>24.7 MiB RSS / 17.3 MiB PSS</td>
+				</tr>
+				<tr>
+					<td>1M-line scrollback RAM</td>
+					<td>2,533 MiB RSS</td>
+					<td><strong>33.1 MiB RSS</strong> (76x leaner)</td>
+				</tr>
+				<tr>
+					<td>Live-PTY dense_ascii</td>
+					<td>108.9 MiB/s</td>
+					<td><strong>247.2 MiB/s</strong> (2.27x faster)</td>
+				</tr>
+				<tr>
+					<td>Standalone warm startup p50</td>
+					<td><strong>9.2 ms</strong></td>
+					<td>11.2 ms</td>
+				</tr>
+				<tr>
+					<td>Daemon subsequent window</td>
+					<td><strong>1.97 ms</strong> (<code>footclient</code>)</td>
+					<td>6.99 ms (<code>wittyclient</code>)</td>
+				</tr>
+				<tr>
+					<td>Splits, tabs &amp; Kitty Graphics</td>
+					<td>No native splits/tabs (Sixel only)</td>
+					<td><strong>Built-in splits, tabs, Sixel + Kitty Graphics</strong></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<SectionHeading id="config-mapping">foot.ini to config.witty</SectionHeading>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th><code>foot.ini</code></th>
+					<th><code>~/.config/witty/config.witty</code></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><code>font=JetBrains Mono:size=12</code></td>
+					<td><code>font-family = JetBrains Mono</code> and <code>font-size = 12</code></td>
+				</tr>
+				<tr>
+					<td><code>pad=10x8</code></td>
+					<td><code>window-padding-x = 10</code> and <code>window-padding-y = 8</code></td>
+				</tr>
+				<tr>
+					<td><code>alpha=0.92</code></td>
+					<td><code>background-opacity = 0.92</code></td>
+				</tr>
+				<tr>
+					<td><code>lines=100000</code></td>
+					<td><code>scrollback-limit-lines = 100000</code> (0.0.17+) or <code>scrollback-limit</code> (bytes)</td>
+				</tr>
+				<tr>
+					<td><code>selection-target=clipboard</code></td>
+					<td><code>copy-on-select = clipboard</code></td>
+				</tr>
+				<tr>
+					<td><code>style=beam</code> / <code>blink=no</code></td>
+					<td><code>cursor-style = bar</code> / <code>cursor-style-blink = false</code></td>
+				</tr>
+				<tr>
+					<td><code>[key-bindings] search-start=Control+Shift+r</code></td>
+					<td><code>keybind = ctrl+shift+r=start_search</code></td>
+				</tr>
+				<tr>
+					<td><code>show-urls-launch=Control+Shift+u</code></td>
+					<td><code>keybind = ctrl+shift+u=activate_hints:url</code></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<SectionHeading id="daemon-setup">wittyclient and witty-server.service</SectionHeading>
+	<p>
+		Replace <code>foot --server</code> + <code>footclient</code> with Witty's systemd user socket
+		and <code>wittyclient</code>:
+	</p>
+	<CodeBlock
+		label="Enable Witty Wayland daemon"
+		code={`systemctl --user enable --now witty-server.socket
+wittyclient
+wittyclient --working-directory=/path/to/repo`}
+	/>
+
+	<SectionHeading id="compositors">Hyprland, Sway, and Niri</SectionHeading>
+	<CodeBlock
+		label="Wayland compositor bindings"
+		code={`# Hyprland
+bind = SUPER, Return, exec, wittyclient
+bind = SUPER, grave, exec, witty +toggle-quick-terminal
+
+# Sway
+bindsym $mod+Return exec wittyclient
+bindsym $mod+grave exec witty +toggle-quick-terminal
+
+# Niri
+binds {
+    Mod+Return { spawn "wittyclient"; }
+    Mod+Grave  { spawn "witty" "+toggle-quick-terminal"; }
+}`}
+	/>
+
+	<SectionHeading id="graphics-search">Sixel, Kitty Graphics, and search</SectionHeading>
+	<p>
+		Witty renders both bounded Sixel (<code>DCS q</code>) and the full Kitty Graphics Protocol, plus
+		built-in scrollback search, keyboard hints (<code>url</code>, <code>path</code>, <code>line</code>,
+		<code>hash</code>, <code>custom</code>), and Vi copy mode (<code>toggle_vi_mode</code>).
+	</p>
+</DocsLayout>

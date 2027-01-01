@@ -15,7 +15,7 @@ interface Props {
 
 const { title, description, toc = [] } = Astro.props;
 const currentPath = Astro.url.pathname;
-const groups = ['Guides', 'Reference', 'Project'] as const;
+const groups = ['Start Here', 'Core Guides', 'Migration Guides', 'Engineering'] as const;
 
 const currentIndex = DOC_PAGES.findIndex((p) => p.href === currentPath);
 const prevPage = currentIndex > 0 ? DOC_PAGES[currentIndex - 1] : null;
@@ -25,30 +25,51 @@ const nextPage = currentIndex >= 0 && currentIndex < DOC_PAGES.length - 1 ? DOC_
 <BaseLayout title={title} description={description}>
 	<div class="container docs-shell">
 		<aside class="docs-sidebar" aria-label="Documentation navigation">
-			<div class="docs-group-label">Overview</div>
-			<ul class="docs-nav-list">
-				<li>
-					<a href="/docs/" aria-current={currentPath === '/docs/' ? 'page' : undefined}>
-						Documentation hub
-					</a>
-				</li>
-			</ul>
-			{
-				groups.map((group) => (
-					<>
-						<div class="docs-group-label">{group}</div>
-						<ul class="docs-nav-list">
-							{DOC_PAGES.filter((p) => p.group === group).map((page) => (
-								<li>
-									<a href={page.href} aria-current={currentPath === page.href ? 'page' : undefined}>
-										{page.title}
-									</a>
-								</li>
-							))}
-						</ul>
-					</>
-				))
-			}
+			<details class="docs-sidebar-disclosure" open data-docs-disclosure>
+				<summary class="docs-sidebar-toggle">
+					<span>Docs menu</span>
+					<span class="docs-sidebar-current">{title}</span>
+				</summary>
+				<div class="docs-sidebar-body">
+					<div class="docs-search-wrap">
+						<input
+							type="search"
+							class="docs-search-input"
+							placeholder="Filter docs... (/)"
+							aria-label="Filter documentation pages"
+							data-docs-filter="sidebar"
+						/>
+					</div>
+					<div class="docs-group-label" data-docs-group-label>Overview</div>
+					<ul class="docs-nav-list">
+						<li data-docs-item data-docs-text="documentation hub overview index">
+							<a href="/docs/" aria-current={currentPath === '/docs/' ? 'page' : undefined}>
+								Documentation hub
+							</a>
+						</li>
+					</ul>
+					{
+						groups.map((group) => (
+							<div data-docs-group-block>
+								<div class="docs-group-label">{group}</div>
+								<ul class="docs-nav-list">
+									{DOC_PAGES.filter((p) => p.group === group).map((page) => (
+										<li
+											data-docs-item
+											data-docs-text={`${page.title} ${page.description} ${page.keywords ?? ''}`.toLowerCase()}
+										>
+											<a href={page.href} aria-current={currentPath === page.href ? 'page' : undefined}>
+												{page.title}
+											</a>
+										</li>
+									))}
+								</ul>
+							</div>
+						))
+					}
+					<p class="docs-filter-empty" hidden data-docs-empty>No matching guides.</p>
+				</div>
+			</details>
 		</aside>
 
 		<article class="docs-article">
@@ -97,4 +118,93 @@ const nextPage = currentIndex >= 0 && currentIndex < DOC_PAGES.length - 1 ? DOC_
 			)
 		}
 	</div>
+
+	<script is:inline>
+		(() => {
+			const mq = window.matchMedia('(max-width: 860px)');
+			const disclosure = document.querySelector('[data-docs-disclosure]');
+			const syncDisclosure = () => {
+				if (!disclosure) return;
+				if (mq.matches) {
+					disclosure.removeAttribute('open');
+				} else {
+					disclosure.setAttribute('open', '');
+				}
+			};
+			syncDisclosure();
+			mq.addEventListener('change', syncDisclosure);
+
+			const filterSidebar = (raw) => {
+				const q = raw.trim().toLowerCase();
+				const scope = document.querySelector('.docs-sidebar-body');
+				if (!scope) return;
+				let visible = 0;
+				scope.querySelectorAll('[data-docs-item]').forEach((el) => {
+					const text = el.getAttribute('data-docs-text') || '';
+					const match = !q || text.includes(q);
+					el.hidden = !match;
+					if (match) visible++;
+				});
+				scope.querySelectorAll('[data-docs-group-block]').forEach((block) => {
+					const any = block.querySelectorAll('[data-docs-item]:not([hidden])').length > 0;
+					block.hidden = !any;
+				});
+				const empty = scope.querySelector('[data-docs-empty]');
+				if (empty) empty.hidden = visible > 0;
+			};
+
+			const filterHub = (raw) => {
+				const q = raw.trim().toLowerCase();
+				const hub = document.querySelector('[data-docs-hub]');
+				if (!hub) return;
+				let visible = 0;
+				hub.querySelectorAll('[data-hub-card]').forEach((card) => {
+					const text = card.getAttribute('data-hub-text') || '';
+					const match = !q || text.includes(q);
+					card.hidden = !match;
+					if (match) visible++;
+				});
+				hub.querySelectorAll('[data-hub-section]').forEach((sec) => {
+					const any = sec.querySelectorAll('[data-hub-card]:not([hidden])').length > 0;
+					sec.hidden = !any;
+				});
+				const empty = hub.querySelector('[data-hub-empty]');
+				if (empty) empty.hidden = visible > 0;
+			};
+
+			const sidebarInput = document.querySelector('[data-docs-filter="sidebar"]');
+			const hubInput = document.querySelector('[data-docs-filter="hub"]');
+
+			sidebarInput?.addEventListener('input', (e) => {
+				const val = e.target.value;
+				filterSidebar(val);
+				if (hubInput) {
+					hubInput.value = val;
+					filterHub(val);
+				}
+			});
+
+			hubInput?.addEventListener('input', (e) => {
+				const val = e.target.value;
+				filterHub(val);
+				if (sidebarInput) {
+					sidebarInput.value = val;
+					filterSidebar(val);
+				}
+			});
+
+			document.addEventListener('keydown', (e) => {
+				if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+				const tag = document.activeElement?.tagName;
+				if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+				const target = hubInput || sidebarInput;
+				if (!target) return;
+				e.preventDefault();
+				if (disclosure && mq.matches && target === sidebarInput) {
+					disclosure.setAttribute('open', '');
+				}
+				target.focus();
+			});
+		})();
+	</script>
 </BaseLayout>

@@ -7,7 +7,8 @@ export interface DocNavItem {
 	title: string;
 	href: string;
 	description: string;
-	group: 'Guides' | 'Reference' | 'Project';
+	group: 'Start Here' | 'Core Guides' | 'Migration Guides' | 'Engineering';
+	keywords?: string;
 }
 
 export interface TelemetryMetric {
@@ -54,41 +55,121 @@ export const TOP_NAV: NavItem[] = [
 ];
 
 export const DOC_PAGES: DocNavItem[] = [
+	// Start Here
 	{
 		title: 'Getting started',
 		href: '/docs/getting-started/',
-		description: 'Install Witty, run first checks, enable shell integration, and use CLI actions',
-		group: 'Guides',
+		description: 'Install with the one-liner, run +init-config, hot-reload, browse themes and fonts, and connect over +ssh',
+		group: 'Start Here',
+		keywords: 'install quick start init-config list-themes list-fonts reload zoom',
 	},
+	{
+		title: 'CLI and recipes',
+		href: '/docs/cli-and-recipes/',
+		description: 'Complete +action CLI reference plus copy-paste recipes for Hyprland, Niri, Sway, HorneroOS, GNOME, and systemd',
+		group: 'Start Here',
+		keywords: 'cli subcommands flags hyprland niri sway omarchy horneroos gnome xdg-terminal-exec wittyclient systemd recipes',
+	},
+	// Core Guides
 	{
 		title: 'Configuration',
 		href: '/docs/configuration/',
-		description: 'Config paths, fonts, ligatures, themes, SIGUSR2 live reload, splits, scrollbar, and IME',
-		group: 'Guides',
+		description: 'config.witty syntax, includes, fonts, themes, SIGUSR2 reload, window-save-state, scrollback, and security flags',
+		group: 'Core Guides',
+		keywords: 'config.witty config-file font theme sigusr2 window-save-state harden-graphics-protocol scrollback-limit-lines smooth-scrollback',
 	},
+	{
+		title: 'Keybindings and modes',
+		href: '/docs/keybindings-and-modes/',
+		description: 'Default shortcuts, custom keybind syntax, chord hints, Vi copy mode, keyboard hints, regex search, broadcast, and Quick Terminal',
+		group: 'Core Guides',
+		keywords: 'keybind shortcuts vi mode hints url path hash regex search scrollback-pager broadcast quick terminal dropdown chord',
+	},
+	{
+		title: 'SSH and shell integration',
+		href: '/docs/ssh-and-shell-integration/',
+		description: 'witty +ssh terminfo bootstrap, Bash/Zsh/Fish/Elvish/pwsh integration, OSC 133 prompts, tmux -CC, and wittyclient daemon',
+		group: 'Core Guides',
+		keywords: 'ssh terminfo xterm-witty ssh-cache bash zsh fish elvish powershell pwsh osc 133 tmux control mode wittyclient server',
+	},
+	{
+		title: 'AI agents and MCP',
+		href: '/docs/ai-agents/',
+		description: 'Witty for humans and AI agents: Official MCP Registry, Claude Code/Codex/Cursor configs, diffs (11.5x fewer tokens), and .cast recording',
+		group: 'Core Guides',
+		keywords: 'mcp mcpb ai agent claude code codex opencode cursor windsurf headless diff tokens asciinema cast session screenshot',
+	},
+	// Migration Guides
 	{
 		title: 'Switching from Ghostty',
 		href: '/docs/migrating-from-ghostty/',
-		description: 'Bring over existing configs smoothly and see what Witty builds independently in V',
-		group: 'Guides',
+		description: 'Reuse existing configs and themes while moving to Witty in V with FastC builds and verified 0.0.16 benchmarks',
+		group: 'Migration Guides',
+		keywords: 'ghostty migrate config compatibility zig fastc',
 	},
+	{
+		title: 'Switching from Kitty',
+		href: '/docs/migrating-from-kitty/',
+		description: 'kitty.conf mapping, Kitty Graphics & Keyboard protocols, OSC 99/5522/66/72, +ssh, Vi mode, hints, and 0.0.16 numbers',
+		group: 'Migration Guides',
+		keywords: 'kitty kitty.conf kitten ssh graphics osc 99 5522 66 72 hints vi mode',
+	},
+	{
+		title: 'Switching from Foot',
+		href: '/docs/migrating-from-foot/',
+		description: 'foot.ini mapping, Wayland sw_wayland + wittyclient daemon, witty-server.service, Hyprland/Sway/Niri, and Sixel',
+		group: 'Migration Guides',
+		keywords: 'foot foot.ini wayland footclient wittyclient server systemd sixel hyprland sway niri',
+	},
+	{
+		title: 'Switching from Alacritty',
+		href: '/docs/migrating-from-alacritty/',
+		description: 'alacritty.toml translation table, built-in tabs/splits/Quick Terminal, Vi copy mode, hints, Kitty Graphics, and Sixel',
+		group: 'Migration Guides',
+		keywords: 'alacritty alacritty.toml toml tmux splits tabs vi hints sixel',
+	},
+	{
+		title: 'Switching from WezTerm',
+		href: '/docs/migrating-from-wezterm/',
+		description: 'wezterm.lua translation table, native splits/tabs, window-save-state, +ssh, Sixel, and cross-platform parity',
+		group: 'Migration Guides',
+		keywords: 'wezterm wezterm.lua lua splits tabs ssh windows macos linux',
+	},
+	{
+		title: 'Switching from iTerm2',
+		href: '/docs/migrating-from-iterm2/',
+		description: 'macOS Apple Silicon migration: Homebrew install, Metal P3, Quick Terminal visor, tmux -CC, Option-as-Alt, and OSC 52',
+		group: 'Migration Guides',
+		keywords: 'iterm2 macos apple silicon metal visor quick terminal tmux option alt osc 52',
+	},
+	// Engineering
 	{
 		title: 'Architecture',
 		href: '/docs/architecture/',
-		description: 'V plus FastC build pipeline, Metal and OpenGL 4.3 renderers, batched PTY reader, and UI inspector',
-		group: 'Reference',
+		description: 'V + FastC build pipeline, Metal/OpenGL 4.3/Wayland wl_shm/Vulkan renderers, batched PTY reader, and roadmap',
+		group: 'Engineering',
+		keywords: 'architecture v fastc metal opengl vulkan wayland pty simd roadmap',
+	},
+	{
+		title: 'Embedding libwitty-vt',
+		href: '/docs/embedding-libwitty-vt/',
+		description: 'C11 ABI (include/witty/vt.h), shared/static libraries, wasm32_emscripten zero-GC build, and C/C++/Rust/Go/Zig linking',
+		group: 'Engineering',
+		keywords: 'libwitty-vt embed c abi vt.h wasm emscripten rust go zig dll so dylib',
 	},
 	{
 		title: 'Security and verification',
 		href: '/docs/security/',
-		description: 'SHA256SUMS, keyless Sigstore Cosign bundles, SLSA provenance, CycloneDX 1.5 SBOM, and disclosure',
-		group: 'Reference',
+		description: 'SHA256SUMS, keyless Sigstore Cosign, SLSA provenance, CycloneDX 1.5 SBOM, harden-graphics-protocol, and OSC 52 policy',
+		group: 'Engineering',
+		keywords: 'security cosign sigstore slsa sbom sha256sums harden-graphics-protocol osc 52 disclosure',
 	},
 	{
 		title: 'Contributing',
 		href: '/docs/contributing/',
-		description: '2.32 s incremental rebuild loop with make fastc, test targets, and reproducible benchmarks',
-		group: 'Project',
+		description: '2.32 s FastC rebuild loop, test targets, reproducible benchmarks, and ROADMAP.md priorities',
+		group: 'Engineering',
+		keywords: 'contributing build test fastc benchmark roadmap',
 	},
 ];
 

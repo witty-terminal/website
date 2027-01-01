@@ -7,14 +7,14 @@ import TerminalBrand from '../../components/TerminalBrand.astro';
 const toc = [
 	{ id: 'config-reuse', label: 'Bring your existing config' },
 	{ id: 'what-stays-compatible', label: 'What works out of the box' },
-	{ id: 'what-witty-adds', label: 'What Witty builds independently' },
+	{ id: 'what-witty-adds', label: 'Verified 0.0.16 comparison' },
 	{ id: 'horneroos-migration', label: 'Switching on HorneroOS' },
 ];
 ---
 
 <DocsLayout
 	title="Switching from Ghostty"
-	description="Bring your existing Ghostty config, themes, keybindings, and shell integration to Witty Terminal and explore Witty's independent V architecture."
+	description="Bring your existing Ghostty config, themes, keybindings, and shell integration to Witty Terminal and compare verified 0.0.16 numbers."
 	toc={toc}
 >
 	<SectionHeading id="config-reuse">Bring your existing config</SectionHeading>
@@ -23,8 +23,7 @@ const toc = [
 		independent terminal emulator built in <TerminalBrand name="vlang" size="sm" class="terminal-brand-inline" />
 		with its own runtime, UI inspector, FastC build pipeline, and cross-platform roadmap, while keeping
 		<code>key = value</code> config and theme compatibility so
-		<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" /> users can switch in under
-		two minutes:
+		<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" /> users can switch cleanly:
 	</p>
 	<CodeBlock
 		label="Copy and validate Ghostty configuration"
@@ -34,19 +33,19 @@ cp -r ~/.config/ghostty/themes/* ~/.config/witty/themes/ 2>/dev/null || true
 witty +validate-config`}
 	/>
 	<p>
-		If you keep a custom theme directory outside XDG defaults, Witty also honors
-		<code>GHOSTTY_RESOURCES_DIR</code> when locating bundled themes and shell integration scripts.
+		If you store themes outside XDG defaults, Witty checks <code>WITTY_RESOURCES_DIR</code> first and
+		supports <code>GHOSTTY_RESOURCES_DIR</code> as a legacy fallback.
 	</p>
 
 	<SectionHeading id="what-stays-compatible">What works out of the box</SectionHeading>
 	<ul>
 		<li><strong>Configuration keys:</strong> Fonts, OpenType features, cell adjustments, window padding, opacity, cursor styles, scrollback limits, and split keybindings.</li>
-		<li><strong>CLI actions:</strong> <code>+validate-config</code>, <code>+show-config</code>, <code>+list-themes</code>, <code>+list-fonts</code>, <code>+list-keybinds</code>, <code>+show-face</code>, and <code>+new-window</code>.</li>
-		<li><strong>Terminal protocols:</strong> <TerminalBrand name="kitty" size="sm" class="terminal-brand-inline" /> keyboard protocol, graphics protocol (with animations and Unicode placeholders), OSC 8 hyperlinks, OSC 52 clipboard, and OSC 133 semantic prompts.</li>
-		<li><strong>Shell integration:</strong> Bash, Zsh, Fish, Elvish, and Nushell scripts.</li>
+		<li><strong>CLI actions:</strong> <code>+validate-config</code>, <code>+show-config</code> (plus positional option filtering), <code>+list-themes</code>, <code>+list-fonts</code>, <code>+list-keybinds</code>, <code>+show-face</code>, and <code>+new-window</code>.</li>
+		<li><strong>Terminal protocols:</strong> <TerminalBrand name="kitty" size="sm" class="terminal-brand-inline" /> keyboard and graphics protocols (with Zstd and animations), Sixel, OSC 8 hyperlinks, OSC 52 clipboard, OSC 133 prompts, and OSC 2254 smooth scrolling.</li>
+		<li><strong>Shell integration:</strong> Bash, Zsh, Fish, Elvish, Nushell, and PowerShell (<code>pwsh</code>).</li>
 	</ul>
 
-	<SectionHeading id="what-witty-adds">What Witty builds independently</SectionHeading>
+	<SectionHeading id="what-witty-adds">Verified 0.0.16 comparison</SectionHeading>
 	<div class="table-wrap">
 		<table>
 			<thead>
@@ -78,6 +77,11 @@ witty +validate-config`}
 					<td><strong>33.1 MiB RSS</strong> (25.6 MiB PSS, lowest tested)</td>
 				</tr>
 				<tr>
+					<td>Live-PTY dense_ascii (Wayland)</td>
+					<td>107.9 MiB/s</td>
+					<td><strong>247.2 MiB/s</strong> (2.29x faster)</td>
+				</tr>
+				<tr>
 					<td>Standalone native binary size</td>
 					<td>28.0 MiB (Linux) / 43.1 MiB (macOS)</td>
 					<td><strong>26.8 MiB</strong> (Linux) / <strong>26.7 MiB</strong> (macOS)</td>
@@ -86,6 +90,11 @@ witty +validate-config`}
 					<td>Linux desktop UI</td>
 					<td>GTK4 + libadwaita + Dear ImGui</td>
 					<td>Pure V UI, including the inspector (no GTK or Dear ImGui)</td>
+				</tr>
+				<tr>
+					<td>AI agent / MCP tooling</td>
+					<td>External automation</td>
+					<td><code>--headless</code>, <code>--agent</code>, structured diffs, local stdio MCP</td>
 				</tr>
 				<tr>
 					<td>Cross-platform targets</td>
@@ -97,11 +106,6 @@ witty +validate-config`}
 					<td>Signed macOS / distro packages</td>
 					<td><code>SHA256SUMS</code> + keyless Cosign + SLSA + CycloneDX 1.5 SBOM</td>
 				</tr>
-				<tr>
-					<td>Built-in capture</td>
-					<td>External screen capture</td>
-					<td><code>--screenshot=out.png</code> (Display P3 on macOS, no Screen Recording prompt)</td>
-				</tr>
 			</tbody>
 		</table>
 	</div>
@@ -112,7 +116,7 @@ witty +validate-config`}
 		<TerminalBrand name="alacritty" size="sm" class="terminal-brand-inline" />,
 		<TerminalBrand name="ghostty" size="sm" class="terminal-brand-inline" />, and
 		<TerminalBrand name="witty" size="sm" highlight={true} class="terminal-brand-inline" /> through the same
-		<code>horneroctl</code> configuration layer. Switch your default terminal with one command:
+		<code>horneroctl</code> configuration layer:
 	</p>
 	<CodeBlock
 		label="Switch default terminal on HorneroOS"
@@ -120,9 +124,4 @@ witty +validate-config`}
 horneroctl config default-apps set terminal witty --dry-run
 horneroctl config default-apps set terminal witty --yes`}
 	/>
-	<p>
-		Keep <code>theme = Hornero Dynamic</code> in <code>~/.config/witty/config.witty</code> so
-		HorneroOS Signal updates <code>~/.config/witty/themes/Hornero Dynamic</code> and reloads running
-		Witty windows via <code>SIGUSR2</code>.
-	</p>
 </DocsLayout>

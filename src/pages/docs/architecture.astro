@@ -9,7 +9,7 @@ const toc = [
 	{ id: 'gpu-renderers', label: 'Metal and OpenGL 4.3 renderers' },
 	{ id: 'input-and-ui', label: 'Zero-delay input and UI inspector' },
 	{ id: 'platform-integration', label: 'macOS, Linux, Windows, and Vinix' },
-	{ id: 'embeddable-vt', label: 'libwitty-vt embedding library' },
+	{ id: 'embeddable-vt', label: 'libwitty-vt and roadmap' },
 ];
 ---
 
@@ -94,9 +94,9 @@ const toc = [
 				</tr>
 				<tr>
 					<td>Linux (x86_64, aarch64)</td>
-					<td>OpenGL 4.3 (<code>Surface.draw_coalesced</code>)</td>
+					<td>OpenGL 4.3, native Wayland <code>wl_shm</code> (<code>sw_wayland</code>), optional Vulkan foundation</td>
 					<td>FreeType + Fontconfig + HarfBuzz</td>
-					<td>Bundled <code>glslang</code> + <code>spirv-cross</code> for custom GLSL shaders</td>
+					<td>Bundled <code>glslang</code> + <code>spirv-cross</code>; dynamic <code>dlopen("libvulkan.so.1")</code></td>
 				</tr>
 				<tr>
 					<td>Windows (x86_64, aarch64)</td>
@@ -149,11 +149,15 @@ const toc = [
 		</li>
 	</ul>
 
-	<SectionHeading id="embeddable-vt">libwitty-vt embedding library</SectionHeading>
+	<SectionHeading id="embeddable-vt">libwitty-vt and roadmap</SectionHeading>
 	<p>
 		Alongside the desktop terminal, Witty builds <code>libwitty-vt</code> (including
 		<code>libwitty-vt.dll</code> archives on Windows releases) exposing the VT parser and terminal
-		state machine over a C ABI (<code>lib_vt.v</code>, <code>lib_vt_c.v</code>, <code>include/</code>)
-		for third-party embedders.
+		state machine over a C11 ABI (<code>include/witty/vt.h</code>, <code>cmd/libwitty_vt/</code>).
+		Read the <a href="/docs/embedding-libwitty-vt/">Embedding libwitty-vt guide</a> or inspect future
+		milestones in
+		<a href="https://github.com/witty-terminal/witty/blob/master/ROADMAP.md" target="_blank" rel="noopener noreferrer">
+			ROADMAP.md
+		</a>.
 	</p>
 </DocsLayout>
