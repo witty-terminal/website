@@ -24,7 +24,23 @@ const lSt = linux.terminals?.st;
 
 const mWitty = macos.terminals?.witty;
 const mGhostty = macos.terminals?.ghostty;
-const mKitty = macos.terminals?.kitty;
+
+const wittyPtyDa = lWitty?.vt_throughput?.dense_ascii?.median_mib_per_sec ?? 0;
+const xtermPtyDa = lXterm?.vt_throughput?.dense_ascii?.median_mib_per_sec ?? 0;
+const ptyBadge = wittyPtyDa > 0 && xtermPtyDa > 0 ? `${(wittyPtyDa / xtermPtyDa).toFixed(1)}x vs XTerm` : undefined;
+
+const wittyWarmMs = lWitty?.startup_warm?.median_ms ?? 0;
+const ghosttyWarmMs = lGhostty?.startup_warm?.median_ms ?? 0;
+const warmBadge =
+	wittyWarmMs > 0 && ghosttyWarmMs > 0 ? `${(ghosttyWarmMs / wittyWarmMs).toFixed(1)}x vs Ghostty` : undefined;
+
+const macWittyBin = mWitty?.size?.bundle_or_prefix_mib || mWitty?.size?.binary_mib || 0;
+const macGhosttyBin = mGhostty?.size?.bundle_or_prefix_mib || mGhostty?.size?.binary_mib || 0;
+const macIsBinary = !(mWitty?.size?.bundle_or_prefix_mib && mWitty.size.bundle_or_prefix_mib > 0);
+const macSizeBadge =
+	macWittyBin > 0 && macGhosttyBin > macWittyBin
+		? `${(macGhosttyBin / macWittyBin).toFixed(1)}x smaller vs Ghostty`
+		: undefined;
 
 const linuxEngineMib =
 	linux.witty_internal_bench?.benchmarks?.['terminal-stream:dense_ascii']?.median_mib_per_sec;
@@ -93,7 +109,7 @@ const ROWS: ShowdownRow[] = [
 		dimension: 'Live PTY throughput (dense_ascii, 20 MiB)',
 		sublabel: 'Linux Xvfb + Mesa llvmpipe (Foot requires Wayland)',
 		witty: `${fmt1(lWitty?.vt_throughput?.dense_ascii?.median_mib_per_sec)} MiB/s`,
-		wittyBadge: '5.0x vs baseline',
+		wittyBadge: ptyBadge,
 		ghostty: measuredOrBadge(lGhostty, (t) => {
 			const v = fmt1(t.vt_throughput?.dense_ascii?.median_mib_per_sec);
 			return v ? `${v} MiB/s` : null;
@@ -172,7 +188,7 @@ const ROWS: ShowdownRow[] = [
 		dimension: 'Warm startup (Linux standalone p50)',
 		sublabel: 'Server/client footclient tracked separately',
 		witty: `${fmt1(lWitty?.startup_warm?.median_ms)} ms`,
-		wittyBadge: '3.3x vs Ghostty',
+		wittyBadge: warmBadge,
 		ghostty: measuredOrBadge(lGhostty, (t) => {
 			const v = fmt1(t.startup_warm?.median_ms);
 			return v ? `${v} ms` : null;
@@ -234,11 +250,11 @@ const ROWS: ShowdownRow[] = [
 		st: { classification: 'UNSUPPORTED', detail: 'No built-in scrollback' },
 	},
 	{
-		dimension: 'macOS .app bundle size',
-		witty: `${fmt1(mWitty?.size?.bundle_or_prefix_mib)} MiB`,
-		wittyBadge: '7.2x smaller vs Kitty',
-		ghostty: { text: `${fmt1(mGhostty?.size?.bundle_or_prefix_mib)} MiB` },
-		kitty: { text: `${fmt1(mKitty?.size?.bundle_or_prefix_mib)} MiB` },
+		dimension: macIsBinary ? 'macOS native binary (standalone)' : 'macOS .app bundle size',
+		witty: `${fmt1(macWittyBin)} MiB`,
+		wittyBadge: macSizeBadge,
+		ghostty: { text: `${fmt1(macGhosttyBin)} MiB` },
+		kitty: { text: '0.5 MiB stub (excludes Python runtime)' },
 		alacritty: { text: 'Minimal / no Homebrew cask' },
 		foot: { classification: 'UNSUPPORTED', detail: 'Linux Wayland-only' },
 		xterm: { text: 'Requires XQuartz on macOS' },

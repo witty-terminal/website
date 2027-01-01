@@ -1,44 +1,55 @@
 ---
 import TerminalBrand, { type BrandName } from './TerminalBrand.astro';
 import { loadBenchmarkData } from '../data/benchmarks-loader';
+import rawWaylandData from '../data/benchmarks-wayland.json';
 
 const { report } = loadBenchmarkData();
-const linux = report.platforms.linux;
 const macos = report.platforms.macos;
+const wlLinux = (rawWaylandData as any).platforms?.linux;
 
-const lWitty = linux.terminals?.witty;
-const lGhostty = linux.terminals?.ghostty;
-const lKitty = linux.terminals?.kitty;
-const lAlacritty = linux.terminals?.alacritty;
+const wlWitty = wlLinux?.terminals?.witty;
+const wlGhostty = wlLinux?.terminals?.ghostty;
+const wlKitty = wlLinux?.terminals?.kitty;
+const wlFoot = wlLinux?.terminals?.foot;
 
 const mWitty = macos.terminals?.witty;
 const mGhostty = macos.terminals?.ghostty;
-const mKitty = macos.terminals?.kitty;
 
-const wittyWarm = lWitty?.startup_warm?.median_ms ?? 0;
-const ghosttyWarm = lGhostty?.startup_warm?.median_ms ?? 0;
-const kittyWarm = lKitty?.startup_warm?.median_ms ?? 0;
+// Linux Wayland warm startup
+const wittyWarm = wlWitty?.startup_warm?.median_ms ?? 0;
+const ghosttyWarm = wlGhostty?.startup_warm?.median_ms ?? 0;
+const kittyWarm = wlKitty?.startup_warm?.median_ms ?? 0;
 const warmVsGhostty = wittyWarm > 0 && ghosttyWarm > 0 ? (ghosttyWarm / wittyWarm).toFixed(1) : null;
 const warmVsKitty = wittyWarm > 0 && kittyWarm > 0 ? (kittyWarm / wittyWarm).toFixed(1) : null;
 
-const wittyPost100k = lWitty?.memory?.post_100k_scrollback?.total_rss_mib ?? 0;
-const ghosttyPost100k = lGhostty?.memory?.post_100k_scrollback?.total_rss_mib ?? 0;
-const alacrittyPost100k = lAlacritty?.memory?.post_100k_scrollback?.total_rss_mib ?? 0;
-const kittyPost100k = lKitty?.memory?.post_100k_scrollback?.total_rss_mib ?? 0;
-const ramVsKitty = wittyPost100k > 0 && kittyPost100k > 0 ? (kittyPost100k / wittyPost100k).toFixed(1) : null;
-const ramVsAlacritty =
-	wittyPost100k > 0 && alacrittyPost100k > 0 ? (alacrittyPost100k / wittyPost100k).toFixed(1) : null;
+// Linux Wayland 1M-line scrollback and idle memory
+const wittyIdleRss = wlWitty?.memory?.idle?.total_rss_mib ?? 0;
+const wittyIdlePss = wlWitty?.memory?.idle?.total_pss_mib ?? 0;
+const witty1mRss = wlWitty?.scrollback_scaling?.['1000000']?.rss_mib ?? 0;
+const witty1mPss = wlWitty?.scrollback_scaling?.['1000000']?.pss_mib ?? 0;
+const ghostty1mRss = wlGhostty?.scrollback_scaling?.['1000000']?.rss_mib ?? 0;
+const foot1mRss = wlFoot?.scrollback_scaling?.['1000000']?.rss_mib ?? 0;
+const kitty1mRss = wlKitty?.scrollback_scaling?.['1000000']?.rss_mib ?? 0;
+const ramVsFoot = witty1mRss > 0 && foot1mRss > 0 ? Math.round(foot1mRss / witty1mRss) : null;
+const ramVsKitty = witty1mRss > 0 && kitty1mRss > 0 ? Math.round(kitty1mRss / witty1mRss) : null;
 
-const macIsBinary = !(mWitty?.size?.bundle_or_prefix_mib && mWitty.size.bundle_or_prefix_mib > 0);
-const macWittyMib = mWitty?.size?.bundle_or_prefix_mib || mWitty?.size?.binary_mib || 0;
-const macGhosttyMib = mGhostty?.size?.bundle_or_prefix_mib || mGhostty?.size?.binary_mib || 0;
-const macKittyMib = mKitty?.size?.bundle_or_prefix_mib || mKitty?.size?.binary_mib || 0;
+// Self-contained native macOS binary sizes ONLY (excludes thin Python launcher stubs like Kitty)
+const macWittyMib = mWitty?.size?.binary_mib || mWitty?.size?.bundle_or_prefix_mib || 0;
+const macGhosttyMib = mGhostty?.size?.binary_mib || mGhostty?.size?.bundle_or_prefix_mib || 0;
 const macVsGhostty = macWittyMib > 0 && macGhosttyMib > macWittyMib ? (macGhosttyMib / macWittyMib).toFixed(1) : null;
-const macVsKitty = macWittyMib > 0 && macKittyMib > macWittyMib ? (macKittyMib / macWittyMib).toFixed(1) : null;
+const wlIdleCpuPct = wlWitty?.idle_power?.cpu_pct;
 
-const internalStreamMib =
-	linux.witty_internal_bench?.benchmarks?.['terminal-stream:dense_ascii']?.median_mib_per_sec ?? 0;
-const livePtyMib = lWitty?.vt_throughput?.dense_ascii?.median_mib_per_sec ?? 0;
+// Linux Wayland live-PTY dense_ascii throughput + macOS witty-bench
+const wlPtyWitty = wlWitty?.vt_throughput?.dense_ascii?.median_mib_per_sec ?? 0;
+const wlPtyFoot = wlFoot?.vt_throughput?.dense_ascii?.median_mib_per_sec ?? 0;
+const wlPtyGhostty = wlGhostty?.vt_throughput?.dense_ascii?.median_mib_per_sec ?? 0;
+const wlSgrWitty = wlWitty?.vt_throughput?.sgr_color_flood?.median_mib_per_sec ?? 0;
+const macInternalMib =
+	macos.witty_internal_bench?.benchmarks?.['terminal-stream:dense_ascii']?.median_mib_per_sec ?? 0;
+const ptyVsFoot = wlPtyWitty > 0 && wlPtyFoot > 0 ? (wlPtyWitty / wlPtyFoot).toFixed(2) : null;
+const ptyVsGhostty = wlPtyWitty > 0 && wlPtyGhostty > 0 ? (wlPtyWitty / wlPtyGhostty).toFixed(2) : null;
+
+const fmtMibInt = (v: number) => `${Math.round(v).toLocaleString('en-US')} MiB`;
 
 interface BigStat {
 	id: string;
@@ -84,13 +95,13 @@ const STATS: BigStat[] = [
 	{
 		id: 'stat-startup',
 		figure: `${wittyWarm.toFixed(1)} ms`,
-		unit: 'warm startup p50',
+		unit: 'warm startup (Wayland)',
 		badge:
 			warmVsGhostty && warmVsKitty
 				? `${warmVsGhostty}x faster than Ghostty | ${warmVsKitty}x faster than Kitty`
-				: 'Linux Xvfb warm startup',
+				: 'Linux Wayland warm startup',
 		title: 'Instant window readiness',
-		comparison: 'Median of 10 warm launches to shell ready sentinel on Ubuntu 26.04 (Xvfb)',
+		comparison: 'Median of 10 warm launches to shell ready sentinel on Ubuntu 26.04 (Wayland)',
 		href: '/benchmarks/#runtime-startup',
 		rivals: [
 			{ name: 'witty', value: `${wittyWarm.toFixed(1)} ms` },
@@ -100,52 +111,56 @@ const STATS: BigStat[] = [
 	},
 	{
 		id: 'stat-ram',
-		figure: `${Math.round(wittyPost100k)} MiB`,
-		unit: 'after 100k lines',
+		figure: `${witty1mRss.toFixed(1)} MiB`,
+		unit: 'after 1M lines',
 		badge:
-			ramVsKitty && ramVsAlacritty
-				? `${ramVsKitty}x less than Kitty | ${ramVsAlacritty}x less than Alacritty`
-				: 'Lowest measured scrollback RSS',
-		title: 'Lowest scrollback RAM footprint',
-		comparison: 'Measured via /proc/<pid>/smaps_rollup across the full process tree',
+			ramVsFoot && ramVsKitty
+				? `${ramVsFoot}x less than Foot | ${ramVsKitty}x less than Kitty`
+				: 'Lowest 1M-line scrollback RSS',
+		title: 'Scrollback & idle memory (Wayland)',
+		comparison: `${wittyIdlePss.toFixed(1)} MiB idle PSS / ${wittyIdleRss.toFixed(1)} MiB idle RSS on Wayland via smaps_rollup (${witty1mPss.toFixed(1)} MiB PSS at 1M lines)`,
 		href: '/benchmarks/#runtime-memory-post100k',
 		rivals: [
-			{ name: 'witty', value: `${wittyPost100k.toFixed(1)} MiB` },
-			{ name: 'ghostty', value: `${ghosttyPost100k.toFixed(1)} MiB` },
-			{ name: 'alacritty', value: `${alacrittyPost100k.toFixed(1)} MiB` },
-			{ name: 'kitty', value: `${kittyPost100k.toFixed(1)} MiB` },
+			{ name: 'witty', value: `${witty1mRss.toFixed(1)} MiB` },
+			{ name: 'ghostty', value: `${ghostty1mRss.toFixed(1)} MiB` },
+			{ name: 'foot', value: fmtMibInt(foot1mRss) },
+			{ name: 'kitty', value: fmtMibInt(kitty1mRss) },
 		],
 	},
 	{
 		id: 'stat-bundle',
 		figure: `${macWittyMib.toFixed(1)} MiB`,
-		unit: macIsBinary ? 'macOS binary' : 'macOS .app bundle',
+		unit: 'native macOS binary',
 		badge:
-			macVsGhostty && macVsKitty
-				? `${macVsGhostty}x smaller than Ghostty | ${macVsKitty}x smaller than Kitty`
+			macVsGhostty && typeof wlIdleCpuPct === 'number'
+				? `${macVsGhostty}x smaller than Ghostty | ${wlIdleCpuPct.toFixed(1)}% idle CPU`
 				: macVsGhostty
-					? `${macVsGhostty}x smaller than Ghostty binary`
-					: 'Compact macOS binary',
-		title: 'Compact native Apple Silicon app',
-		comparison: 'Includes Metal renderer, Display P3 support, and precompiled witty.metallib',
+					? `${macVsGhostty}x smaller than Ghostty`
+					: 'Self-contained macOS binary',
+		title: 'Self-contained native Apple Silicon app',
+		comparison:
+			'Standalone Metal + Display P3 binary with precompiled witty.metallib. Thin launcher stubs (such as Kitty) excluded.',
 		href: '/benchmarks/#macos-bundle-size',
 		rivals: [
 			{ name: 'witty', value: `${macWittyMib.toFixed(1)} MiB` },
 			{ name: 'ghostty', value: `${macGhosttyMib.toFixed(1)} MiB` },
-			{ name: 'kitty', value: `${macKittyMib.toFixed(1)} MiB` },
 		],
 	},
 	{
 		id: 'stat-vt',
-		figure: `${Math.round(internalStreamMib)} MiB/s`,
-		unit: 'internal VT stream',
-		badge: 'Verified live-PTY + SIMD VT core',
-		title: 'SIMD VT core and 64 KiB batched PTY',
-		comparison: `${internalStreamMib.toFixed(1)} MiB/s witty-bench dense_ascii and ${livePtyMib.toFixed(1)} MiB/s live PTY under Xvfb`,
+		figure: `${Math.round(wlPtyWitty)} MiB/s`,
+		unit: 'live PTY (Wayland)',
+		badge:
+			ptyVsFoot && ptyVsGhostty
+				? `${ptyVsFoot}x Foot | ${ptyVsGhostty}x Ghostty`
+				: 'Verified live-PTY throughput',
+		title: 'Live-PTY throughput & SIMD VT core',
+		comparison: `${wlPtyWitty.toFixed(1)} MiB/s dense_ascii live PTY on Wayland (${wlSgrWitty.toFixed(1)} MiB/s SGR flood; ${macInternalMib.toFixed(1)} MiB/s macOS witty-bench)`,
 		href: '/benchmarks/#runtime-pty',
 		rivals: [
-			{ name: 'witty', value: `${Math.round(internalStreamMib)} MiB/s` },
-			{ name: 'vlang', value: 'SIMD' },
+			{ name: 'witty', value: `${wlPtyWitty.toFixed(1)} MiB/s` },
+			{ name: 'foot', value: `${wlPtyFoot.toFixed(1)} MiB/s` },
+			{ name: 'ghostty', value: `${wlPtyGhostty.toFixed(1)} MiB/s` },
 		],
 	},
 ];
