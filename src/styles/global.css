@@ -2084,6 +2084,39 @@ details.method-drawer li {
 	color: var(--ink-muted);
 }
 
+.docs-llm-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 14px 0 8px;
+}
+
+.docs-llm-pill {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	border: 1px solid var(--border);
+	background: var(--bg-surface);
+	color: var(--ink-secondary);
+	font-family: var(--font-mono);
+	font-size: 0.74rem;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+	transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.docs-llm-pill:hover {
+	border-color: var(--accent);
+	color: var(--accent-dark);
+	background: var(--bg-subtle);
+	text-decoration: none;
+}
+
 .docs-group-label {
 	font-family: var(--font-mono);
 	font-size: 11.5px;

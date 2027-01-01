@@ -16,6 +16,7 @@ interface Props {
 const { title, description, toc = [] } = Astro.props;
 const currentPath = Astro.url.pathname;
 const groups = ['Start Here', 'Core Guides', 'Migration Guides', 'Engineering'] as const;
+const mdHref = `${currentPath.replace(/\/$/, '')}.md`;
 
 const currentIndex = DOC_PAGES.findIndex((p) => p.href === currentPath);
 const prevPage = currentIndex > 0 ? DOC_PAGES[currentIndex - 1] : null;
@@ -78,6 +79,11 @@ const nextPage = currentIndex >= 0 && currentIndex < DOC_PAGES.length - 1 ? DOC_
 			</div>
 			<h1>{title}</h1>
 			<p class="section-intro">{description}</p>
+			<div class="docs-llm-bar" aria-label="Markdown and LLM context links">
+				<a class="docs-llm-pill" href={mdHref}>View Markdown (.md)</a>
+				<a class="docs-llm-pill" href="/llms.txt">llms.txt</a>
+				<button type="button" class="docs-llm-pill" data-copy-md-url={mdHref}>Copy for LLM</button>
+			</div>
 
 			<slot />
 
@@ -191,6 +197,27 @@ const nextPage = currentIndex >= 0 && currentIndex < DOC_PAGES.length - 1 ? DOC_
 					sidebarInput.value = val;
 					filterSidebar(val);
 				}
+			});
+
+			document.querySelectorAll('[data-copy-md-url]').forEach((btn) => {
+				btn.addEventListener('click', async () => {
+					const mdPath = btn.getAttribute('data-copy-md-url');
+					if (!mdPath) return;
+					const prev = btn.textContent;
+					try {
+						const res = await fetch(mdPath);
+						if (!res.ok) throw new Error('fetch failed');
+						const text = await res.text();
+						await navigator.clipboard.writeText(text);
+						btn.textContent = 'Copied Markdown';
+					} catch {
+						await navigator.clipboard.writeText(`${window.location.origin}${mdPath}`).catch(() => {});
+						btn.textContent = 'Copied URL';
+					}
+					setTimeout(() => {
+						btn.textContent = prev || 'Copy for LLM';
+					}, 1800);
+				});
 			});
 
 			document.addEventListener('keydown', (e) => {

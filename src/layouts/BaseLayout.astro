@@ -15,6 +15,13 @@ const fullTitle = title === SITE.name ? 'Witty | The fast native terminal for hu
 const normalizedPath = canonicalPath.endsWith('/') ? canonicalPath : `${canonicalPath}/`;
 const canonicalUrl = new URL(normalizedPath, SITE.url).toString();
 const currentPath = Astro.url.pathname;
+
+const trimmedSlug = normalizedPath.replace(/^\/|\/$/g, '');
+const ogSlug = trimmedSlug === '' ? 'home' : trimmedSlug.replaceAll('/', '-');
+const ogImageUrl = `${SITE.url}/og/${ogSlug}.png`;
+const mdMirrorPath = trimmedSlug === '' ? '/index.md' : `/${trimmedSlug}.md`;
+const mdMirrorUrl = `${SITE.url}${mdMirrorPath}`;
+const shortDesc = description.length > 160 ? `${description.slice(0, 157).trimEnd()}...` : description;
 ---
 
 <!doctype html>
@@ -42,16 +49,28 @@ const currentPath = Astro.url.pathname;
 			})();
 		</script>
 		<title>{fullTitle}</title>
-		<meta name="description" content={description} />
+		<meta name="description" content={shortDesc} />
+		<meta name="theme-color" content="#6366f1" />
 		<link rel="canonical" href={canonicalUrl} />
+		<link rel="alternate" type="text/markdown" href={`${SITE.url}/llms.txt`} title="LLMs index" />
+		<link rel="alternate" type="text/markdown" href={mdMirrorUrl} title={`${title} (Markdown)`} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" type="image/png" href="/favicon.png" />
 		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={SITE.name} />
 		<meta property="og:title" content={fullTitle} />
-		<meta property="og:description" content={description} />
+		<meta property="og:description" content={shortDesc} />
 		<meta property="og:url" content={canonicalUrl} />
-		<meta property="og:image" content={`${SITE.url}/images/witty-macos.png`} />
+		<meta property="og:image" content={ogImageUrl} />
+		<meta property="og:image:type" content="image/png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={fullTitle} />
 		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={fullTitle} />
+		<meta name="twitter:description" content={shortDesc} />
+		<meta name="twitter:image" content={ogImageUrl} />
+		<meta name="twitter:image:alt" content={fullTitle} />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
@@ -156,6 +175,7 @@ const currentPath = Astro.url.pathname;
 					</a>
 					<a href="/docs/security/">Security</a>
 					<a href="/ecosystem/">Ecosystem</a>
+					<a href="/llms.txt">llms.txt</a>
 				</nav>
 				<span class="footer-credit">
 					<span>MIT License · Built in</span>
