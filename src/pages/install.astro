@@ -73,7 +73,7 @@ wget -qO- https://witty-terminal.github.io/install.sh | sh`}
 						</tr>
 						<tr>
 							<td><code>--version &lt;tag&gt;</code></td>
-							<td>Install a specific release tag such as <code>0.0.16</code> (default: <code>latest</code>).</td>
+							<td>Install a specific release tag such as <code>0.0.17</code> (default: <code>latest</code>).</td>
 						</tr>
 						<tr>
 							<td><code>--set-default</code></td>
@@ -260,7 +260,7 @@ scoop install witty/witty
 irm https://witty-terminal.github.io/install.ps1 | iex
 
 # Pin a specific version or uninstall (preserves user config)
-& ([scriptblock]::Create((irm https://witty-terminal.github.io/install.ps1))) -Version 0.0.16
+& ([scriptblock]::Create((irm https://witty-terminal.github.io/install.ps1))) -Version 0.0.17
 & ([scriptblock]::Create((irm https://witty-terminal.github.io/install.ps1))) -Uninstall`}
 			/>
 			<p>
@@ -337,8 +337,8 @@ io.github.witty-terminal/witty-mcp
 # Start the local stdio MCP server from an installed binary
 witty mcp
 
-# Download a signed .mcpb bundle (example: Linux x86_64, 0.0.16)
-curl -fsSLO https://github.com/witty-terminal/witty/releases/download/0.0.16/witty-mcp-linux-x86_64.mcpb`}
+# Download a signed .mcpb bundle (example: Linux x86_64, 0.0.17)
+curl -fsSLO https://github.com/witty-terminal/witty/releases/download/0.0.17/witty-mcp-linux-x86_64.mcpb`}
 			/>
 		</div>
 	</section>

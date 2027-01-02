@@ -34,7 +34,7 @@ export const SITE = {
 	orgUrl: 'https://github.com/witty-terminal',
 	repoUrl: 'https://github.com/witty-terminal/witty',
 	releasesUrl: 'https://github.com/witty-terminal/witty/releases',
-	latestReleaseTag: '0.0.16',
+	latestReleaseTag: '0.0.17',
 	benchmarksRepoUrl: 'https://github.com/witty-terminal/benchmarks',
 	benchmarksRunId: '53180790275',
 	benchmarksRunUrl: 'https://github.com/witty-terminal/benchmarks/actions/runs/53180790275',

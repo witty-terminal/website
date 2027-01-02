@@ -4,7 +4,7 @@
 
 .EXAMPLE
     irm https://witty-terminal.github.io/install.ps1 | iex
-    & ([scriptblock]::Create((irm https://witty-terminal.github.io/install.ps1))) -Version 0.0.16
+    & ([scriptblock]::Create((irm https://witty-terminal.github.io/install.ps1))) -Version 0.0.17
     & ([scriptblock]::Create((irm https://witty-terminal.github.io/install.ps1))) -Uninstall
 #>
 [CmdletBinding()]
@@ -124,7 +124,9 @@ try {
     Update-UserPath -Entry $BinDir
 
     $wittyExe = Join-Path $BinDir "witty.exe"
-    $verOut = (& $wittyExe --version 2>$null | Select-Object -First 1)
+    $wittyCli = Join-Path $BinDir "witty.com"
+    $versionBin = if (Test-Path -LiteralPath $wittyCli) { $wittyCli } else { $wittyExe }
+    $verOut = (& $versionBin --version 2>$null | Select-Object -First 1)
     Write-Host ""
     Write-Host "Witty installed: $verOut"
     Write-Host "Binary: $wittyExe"

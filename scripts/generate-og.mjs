@@ -21,7 +21,7 @@ const CARDS = [
 	{
 		slug: 'home',
 		path: 'witty-terminal.github.io',
-		badge: 'RELEASE 0.0.16',
+		badge: 'RELEASE 0.0.17',
 		title: 'The fast native terminal for humans and AI agents',
 		subtitle: 'Native Metal, OpenGL 4.3, and Wayland wl_shm for developers. Headless PTY, diffs, and local MCP for agents.',
 		pills: ['11.2 ms startup', '33.1 MiB (1M lines)', '247 MiB/s PTY', '0.0% idle CPU'],
@@ -62,7 +62,7 @@ const CARDS = [
 		title: 'Witty Terminal Documentation',
 		subtitle: 'Practical guides, compositor recipes, side-by-side migration tables, MCP configs, and C11 ABI references.',
 		pills: ['16 Guides', '6 Migration Guides', 'AI Agents & MCP', 'CLI & Recipes'],
-		stat: { value: '16', unit: 'guides', label: 'Grounded in 0.0.16', sub: 'Instant / search & mobile ready' },
+		stat: { value: '16', unit: 'guides', label: 'Grounded in 0.0.17', sub: 'Instant / search & mobile ready' },
 	},
 	{
 		slug: 'docs-getting-started',
@@ -71,7 +71,7 @@ const CARDS = [
 		title: 'Getting Started with Witty',
 		subtitle: 'Install with the one-liner, run +init-config, hot-reload live, browse themes and fonts, and connect with +ssh.',
 		pills: ['One-line installer', 'witty +init-config', 'Ctrl+Shift+, reload', 'witty +ssh'],
-		stat: { value: '0.0.16', unit: 'ready', label: 'First run in seconds', sub: 'Linux · macOS · Windows' },
+		stat: { value: '0.0.17', unit: 'ready', label: 'First run in seconds', sub: 'Linux · macOS · Windows' },
 	},
 	{
 		slug: 'docs-cli-and-recipes',
@@ -233,7 +233,7 @@ function renderCardHtml(card) {
 			</div>
 			<div class="term-body">
 				<div><span class="t-prompt">~</span> <span class="t-chev">&gt;</span> witty --version</div>
-				<div class="t-bright">Witty 0.0.16</div>
+				<div class="t-bright">Witty 0.0.17</div>
 				<div class="t-gap"></div>
 				<div class="t-key">renderer  <span class="t-val">Metal / GL 4.3 / wl_shm</span></div>
 				<div class="t-key">backend   <span class="t-val">V + FastC + SIMD VT</span></div>

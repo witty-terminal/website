@@ -192,7 +192,7 @@ function main() {
 	const allPages = SECTIONS.flatMap((s) => s.pages);
 	const fullParts = [
 		`# Witty Terminal (Full Documentation Context)\n`,
-		`> The fast native terminal for humans and AI agents, written in V. Release 0.0.16.\n`,
+		`> The fast native terminal for humans and AI agents, written in V. Release 0.0.17.\n`,
 		`Canonical index: ${SITE_URL}/llms.txt\n`,
 	];
 
@@ -239,7 +239,7 @@ function main() {
 	llmsLines.push('- [GitHub Repository](https://github.com/witty-terminal/witty): Core terminal emulator, libwitty-vt, and build tools');
 	llmsLines.push('- [GitHub Releases](https://github.com/witty-terminal/witty/releases): Signed binaries, SHA256SUMS, Cosign bundles, SLSA provenance, CycloneDX SBOM, and .mcpb bundles');
 	llmsLines.push('- [Benchmarks Repository](https://github.com/witty-terminal/benchmarks): Reproducible pure-V Schema 4.0.0 multi-OS benchmark suite');
-	llmsLines.push('- [ROADMAP.md](https://github.com/witty-terminal/witty/blob/master/ROADMAP.md): Shipped 0.0.16 milestones and path to 0.1.0 / 1.0.0');
+	llmsLines.push('- [ROADMAP.md](https://github.com/witty-terminal/witty/blob/master/ROADMAP.md): Shipped 0.0.17 milestones and path to 0.1.0 / 1.0.0');
 	llmsLines.push('');
 
 	fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), llmsLines.join('\n'), 'utf8');
