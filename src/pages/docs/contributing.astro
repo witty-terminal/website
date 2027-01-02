@@ -5,7 +5,8 @@ import CodeBlock from '../../components/CodeBlock.astro';
 import { SITE } from '../../data/site';
 
 const toc = [
-	{ id: 'toolchain-setup', label: 'Toolchain setup and make patch-v' },
+	{ id: 'repo-layout', label: 'Repository layout' },
+	{ id: 'toolchain-setup', label: 'Toolchain setup and make.vsh' },
 	{ id: 'fastc-loop', label: 'The 2.32 s incremental rebuild loop' },
 	{ id: 'running-tests', label: 'Running checks and tests' },
 	{ id: 'vinix-cross', label: 'Building for Vinix' },
@@ -18,23 +19,78 @@ const toc = [
 	description="Set up the pinned V toolchain, use the 2.32-second FastC incremental rebuild loop, run unit and parity tests, and execute the multi-OS benchmark suite."
 	toc={toc}
 >
-	<SectionHeading id="toolchain-setup">Toolchain setup and make patch-v</SectionHeading>
+	<SectionHeading id="repo-layout">Repository layout</SectionHeading>
+	<p>
+		Witty uses a clean 25-entry root layout powered by the pure-V <code>make.vsh</code> task runner
+		(with <code>Makefile</code> kept as a forwarding shim):
+	</p>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th>Path</th>
+					<th>Contents</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><code>cmd/witty/</code></td>
+					<td>Main desktop, CLI, headless, and embedded C-API executable sources (<code>module main</code>)</td>
+				</tr>
+				<tr>
+					<td><code>cmd/libwitty_vt/</code></td>
+					<td><code>libwitty-vt</code> shared, static, and WASM library sources</td>
+				</tr>
+				<tr>
+					<td><code>cmd/wittyclient/</code></td>
+					<td>Wayland lightweight client executable for <code>witty-server.service</code></td>
+				</tr>
+				<tr>
+					<td><code>cmd/witty_wasm/</code></td>
+					<td>WASM-only <code>module main</code> helpers</td>
+				</tr>
+				<tr>
+					<td><code>modules/</code></td>
+					<td>All 79 internal and bundled V modules (loaded via <code>-path "$PWD/modules|@vlib|@vmodules"</code>)</td>
+				</tr>
+				<tr>
+					<td><code>make.vsh</code> &amp; <code>Makefile</code></td>
+					<td>Pure-V task runner (<code>doctor</code>, <code>check</code>, <code>install</code>, <code>test</code>, <code>help</code>) and forwarding shim</td>
+				</tr>
+				<tr>
+					<td><code>tools/</code>, <code>include/</code>, <code>build_assets/</code>, <code>thirdparty/</code></td>
+					<td>Build driver, C11 ABI headers (<code>include/witty/vt.h</code>), packaging assets, and vendored native libs</td>
+				</tr>
+				<tr>
+					<td><code>nix/</code>, <code>po/</code>, <code>shell-integration/</code></td>
+					<td>Nix Flake package, translations, and Bash/Zsh/Fish/Elvish/Nushell/<code>pwsh</code> scripts</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+	<SectionHeading id="toolchain-setup">Toolchain setup and make.vsh</SectionHeading>
 	<p>
 		Witty builds against a pinned upstream V commit (defined in
-		<code>.github/scripts/install-v.sh</code>) patched with Witty's small compiler fixes. Running
-		<code>make patch-v</code> applies those patches and rebuilds your local V checkout so you avoid
-		generated C errors like <code>unknown type name '_fn_ptr_...'</code>.
+		<code>.github/scripts/install-v.sh</code>). Use <code>v run make.vsh</code> (or <code>make</code>,
+		which forwards every target to <code>make.vsh</code>) to inspect your environment, validate, and
+		install:
 	</p>
 	<CodeBlock
-		label="Clone, patch V, and build"
+		label="Clone, inspect toolchain, and build"
 		code={`git clone https://github.com/witty-terminal/witty.git
 cd witty
-make patch-v && make
-./v-out/bin/witty --version`}
+v run make.vsh doctor
+v run make.vsh install
+./v-out/bin/witty --version
+
+# List every task runner target
+v run make.vsh help`}
 	/>
 	<p>
-		Set <code>V=/path/to/v/v</code> on both commands if your V source checkout lives outside
-		<code>PATH</code>. Re-run <code>make patch-v</code> after resetting or updating your V checkout.
+		Set <code>V=/path/to/v/v</code> if your V source checkout lives outside <code>PATH</code>. If
+		your local V checkout needs Witty's compatibility patches, run <code>v run make.vsh patch-v</code>
+		(or <code>make patch-v</code>).
 	</p>
 
 	<SectionHeading id="fastc-loop">The 2.32 s incremental rebuild loop</SectionHeading>
@@ -64,24 +120,26 @@ WITTY_USE_PREBUILT_METALLIB=1 make fastc FASTC=/path/to/vfast`}
 
 	<SectionHeading id="running-tests">Running checks and tests</SectionHeading>
 	<p>
-		Use <code>make check</code> for fast source-only type checking, and run V's test runner directly
-		on subsystems you modify:
+		Use <code>v run make.vsh check</code> for fast source-only type checking,
+		<code>v run make.vsh test</code> for the full test target, or invoke V's test runner directly on
+		subsystems under <code>modules/</code>:
 	</p>
 	<CodeBlock
 		label="Type checks and subsystem unit tests"
-		code={`# Source-only check across the desktop app
-make check
+		code={`# Source-only check and test runner targets
+v run make.vsh check
+v run make.vsh test
 
-# Run targeted subsystem tests
-v -b c -path "$PWD|@vlib|@vmodules" test terminal/
-v -b c -path "$PWD|@vlib|@vmodules" test termio/
-v -b c -path "$PWD|@vlib|@vmodules" test renderer/
-v -b c -path "$PWD|@vlib|@vmodules" test apprt/ui_runtime/`}
+# Targeted subsystem tests under modules/
+v -b c -path "$PWD/modules|@vlib|@vmodules" test modules/terminal/
+v -b c -path "$PWD/modules|@vlib|@vmodules" test modules/termio/
+v -b c -path "$PWD/modules|@vlib|@vmodules" test modules/renderer/
+v -b c -path "$PWD/modules|@vlib|@vmodules" test modules/apprt/ui_runtime/`}
 	/>
 	<p>
 		For visual regression checks, inspect the render comparison probes under
-		<code>build_support/reference_probes/render_parity/</code>, which replay common workloads and
-		compare Witty screenshots against Ghostty references.
+		<code>modules/build_support/reference_probes/render_parity/</code>, which replay common
+		workloads and compare Witty screenshots against Ghostty references.
 	</p>
 
 	<SectionHeading id="vinix-cross">Building for Vinix</SectionHeading>

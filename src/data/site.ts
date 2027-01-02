@@ -324,8 +324,8 @@ export const INSTALL_CHANNELS: InstallChannel[] = [
 		id: 'source',
 		label: 'Source',
 		platform: 'Compile locally with V and FastC',
-		command: 'git clone https://github.com/witty-terminal/witty.git && cd witty && make patch-v && make',
-		note: 'Incremental development rebuilds complete in 2.32 s with make fastc.',
+		command: 'git clone https://github.com/witty-terminal/witty.git && cd witty && v run make.vsh install',
+		note: 'Uses the pure-V make.vsh runner (Makefile shim works too). Incremental rebuilds take 2.32 s with make fastc.',
 		href: '/install/#source',
 	},
 ];

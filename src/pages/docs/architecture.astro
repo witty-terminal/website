@@ -23,10 +23,11 @@ const toc = [
 		<TerminalBrand name="witty" size="sm" highlight={true} class="terminal-brand-inline" /> is an independent
 		native GPU terminal emulator written in
 		<a href="https://vlang.io/" target="_blank" rel="noopener noreferrer"><TerminalBrand name="vlang" size="sm" class="terminal-brand-inline" /></a>
-		(with early MIT-licensed VT and protocol origins), built through a dedicated V build driver
-		(<code>tools/build</code>) invoked by <code>Makefile</code>. The build driver tracks source and
-		native library dependencies incrementally so generators, shaders, and native C/C++ libraries
-		rebuild only when their inputs change.
+		(with early MIT-licensed VT and protocol origins), organized into <code>cmd/</code> entrypoints
+		and 79 V modules under <code>modules/</code>, built through the pure-V <code>make.vsh</code>
+		task runner and <code>tools/build</code> driver (<code>Makefile</code> forwards all targets).
+		The build driver tracks source and native library dependencies incrementally so generators,
+		shaders, and native C/C++ libraries rebuild only when their inputs change.
 	</p>
 	<p>
 		For native macOS debug builds and Linux debug/release builds, the driver selects V's
@@ -116,7 +117,7 @@ const toc = [
 
 	<SectionHeading id="input-and-ui">Zero-delay input and UI inspector</SectionHeading>
 	<p>
-		The desktop UI runtime (<code>apprt/ui_runtime</code>) dispatches navigation keys, control keys,
+		The desktop UI runtime (<code>modules/apprt/ui_runtime</code>) dispatches navigation keys, control keys,
 		and modified chords immediately without waiting for the next animation frame, flushes pending
 		printable keys cleanly, forwards scroll precision and modifiers, and routes IME preedit callbacks
 		directly to the active surface.
