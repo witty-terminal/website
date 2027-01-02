@@ -5,6 +5,7 @@ import CodeBlock from '../../components/CodeBlock.astro';
 
 const toc = [
 	{ id: 'config-paths', label: 'Config paths and includes' },
+	{ id: 'windows-shell', label: 'Changing your shell on Windows' },
 	{ id: 'fonts-ligatures', label: 'Fonts and ligatures' },
 	{ id: 'themes-sigusr2', label: 'Themes and SIGUSR2 reload' },
 	{ id: 'window-scrollback', label: 'Window state and scrollback' },
@@ -47,6 +48,11 @@ const toc = [
 					<td><code>~/.config/witty/themes/</code></td>
 				</tr>
 				<tr>
+					<td>Windows</td>
+					<td><code>%APPDATA%\witty\config.witty</code></td>
+					<td><code>%APPDATA%\witty\themes\</code></td>
+				</tr>
+				<tr>
 					<td>System resources</td>
 					<td><code>share/witty/themes</code> (Linux) or <code>Witty.app/Contents/Resources/witty/themes</code> (macOS)</td>
 					<td>Override with <code>WITTY_RESOURCES_DIR</code> (legacy <code>GHOSTTY_RESOURCES_DIR</code> works too)</td>
@@ -64,6 +70,20 @@ config-file = ?~/.config/witty/keybinds.witty`}
 		Validate changes with <code>witty +validate-config</code> and inspect resolved values with
 		<code>witty +show-config</code> or <code>witty +show-config font-size theme</code>.
 	</p>
+
+	<SectionHeading id="windows-shell">Changing your shell on Windows</SectionHeading>
+	<p>
+		Set <code>command</code> in <code>%APPDATA%\witty\config.witty</code> (or run
+		<code>witty +init-config</code> to create the file first) to choose your default Windows shell:
+	</p>
+	<CodeBlock
+		label="%APPDATA%\witty\config.witty"
+		code={`# Pick one:
+command = pwsh.exe        # PowerShell 7
+command = powershell.exe  # Windows PowerShell 5.1
+command = wsl.exe         # WSL (default distro)
+command = cmd.exe         # Command Prompt`}
+	/>
 
 	<SectionHeading id="fonts-ligatures">Fonts and ligatures</SectionHeading>
 	<p>

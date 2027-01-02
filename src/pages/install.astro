@@ -249,7 +249,7 @@ mv Witty.app /Applications/
 			<SectionHeading id="windows-pkg" level={3} class="install-subheading">Winget, Scoop, and PowerShell one-liner</SectionHeading>
 			<CodeBlock
 				label="PowerShell (Winget, Scoop, or one-liner)"
-				code={`# Winget
+				code={`# Winget (run "winget source update" first if a new release is not found yet)
 winget install WittyTerminal.Witty
 
 # Scoop
@@ -263,6 +263,10 @@ irm https://witty-terminal.github.io/install.ps1 | iex
 & ([scriptblock]::Create((irm https://witty-terminal.github.io/install.ps1))) -Version 0.0.16
 & ([scriptblock]::Create((irm https://witty-terminal.github.io/install.ps1))) -Uninstall`}
 			/>
+			<p>
+				If WinGet reports <code>No package found</code> right after a new release, run
+				<code>winget source update</code> first because Microsoft's CDN index caches locally.
+			</p>
 
 			<SectionHeading id="windows-zip" level={3} class="install-subheading">Portable ZIP archive</SectionHeading>
 			<CodeBlock
