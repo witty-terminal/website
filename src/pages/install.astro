@@ -455,10 +455,10 @@ curl -fsSL https://witty-terminal.github.io/install.sh | sh -s -- --uninstall`}
 				2.32-second incremental edit-rebuild loop, point <code>FASTC</code> at a FastC-enabled V binary.
 			</p>
 			<CodeBlock
-				label="Standard source build"
+				label="Standard source build (make.vsh or Makefile shim)"
 				code={`git clone https://github.com/witty-terminal/witty.git
 cd witty
-make patch-v && make
+v run make.vsh install   # or: make install
 ./v-out/bin/witty --version`}
 			/>
 			<CodeBlock
