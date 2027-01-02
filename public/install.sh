@@ -37,7 +37,7 @@ Options:
 Examples:
   curl -fsSL https://witty-terminal.github.io/install.sh | sh
   curl -fsSL https://witty-terminal.github.io/install.sh | sh -s -- --user
-  curl -fsSL https://witty-terminal.github.io/install.sh | sh -s -- --version 0.0.16
+  curl -fsSL https://witty-terminal.github.io/install.sh | sh -s -- --version 0.0.17
   curl -fsSL https://witty-terminal.github.io/install.sh | sh -s -- --uninstall
 EOF
 }
