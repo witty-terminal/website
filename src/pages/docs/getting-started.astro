@@ -10,6 +10,7 @@ const toc = [
 	{ id: 'reload-zoom', label: 'Hot-reload and font zoom' },
 	{ id: 'remote-ssh', label: 'Remote SSH setup' },
 	{ id: 'shell-integration', label: 'Shell integration' },
+	{ id: 'windows-shell', label: 'Changing your shell on Windows' },
 	{ id: 'next-steps', label: 'Next steps' },
 ];
 ---
@@ -41,7 +42,7 @@ brew install witty-terminal/tap/witty
 
 # Windows (PowerShell, Winget, or Scoop)
 irm https://witty-terminal.github.io/install.ps1 | iex
-winget install WittyTerminal.Witty
+winget source update && winget install WittyTerminal.Witty
 scoop bucket add witty https://github.com/witty-terminal/scoop-bucket && scoop install witty/witty`}
 	/>
 
@@ -111,6 +112,20 @@ witty +show-config --default --docs | less`}
 		label="~/.config/witty/config.witty"
 		code={`shell-integration = detect
 shell-integration-features = cursor,sudo,title`}
+	/>
+
+	<SectionHeading id="windows-shell">Changing your shell on Windows</SectionHeading>
+	<p>
+		Choose PowerShell 7, Windows PowerShell, WSL, or Command Prompt in
+		<code>%APPDATA%\witty\config.witty</code>:
+	</p>
+	<CodeBlock
+		label="%APPDATA%\witty\config.witty"
+		code={`# Pick one:
+command = pwsh.exe        # PowerShell 7
+command = powershell.exe  # Windows PowerShell 5.1
+command = wsl.exe         # WSL (default distro)
+command = cmd.exe         # Command Prompt`}
 	/>
 
 	<SectionHeading id="next-steps">Next steps</SectionHeading>

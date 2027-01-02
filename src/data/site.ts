@@ -258,7 +258,7 @@ export const INSTALL_CHANNELS: InstallChannel[] = [
 		label: 'Winget',
 		platform: 'Windows x86_64 and aarch64',
 		command: 'winget install WittyTerminal.Witty',
-		note: 'Windows package manifest archive is published with every signed release (witty-0.0.16-windows-manifests.zip).',
+		note: 'If WinGet reports "No package found" right after a release, run winget source update first to refresh Microsoft\'s local CDN index.',
 		href: '/install/#windows',
 	},
 	{
