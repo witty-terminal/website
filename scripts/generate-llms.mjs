@@ -18,7 +18,7 @@ const SECTIONS = [
 	{
 		heading: 'Main Pages',
 		pages: [
-			{ route: '/', md: 'index.md', title: 'Witty Terminal Home', desc: 'Overview, one-line installer, verified 0.0.16 Wayland/macOS numbers, and comparison matrix' },
+			{ route: '/', md: 'index.md', title: 'Witty Terminal Home', desc: 'Overview, one-line installer, verified 0.0.17 Wayland/macOS numbers, and comparison matrix' },
 			{ route: '/install/', md: 'install.md', title: 'Install Witty Terminal', desc: 'One-line installer (install.sh / install.ps1), Linux, macOS, Windows, NixOS, AUR, Homebrew, WinGet, Scoop, and Quick Start' },
 			{ route: '/benchmarks/', md: 'benchmarks.md', title: 'Benchmarks', desc: 'Reproducible Schema 4.0.0 multi-OS compile, Wayland, Xvfb, macOS, Windows, and AI agent token benchmarks' },
 			{ route: '/ecosystem/', md: 'ecosystem.md', title: 'Ecosystem', desc: 'Official witty-terminal repositories and Linux/desktop integrations' },
@@ -44,7 +44,7 @@ const SECTIONS = [
 	{
 		heading: 'Migration Guides',
 		pages: [
-			{ route: '/docs/migrating-from-ghostty/', md: 'docs/migrating-from-ghostty.md', title: 'Switching from Ghostty', desc: 'Config reuse, Ghostty compatibility, and verified 0.0.16 comparison' },
+			{ route: '/docs/migrating-from-ghostty/', md: 'docs/migrating-from-ghostty.md', title: 'Switching from Ghostty', desc: 'Config reuse, Ghostty compatibility, and verified 0.0.17 comparison' },
 			{ route: '/docs/migrating-from-kitty/', md: 'docs/migrating-from-kitty.md', title: 'Switching from Kitty', desc: 'kitty.conf mapping, Kitty Graphics/Keyboard, OSC 66/72/99/5522, +ssh, Vi mode, and hints' },
 			{ route: '/docs/migrating-from-foot/', md: 'docs/migrating-from-foot.md', title: 'Switching from Foot', desc: 'foot.ini mapping, Wayland sw_wayland + wittyclient daemon, Sixel, and Kitty Graphics' },
 			{ route: '/docs/migrating-from-alacritty/', md: 'docs/migrating-from-alacritty.md', title: 'Switching from Alacritty', desc: 'alacritty.toml translation table, native tabs/splits/Quick Terminal, Vi mode, and hints' },

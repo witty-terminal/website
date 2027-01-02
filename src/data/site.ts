@@ -36,8 +36,8 @@ export const SITE = {
 	releasesUrl: 'https://github.com/witty-terminal/witty/releases',
 	latestReleaseTag: '0.0.17',
 	benchmarksRepoUrl: 'https://github.com/witty-terminal/benchmarks',
-	benchmarksRunId: '53180790275',
-	benchmarksRunUrl: 'https://github.com/witty-terminal/benchmarks/actions/runs/53180790275',
+	benchmarksRunId: '53282930073',
+	benchmarksRunUrl: 'https://github.com/witty-terminal/benchmarks/actions/runs/53282930073',
 	homebrewRepoUrl: 'https://github.com/witty-terminal/homebrew-tap',
 	aurRepoUrl: 'https://github.com/witty-terminal/aur-package',
 	dotGithubUrl: 'https://github.com/witty-terminal/.github',
@@ -103,14 +103,14 @@ export const DOC_PAGES: DocNavItem[] = [
 	{
 		title: 'Switching from Ghostty',
 		href: '/docs/migrating-from-ghostty/',
-		description: 'Reuse existing configs and themes while moving to Witty in V with FastC builds and verified 0.0.16 benchmarks',
+		description: 'Reuse existing configs and themes while moving to Witty in V with FastC builds and verified 0.0.17 benchmarks',
 		group: 'Migration Guides',
 		keywords: 'ghostty migrate config compatibility zig fastc',
 	},
 	{
 		title: 'Switching from Kitty',
 		href: '/docs/migrating-from-kitty/',
-		description: 'kitty.conf mapping, Kitty Graphics & Keyboard protocols, OSC 99/5522/66/72, +ssh, Vi mode, hints, and 0.0.16 numbers',
+		description: 'kitty.conf mapping, Kitty Graphics & Keyboard protocols, OSC 99/5522/66/72, +ssh, Vi mode, hints, and 0.0.17 numbers',
 		group: 'Migration Guides',
 		keywords: 'kitty kitty.conf kitten ssh graphics osc 99 5522 66 72 hints vi mode',
 	},
@@ -188,14 +188,14 @@ export const TELEMETRY_METRICS: TelemetryMetric[] = [
 	},
 	{
 		label: 'Warm startup',
-		value: '11.2 ms',
-		detail: '23.6x faster vs Ghostty (Wayland)',
+		value: '14.2 ms',
+		detail: '19.1x faster vs Ghostty (Wayland)',
 		href: '/benchmarks/#runtime-startup',
 	},
 	{
 		label: 'Post-1M RAM',
-		value: '33.1 MiB',
-		detail: '76x less vs Foot (Wayland)',
+		value: '35.9 MiB',
+		detail: '70x less vs Foot (Wayland)',
 		href: '/benchmarks/#runtime-memory-post100k',
 	},
 	{
@@ -206,8 +206,8 @@ export const TELEMETRY_METRICS: TelemetryMetric[] = [
 	},
 	{
 		label: 'Live PTY',
-		value: '247 MiB/s',
-		detail: '2.3x faster vs Foot (Wayland)',
+		value: '241 MiB/s',
+		detail: '2.90x faster vs Foot (Wayland)',
 		href: '/benchmarks/#runtime-pty',
 	},
 ];

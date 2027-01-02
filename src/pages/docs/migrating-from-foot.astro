@@ -5,7 +5,7 @@ import CodeBlock from '../../components/CodeBlock.astro';
 import TerminalBrand from '../../components/TerminalBrand.astro';
 
 const toc = [
-	{ id: 'benchmarks', label: 'Verified 0.0.16 Wayland benchmarks' },
+	{ id: 'benchmarks', label: 'Verified 0.0.17 Wayland benchmarks' },
 	{ id: 'config-mapping', label: 'foot.ini to config.witty' },
 	{ id: 'daemon-setup', label: 'wittyclient and witty-server.service' },
 	{ id: 'compositors', label: 'Hyprland, Sway, and Niri' },
@@ -15,14 +15,14 @@ const toc = [
 
 <DocsLayout
 	title="Switching from Foot"
-	description="Move from foot.ini to Witty on Wayland with sw_wayland, wittyclient daemon (6.99 ms window), 33.1 MiB 1M scrollback, 247.2 MiB/s live PTY, Sixel, and Kitty Graphics."
+	description="Move from foot.ini to Witty on Wayland with sw_wayland, wittyclient daemon (8.48 ms window), 35.9 MiB 1M scrollback, 241.4 MiB/s live PTY, Sixel, and Kitty Graphics."
 	toc={toc}
 >
-	<SectionHeading id="benchmarks">Verified 0.0.16 Wayland benchmarks</SectionHeading>
+	<SectionHeading id="benchmarks">Verified 0.0.17 Wayland benchmarks</SectionHeading>
 	<p>
 		Witty's native Wayland <code>sw_wayland</code> backend runs with zero OpenGL dependency using a
 		multithreaded SIMD <code>wl_shm</code> rasterizer and zero-copy sparse <code>memfd</code> scrollback.
-		Honest <code>0.0.16</code> comparison on Ubuntu 26.04 headless Wayland:
+		Honest <code>0.0.17</code> comparison on Ubuntu 26.04 headless Wayland:
 	</p>
 	<div class="table-wrap">
 		<table>
@@ -36,28 +36,28 @@ const toc = [
 			<tbody>
 				<tr>
 					<td>Idle memory (Wayland)</td>
-					<td><strong>22.1 MiB RSS / 15.2 MiB PSS</strong></td>
-					<td>24.7 MiB RSS / 17.3 MiB PSS</td>
+					<td><strong>22.1 MiB RSS / 15.1 MiB PSS</strong></td>
+					<td>31.7 MiB RSS / 23.6 MiB PSS</td>
 				</tr>
 				<tr>
 					<td>1M-line scrollback RAM</td>
 					<td>2,533 MiB RSS</td>
-					<td><strong>33.1 MiB RSS</strong> (76x leaner)</td>
+					<td><strong>35.9 MiB RSS</strong> (70x leaner)</td>
 				</tr>
 				<tr>
 					<td>Live-PTY dense_ascii</td>
-					<td>108.9 MiB/s</td>
-					<td><strong>247.2 MiB/s</strong> (2.27x faster)</td>
+					<td>83.1 MiB/s</td>
+					<td><strong>241.4 MiB/s</strong> (2.90x faster)</td>
 				</tr>
 				<tr>
 					<td>Standalone warm startup p50</td>
-					<td><strong>9.2 ms</strong></td>
-					<td>11.2 ms</td>
+					<td><strong>9.4 ms</strong></td>
+					<td>14.2 ms</td>
 				</tr>
 				<tr>
 					<td>Daemon subsequent window</td>
-					<td><strong>1.97 ms</strong> (<code>footclient</code>)</td>
-					<td>6.99 ms (<code>wittyclient</code>)</td>
+					<td><strong>2.23 ms</strong> (<code>footclient</code>)</td>
+					<td>8.48 ms (<code>wittyclient</code>)</td>
 				</tr>
 				<tr>
 					<td>Splits, tabs &amp; Kitty Graphics</td>
