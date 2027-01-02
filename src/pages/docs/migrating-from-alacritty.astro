@@ -5,7 +5,7 @@ import CodeBlock from '../../components/CodeBlock.astro';
 import TerminalBrand from '../../components/TerminalBrand.astro';
 
 const toc = [
-	{ id: 'benchmarks', label: 'Verified 0.0.16 benchmarks' },
+	{ id: 'benchmarks', label: 'Verified 0.0.17 benchmarks' },
 	{ id: 'config-mapping', label: 'alacritty.toml to config.witty' },
 	{ id: 'built-in-features', label: 'No forced tmux for tabs and splits' },
 	{ id: 'cli-flags', label: 'CLI flag mapping' },
@@ -17,7 +17,7 @@ const toc = [
 	description="Translate alacritty.toml to config.witty and gain built-in tabs, splits, Quick Terminal, Vi copy mode, keyboard hints, Kitty Graphics, Sixel, and hot-reload."
 	toc={toc}
 >
-	<SectionHeading id="benchmarks">Verified 0.0.16 benchmarks</SectionHeading>
+	<SectionHeading id="benchmarks">Verified 0.0.17 benchmarks</SectionHeading>
 	<p>
 		Measured on Ubuntu 26.04 headless Wayland (<code>witty-terminal/benchmarks</code> Schema 4.0.0):
 	</p>
@@ -33,28 +33,28 @@ const toc = [
 			<tbody>
 				<tr>
 					<td>Warm startup p50 (Wayland)</td>
-					<td>53.3 ms</td>
-					<td><strong>11.2 ms</strong> (4.7x faster)</td>
+					<td>54.0 ms</td>
+					<td><strong>14.2 ms</strong> (3.8x faster)</td>
 				</tr>
 				<tr>
 					<td>Idle memory (Wayland)</td>
-					<td>131.4 MiB RSS / 122.6 MiB PSS</td>
-					<td><strong>24.7 MiB RSS / 17.3 MiB PSS</strong></td>
+					<td>131.3 MiB RSS / 122.4 MiB PSS</td>
+					<td><strong>31.7 MiB RSS / 23.6 MiB PSS</strong></td>
 				</tr>
 				<tr>
 					<td>Post-100k scrollback RAM (Wayland)</td>
-					<td>464.5 MiB RSS</td>
-					<td><strong>31.4 MiB RSS</strong> (14.8x leaner)</td>
+					<td>464.4 MiB RSS</td>
+					<td><strong>34.8 MiB RSS</strong> (13.3x leaner)</td>
 				</tr>
 				<tr>
 					<td>1M-line scrollback</td>
 					<td>Capped at 100k lines</td>
-					<td><strong>33.1 MiB RSS</strong></td>
+					<td><strong>35.9 MiB RSS</strong></td>
 				</tr>
 				<tr>
 					<td>Live-PTY dense_ascii (Wayland)</td>
-					<td>50.3 MiB/s</td>
-					<td><strong>247.2 MiB/s</strong> (4.9x faster)</td>
+					<td>46.5 MiB/s</td>
+					<td><strong>241.4 MiB/s</strong> (5.2x faster)</td>
 				</tr>
 			</tbody>
 		</table>

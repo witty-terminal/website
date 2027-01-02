@@ -24,7 +24,7 @@ const CARDS = [
 		badge: 'RELEASE 0.0.17',
 		title: 'The fast native terminal for humans and AI agents',
 		subtitle: 'Native Metal, OpenGL 4.3, and Wayland wl_shm for developers. Headless PTY, diffs, and local MCP for agents.',
-		pills: ['11.2 ms startup', '33.1 MiB (1M lines)', '247 MiB/s PTY', '0.0% idle CPU'],
+		pills: ['14.2 ms startup', '35.9 MiB (1M lines)', '241 MiB/s PTY', '0.0% idle CPU'],
 		layout: 'home',
 	},
 	{
@@ -43,8 +43,8 @@ const CARDS = [
 		badge: 'BENCHMARKS',
 		title: 'Verified 3-OS Benchmarks',
 		subtitle: 'Reproducible Schema 4.0.0 CI measurements across Linux Wayland, Linux Xvfb, macOS Apple Silicon, and Windows.',
-		pills: ['247 MiB/s Wayland PTY', '76x leaner than Foot', '137x leaner than Kitty', '0.0% Idle CPU'],
-		stat: { value: '247', unit: 'MiB/s', label: 'Live PTY (Wayland)', sub: '2.27x Foot · 2.29x Ghostty' },
+		pills: ['241 MiB/s Wayland PTY', '70x leaner than Foot', '126x leaner than Kitty', '0.0% Idle CPU'],
+		stat: { value: '241', unit: 'MiB/s', label: 'Live PTY (Wayland)', sub: '2.90x Foot · 2.72x Ghostty' },
 	},
 	{
 		slug: 'ecosystem',
@@ -80,7 +80,7 @@ const CARDS = [
 		title: 'CLI Actions & Recipes',
 		subtitle: 'Full +action subcommand reference plus copy-paste configs for Hyprland, Niri, Sway, HorneroOS, GNOME, and systemd.',
 		pills: ['17 +action commands', 'Hyprland / Niri / Sway', 'xdg-terminal-exec', 'wittyclient daemon'],
-		stat: { value: '6.99', unit: 'ms', label: 'wittyclient window', sub: '28.4 MiB daemon RSS' },
+		stat: { value: '8.48', unit: 'ms', label: 'wittyclient window', sub: '32.9 MiB daemon RSS' },
 	},
 	{
 		slug: 'docs-configuration',
@@ -123,8 +123,8 @@ const CARDS = [
 		path: 'witty-terminal.github.io/docs/migrating-from-ghostty',
 		badge: 'MIGRATION GUIDE',
 		title: 'Switching from Ghostty',
-		subtitle: 'Reuse your config and themes directly while moving to V + FastC builds and verified 0.0.16 Wayland speed.',
-		pills: ['Ghostty -> Witty', '13.6x faster dev build', '23.6x faster startup', 'V UI (no GTK)'],
+		subtitle: 'Reuse your config and themes directly while moving to V + FastC builds and verified 0.0.17 Wayland speed.',
+		pills: ['Ghostty -> Witty', '13.6x faster dev build', '19.1x faster startup', 'V UI (no GTK)'],
 		stat: { value: '2.32', unit: 'sec', label: '1-line rebuild', sub: '11.5x faster than Ghostty' },
 	},
 	{
@@ -133,8 +133,8 @@ const CARDS = [
 		badge: 'MIGRATION GUIDE',
 		title: 'Switching from Kitty',
 		subtitle: 'Kitty Graphics and Keyboard protocol parity, OSC 66/72/99/5522, witty +ssh, Vi mode, and keyboard hints.',
-		pills: ['kitty.conf -> config.witty', '137x leaner (1M lines)', '52.5x faster startup', 'witty +ssh'],
-		stat: { value: '33.1', unit: 'MiB', label: 'vs 4,530 MiB Kitty', sub: '1M-line Wayland scrollback' },
+		pills: ['kitty.conf -> config.witty', '126x leaner (1M lines)', '43.3x faster startup', 'witty +ssh'],
+		stat: { value: '35.9', unit: 'MiB', label: 'vs 4,530 MiB Kitty', sub: '1M-line Wayland scrollback' },
 	},
 	{
 		slug: 'docs-migrating-from-foot',
@@ -142,8 +142,8 @@ const CARDS = [
 		badge: 'MIGRATION GUIDE',
 		title: 'Switching from Foot',
 		subtitle: 'Native Wayland wl_shm + wittyclient daemon with built-in splits, tabs, Sixel, Kitty Graphics, and search.',
-		pills: ['foot.ini -> config.witty', '76x leaner (1M lines)', '2.27x live PTY', 'Sixel + Kitty'],
-		stat: { value: '76x', unit: 'leaner', label: '33.1 vs 2,533 MiB', sub: '1M-line Wayland scrollback' },
+		pills: ['foot.ini -> config.witty', '70x leaner (1M lines)', '2.90x live PTY', 'Sixel + Kitty'],
+		stat: { value: '70x', unit: 'leaner', label: '35.9 vs 2,533 MiB', sub: '1M-line Wayland scrollback' },
 	},
 	{
 		slug: 'docs-migrating-from-alacritty',
@@ -151,8 +151,8 @@ const CARDS = [
 		badge: 'MIGRATION GUIDE',
 		title: 'Switching from Alacritty',
 		subtitle: 'Translate alacritty.toml and gain built-in tabs, splits, Quick Terminal, Vi mode, hints, Kitty Graphics, and Sixel.',
-		pills: ['alacritty.toml -> config.witty', '4.7x faster startup', '4.9x live PTY', 'No forced tmux'],
-		stat: { value: '14.8x', unit: 'leaner', label: '31.4 vs 464.5 MiB', sub: 'Post-100k Wayland RSS' },
+		pills: ['alacritty.toml -> config.witty', '3.8x faster startup', '5.2x live PTY', 'No forced tmux'],
+		stat: { value: '13.3x', unit: 'leaner', label: '34.8 vs 464.4 MiB', sub: 'Post-100k Wayland RSS' },
 	},
 	{
 		slug: 'docs-migrating-from-wezterm',
@@ -161,7 +161,7 @@ const CARDS = [
 		title: 'Switching from WezTerm',
 		subtitle: 'Plain config.witty without Lua runtime overhead, keeping native splits, tabs, witty +ssh, Sixel, and cross-OS parity.',
 		pills: ['wezterm.lua -> config.witty', 'window-save-state', 'Sixel + Kitty', 'macOS · Linux · Windows'],
-		stat: { value: '24.7', unit: 'MiB', label: 'Wayland idle RSS', sub: '17.3 MiB idle PSS' },
+		stat: { value: '31.7', unit: 'MiB', label: 'Wayland idle RSS', sub: '23.6 MiB idle PSS' },
 	},
 	{
 		slug: 'docs-migrating-from-iterm2',
@@ -178,8 +178,8 @@ const CARDS = [
 		badge: 'ENGINEERING',
 		title: 'Architecture & Renderers',
 		subtitle: 'V + FastC build pipeline, Metal P3, OpenGL 4.3, Wayland wl_shm, optional Vulkan foundation, and SIMD VT core.',
-		pills: ['V + FastC', 'Metal / GL 4.3 / wl_shm', '466.5 MiB/s SIMD width', '750.7 MiB/s VT core'],
-		stat: { value: '751', unit: 'MiB/s', label: 'Internal VT stream', sub: '64 KiB batched PTY reader' },
+		pills: ['V + FastC', 'Metal / GL 4.3 / wl_shm', '477.1 MiB/s SIMD width', '685.1 MiB/s VT core'],
+		stat: { value: '685', unit: 'MiB/s', label: 'Internal VT stream', sub: '64 KiB batched PTY reader' },
 	},
 	{
 		slug: 'docs-embedding-libwitty-vt',
@@ -237,7 +237,7 @@ function renderCardHtml(card) {
 				<div class="t-gap"></div>
 				<div class="t-key">renderer  <span class="t-val">Metal / GL 4.3 / wl_shm</span></div>
 				<div class="t-key">backend   <span class="t-val">V + FastC + SIMD VT</span></div>
-				<div class="t-key">wayland   <span class="t-val">17.3 MiB idle PSS</span></div>
+				<div class="t-key">wayland   <span class="t-val">23.6 MiB idle PSS</span></div>
 				<div class="t-key">mcp       <span class="t-val">witty-mcp (stdio)</span></div>
 				<div class="t-key">security  <span class="t-val">Cosign + SLSA + SBOM</span></div>
 				<div class="t-gap"></div>

@@ -5,7 +5,7 @@ import CodeBlock from '../../components/CodeBlock.astro';
 
 const toc = [
 	{ id: 'why-witty-agents', label: 'Why Witty for humans and agents' },
-	{ id: 'token-economy', label: 'Verified 0.0.16 token savings' },
+	{ id: 'token-economy', label: 'Verified 0.0.17 token savings' },
 	{ id: 'mcp-registry', label: 'Official MCP Registry and tools' },
 	{ id: 'agent-configs', label: 'Claude Code, Codex, OpenCode, Cursor, Windsurf' },
 	{ id: 'headless-cli', label: 'Headless sessions, screenshots, and .cast' },
@@ -25,14 +25,14 @@ const toc = [
 		serving both audiences:
 	</p>
 	<ul>
-		<li><strong>For humans:</strong> Metal (macOS), OpenGL 4.3 (Linux/Windows), Wayland <code>wl_shm</code> (<code>11.2 ms</code> startup, <code>17.3 MiB</code> idle PSS, <code>33.1 MiB</code> after 1M lines), Kitty Graphics, Sixel, Vi mode, and hints.</li>
+		<li><strong>For humans:</strong> Metal (macOS), OpenGL 4.3 (Linux/Windows), Wayland <code>wl_shm</code> (<code>14.2 ms</code> startup, <code>23.6 MiB</code> idle PSS, <code>35.9 MiB</code> after 1M lines), Kitty Graphics, Sixel, Vi mode, and hints.</li>
 		<li><strong>For AI agents:</strong> <code>--headless</code> (zero display server), <code>--agent</code> JSON output, multi-session daemon pooling, OSC 133 command blocks, event-driven screen diffs, display-free PNG screenshots, asciinema <code>.cast</code> v2/v3 replay, and an opt-in local stdio MCP server.</li>
 	</ul>
 
-	<SectionHeading id="token-economy">Verified 0.0.16 token savings</SectionHeading>
+	<SectionHeading id="token-economy">Verified 0.0.17 token savings</SectionHeading>
 	<p>
 		Recorded across 8 deterministic CLI/TUI workloads in <code>witty-terminal/benchmarks</code>
-		(Schema 4.0.0, run <code>53180790275</code>), Witty's incremental text diff mode cuts context
+		(Schema 4.0.0, run <code>53282930073</code>), Witty's incremental text diff mode cuts context
 		consumption by <strong>11.5x</strong> compared to vision screenshot capture:
 	</p>
 	<div class="table-wrap">

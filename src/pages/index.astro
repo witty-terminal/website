@@ -141,7 +141,7 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 
 	<section class="page-section compact" id="big-numbers">
 		<div class="container">
-			<span class="eyebrow">Verified 0.0.16 numbers</span>
+			<span class="eyebrow">Verified 0.0.17 numbers</span>
 			<SectionHeading id="why-witty-wins">Built for humans and AI agents on real CI numbers</SectionHeading>
 			<p class="section-intro">
 				Every headline metric below comes from recorded GitHub Actions CI runs comparing
@@ -214,14 +214,14 @@ import { COMPILE_BENCHMARKS } from '../data/benchmarks-compile';
 
 				<div class="ledger-item">
 					<div class="ledger-kicker">VT and PTY core</div>
-					<SectionHeading id="feature-pty" level={3}>247 MiB/s live PTY and SIMD VT core</SectionHeading>
+					<SectionHeading id="feature-pty" level={3}>241 MiB/s live PTY and SIMD VT core</SectionHeading>
 					<p>
 						POSIX PTY reads batch through reusable 64 KiB read and 256 KiB staging buffers while
 						preserving the 1-byte inspector path. Bulk printable ASCII dispatches through
 						<code>Terminal.print_ascii_run</code> alongside Highway and <code>simdutf</code>.
 					</p>
 					<div class="ledger-meta">
-						247.2 MiB/s live PTY (Wayland) · 11.2 ms warm startup · <a href="/docs/architecture/">Architecture</a>
+						241.4 MiB/s live PTY (Wayland) · 14.2 ms warm startup · <a href="/docs/architecture/">Architecture</a>
 					</div>
 				</div>
 

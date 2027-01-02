@@ -7,14 +7,14 @@ import TerminalBrand from '../../components/TerminalBrand.astro';
 const toc = [
 	{ id: 'config-reuse', label: 'Bring your existing config' },
 	{ id: 'what-stays-compatible', label: 'What works out of the box' },
-	{ id: 'what-witty-adds', label: 'Verified 0.0.16 comparison' },
+	{ id: 'what-witty-adds', label: 'Verified 0.0.17 comparison' },
 	{ id: 'horneroos-migration', label: 'Switching on HorneroOS' },
 ];
 ---
 
 <DocsLayout
 	title="Switching from Ghostty"
-	description="Bring your existing Ghostty config, themes, keybindings, and shell integration to Witty Terminal and compare verified 0.0.16 numbers."
+	description="Bring your existing Ghostty config, themes, keybindings, and shell integration to Witty Terminal and compare verified 0.0.17 numbers."
 	toc={toc}
 >
 	<SectionHeading id="config-reuse">Bring your existing config</SectionHeading>
@@ -45,7 +45,7 @@ witty +validate-config`}
 		<li><strong>Shell integration:</strong> Bash, Zsh, Fish, Elvish, Nushell, and PowerShell (<code>pwsh</code>).</li>
 	</ul>
 
-	<SectionHeading id="what-witty-adds">Verified 0.0.16 comparison</SectionHeading>
+	<SectionHeading id="what-witty-adds">Verified 0.0.17 comparison</SectionHeading>
 	<div class="table-wrap">
 		<table>
 			<thead>
@@ -68,18 +68,18 @@ witty +validate-config`}
 				</tr>
 				<tr>
 					<td>Linux warm startup p50 (Wayland)</td>
-					<td>265.7 ms</td>
-					<td><strong>11.2 ms</strong> (23.6x faster on CI)</td>
+					<td>272.0 ms</td>
+					<td><strong>14.2 ms</strong> (19.1x faster on CI)</td>
 				</tr>
 				<tr>
 					<td>1M-line scrollback RAM (Wayland)</td>
-					<td>267.7 MiB RSS</td>
-					<td><strong>33.1 MiB RSS</strong> (25.6 MiB PSS, lowest tested)</td>
+					<td>261.4 MiB RSS</td>
+					<td><strong>35.9 MiB RSS</strong> (27.9 MiB PSS, lowest tested)</td>
 				</tr>
 				<tr>
 					<td>Live-PTY dense_ascii (Wayland)</td>
-					<td>107.9 MiB/s</td>
-					<td><strong>247.2 MiB/s</strong> (2.29x faster)</td>
+					<td>88.7 MiB/s</td>
+					<td><strong>241.4 MiB/s</strong> (2.72x faster)</td>
 				</tr>
 				<tr>
 					<td>Standalone native binary size</td>
